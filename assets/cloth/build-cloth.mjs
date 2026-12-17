@@ -75,7 +75,7 @@ const mottleSvg = (alpha, seedN, freq) => svg(480, 480,
 writeFileSync(dir + 'mottle.svg', mottleSvg('2.2 -.95', 7, '.004 .03'));
 writeFileSync(dir + 'mottle-soft.svg', mottleSvg('1.4 -.62', 11, '.005 .036'));
 const grain = svg(160, 160, `<rect width="160" height="160" filter="url(#g)"/>`,
-  `<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85 .35" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .8  0 0 0 0 .85  0 0 0 0 1  0 0 0 .55 -.18"/></filter>`);
+  `<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85 .35" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .8  0 0 0 0 .85  0 0 0 0 1  0 0 0 .32 -.12"/></filter>`);
 writeFileSync(dir + 'weave.svg', grain);
 
 const R = '#b8c4f2', D = '#1b2c7a';
