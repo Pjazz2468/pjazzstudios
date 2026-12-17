@@ -1,0 +1,16 @@
+.done { min-height: 100svh; background-color: var(--vat-900); }
+.done .nav { position: sticky; }
+.done__main { display: grid; place-items: center; align-content: center; gap: var(--space-5); min-height: calc(100svh - var(--nav-h)); padding: var(--space-7) 1.25rem; }
+.done__card { width: min(100%, 520px); padding: clamp(1.75rem, 5vw, 2.75rem); border-radius: 26px; background: var(--resist); color: var(--vat-900); box-shadow: 0 40px 100px -30px rgba(0,0,0,.85); text-align: center; }
+.done__card > div { display: grid; gap: var(--space-4); justify-items: center; }
+.done__card p { color: var(--vat-700); margin: 0; }
+.done__title { font-family: var(--f-display); font-weight: 860; font-stretch: 115%; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1; letter-spacing: -.025em; }
+.done__mark { width: 84px; height: 84px; padding: 10px; border-radius: 50%; background: var(--vat-900); animation: spin 30s linear infinite; }
+.done__tip { font-size: .9rem; }
+.done__tip code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; background: rgba(29,39,104,.08); padding: .1em .4em; border-radius: 6px; white-space: nowrap; }
+.done .btn { --bg: var(--vat-900); --fg: var(--resist); }
+.done .btn--ghost { --bg: transparent; --fg: var(--vat-900); box-shadow: inset 0 0 0 1.5px var(--vat-400); }
+.done__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+.done__spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(29,39,104,.15); border-top-color: var(--vat-700); animation: spin .9s linear infinite; }
+.done__back { margin: 0; }
+.done__back .link { color: var(--resist-2); }

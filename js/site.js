@@ -1,0 +1,499 @@
+/* pjazzstudios: catalogue, playlist strip, stem lanes, checkout */
+(() => {
+  'use strict';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+  const state = { bundles: null, songs: [], site: {}, saleLive: false };
+
+  /* ---------- data ---------- */
+  const load = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+
+  Promise.all([load('/data/bundles.json'), load('/data/stems.json'), load('/data/site.json').catch(() => ({}))])
+    .then(([bundles, stems, site]) => {
+      state.bundles = bundles;
+      state.songs = (stems.songs || []).filter((s) => s && s.title);
+      state.site = site;
+      const sale = bundles.sale;
+      state.saleLive = !!(sale && sale.active && (!sale.endsAt || new Date() < new Date(sale.endsAt)));
+      renderPrices();
+      renderPanels();
+      renderStrip();
+      renderLanes();
+      renderTiles();
+      wireContact();
+      openFromUrl();
+    })
+    .catch(() => {
+      $$('[data-sale-only]').forEach((el) => (el.hidden = false));
+    });
+
+  const bundle = (id) => state.bundles.bundles.find((b) => b.id === id);
+  const nowPrice = (b) => (state.saleLive && Number.isFinite(b.salePrice) ? b.salePrice : b.price);
+  const onSale = (b) => state.saleLive && Number.isFinite(b.salePrice) && b.salePrice < b.price;
+
+  /* ---------- prices + sale ---------- */
+  function renderPrices() {
+    $$('[data-price]').forEach((el) => {
+      const [id, kind] = el.dataset.price.split(':');
+      const b = bundle(id);
+      if (!b) return;
+      if (kind === 'was') { el.textContent = onSale(b) ? naira(b.price) : ''; el.hidden = !onSale(b); }
+      else el.textContent = naira(nowPrice(b));
+    });
+    const paid = state.bundles.bundles.filter(onSale);
+    $$('[data-sale-only]').forEach((el) => { if (el.matches('.stamp')) el.hidden = !paid.length; });
+    if (paid.length) {
+      const pct = Math.floor(Math.max(...paid.map((b) => (1 - b.salePrice / b.price) * 100)));
+      $$('[data-stamp-pct]').forEach((el) => (el.textContent = pct + '%'));
+      const word = (state.bundles.sale.name || 'Sale').toUpperCase();
+      $$('[data-stamp-text]').forEach((el) => (el.textContent = `${word} · ${word} · `));
+      const ends = state.bundles.sale.endsAt ? ` until ${new Date(state.bundles.sale.endsAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'long' })}` : '';
+      $('[data-sale-line]').innerHTML = `<b>${esc(state.bundles.sale.name)}</b> prices are on${esc(ends)}. Regular prices are shown crossed out so you can see exactly what you save.`;
+    } else {
+      $('[data-sale-line]').textContent = 'One payment, instant download.';
+    }
+  }
+
+  function priceBlock(b) {
+    if (b.price === 0) return `<div class="price"><span class="price__now">Free</span></div>`;
+    const sale = onSale(b);
+    return `<div class="price">
+      ${sale ? `<span class="price__was"><span class="sr-only">Regular price </span>${naira(b.price)}</span>` : ''}
+      <span class="price__now">${sale ? '<span class="sr-only">Now </span>' : ''}${naira(nowPrice(b))}</span>
+      ${sale ? `<span class="price__save">You save ${naira(b.price - b.salePrice)}</span>` : ''}
+    </div>`;
+  }
+
+  function renderPanels() {
+    const host = $('[data-panels]');
+    host.innerHTML = state.bundles.bundles.map((b) => `
+      <article class="panel panel--${esc(b.id)}" aria-labelledby="p-${esc(b.id)}">
+        <h3 class="panel__name" id="p-${esc(b.id)}">${esc(b.name)}</h3>
+        <p class="panel__summary">${esc(b.summary)}</p>
+        ${priceBlock(b)}
+        <ul class="includes">${(b.includes || []).map((i) => `<li>${icon('stitch')}<span>${esc(i)}</span></li>`).join('')}</ul>
+        <button class="btn btn--big ${b.id === 'free' ? 'btn--ghost' : ''}" type="button" data-buy="${esc(b.id)}">
+          ${b.price === 0 ? 'Get it free' : `Pay ${naira(nowPrice(b))}`}
+        </button>
+      </article>`).join('');
+  }
+
+  /* ---------- thumbnails ---------- */
+  const SW_BG = ['#29388f', '#1d2768', '#34479f', '#22307a', '#2f3f96'];
+  function swatch(song) {
+    const h = hash(song.title + song.artist);
+    const long = song.title.split(/\s+/).some((w) => w.length > 10) ? ' data-long' : '';
+    return `<div class="swatch"${long} data-motif="${h % 4}" style="--sw-bg:${SW_BG[h % SW_BG.length]}" aria-hidden="true">${esc(song.title)}</div>`;
+  }
+  function thumb(song, size = 'mqdefault') {
+    const img = song.youtubeId
+      ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(song.youtubeId)}/${size}.jpg" alt="" loading="lazy" decoding="async" data-thumb>`
+      : '';
+    return `<div class="thumb">${img || swatch(song)}</div>`;
+  }
+  // When a YouTube thumbnail fails, fall back to the dyed swatch.
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-thumb')) return;
+    const host = img.closest('[data-song]');
+    const song = host && state.songs[Number(host.dataset.song)];
+    if (song) img.outerHTML = swatch(song);
+  }, true);
+
+  const metaLine = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} stems`].filter(Boolean).join(' · ');
+  const tierTag = (s) => `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;
+  const playBtn = (s, i) => (s.preview ? `<button class="play" type="button" aria-pressed="false" data-preview="${esc(s.preview)}" data-label="${esc(s.title)} · ${esc(s.artist)}" aria-label="Play preview of ${esc(s.title)}">${icon('play')}</button>` : '');
+
+  /* ---------- hero playlist strip ---------- */
+  function renderStrip() {
+    const track = $('[data-strip-track]');
+    const frame = $('.strip__frame');
+    if (!track || !state.songs.length) return;
+    let list = state.songs.map((s, i) => ({ s, i }));
+    while (list.length < 8) list = list.concat(list);
+    const rowHtml = ({ s, i }) => `
+      <li class="row" data-song="${i}">
+        ${thumb(s)}
+        <div class="row__text">
+          <div class="row__title">${esc(s.title)}</div>
+          <div class="row__artist">${esc(s.artist)}</div>
+          <div class="row__meta"><span class="row__eq" aria-hidden="true"><i></i><i></i><i></i></span>${tierTag(s)}${metaLine(s) ? `<span>${esc(metaLine(s))}</span>` : ''}</div>
+        </div>
+        ${playBtn(s, i)}
+      </li>`;
+    const once = list.map(rowHtml).join('');
+    track.innerHTML = once + once + once;
+    // only the middle copy is exposed to assistive tech
+    const rows = $$('.row', track);
+    rows.forEach((r, k) => { if (k < list.length || k >= list.length * 2) { r.setAttribute('aria-hidden', 'true'); $$('button', r).forEach((b) => (b.tabIndex = -1)); } });
+
+    const mq = matchMedia('(max-width: 900px)');
+    let axis, setSize, frameSize, centers, offset = 0, vel = 0, last = performance.now(), running = true, dragging = false, moved = 0;
+    const auto = reduced ? 0 : -24;
+
+    function measure() {
+      axis = mq.matches ? 'x' : 'y';
+      track.style.transform = '';
+      const total = axis === 'y' ? track.scrollHeight : track.scrollWidth;
+      setSize = total / 3;
+      frameSize = axis === 'y' ? frame.clientHeight : frame.clientWidth;
+      centers = rows.map((r) => (axis === 'y' ? r.offsetTop + r.offsetHeight / 2 : r.offsetLeft + r.offsetWidth / 2));
+      offset = -setSize - (axis === 'y' ? 0 : 0);
+    }
+    measure();
+    let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(measure, 120); });
+    mq.addEventListener('change', measure);
+
+    let liveIdx = -1;
+    function frameStep(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!dragging) {
+        offset += (auto + vel) * dt;
+        vel *= Math.pow(0.06, dt);
+        if (Math.abs(vel) < 1) vel = 0;
+      }
+      if (offset > -setSize * 0.5) offset -= setSize;
+      if (offset < -setSize * 2.5) offset += setSize;
+      track.style.transform = axis === 'y' ? `translate3d(0, ${offset.toFixed(2)}px, 0)` : `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+      // the row nearest the middle is "now playing"
+      const mid = frameSize / 2 - offset;
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < centers.length; k++) { const d = Math.abs(centers[k] - mid); if (d < bd) { bd = d; best = k; } }
+      if (best !== liveIdx) { rows[liveIdx]?.classList.remove('is-live'); rows[best].classList.add('is-live'); liveIdx = best; }
+      if (running) requestAnimationFrame(frameStep);
+    }
+    requestAnimationFrame(frameStep);
+
+    new IntersectionObserver(([e]) => {
+      const was = running; running = e.isIntersecting && !document.hidden;
+      if (running && !was) { last = performance.now(); requestAnimationFrame(frameStep); }
+    }).observe(frame);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !running) { running = true; last = performance.now(); requestAnimationFrame(frameStep); } });
+
+    // wheel over the playlist scrubs it
+    frame.addEventListener('wheel', (e) => {
+      if (axis !== 'y') return;
+      e.preventDefault();
+      vel = Math.max(-2600, Math.min(2600, vel - e.deltaY * 9));
+    }, { passive: false });
+
+    // page scroll nudges it
+    let lastY = scrollY;
+    addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (axis === 'y' && !reduced) offset -= d * 0.35; }, { passive: true });
+
+    // drag / swipe
+    let p0 = 0, pPrev = 0, tPrev = 0;
+    frame.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true; moved = 0; vel = 0;
+      p0 = pPrev = axis === 'y' ? e.clientY : e.clientX; tPrev = performance.now();
+      frame.setPointerCapture(e.pointerId); frame.classList.add('is-dragging');
+    });
+    frame.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const p = axis === 'y' ? e.clientY : e.clientX;
+      const now = performance.now();
+      offset += p - pPrev; moved = Math.max(moved, Math.abs(p - p0));
+      vel = ((p - pPrev) / Math.max(1, now - tPrev)) * 1000 - auto;
+      pPrev = p; tPrev = now;
+    });
+    const end = () => { dragging = false; frame.classList.remove('is-dragging'); vel = Math.max(-2600, Math.min(2600, vel)); };
+    frame.addEventListener('pointerup', end);
+    frame.addEventListener('pointercancel', end);
+
+    // tap a row: find it in the catalogue
+    frame.addEventListener('click', (e) => {
+      if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target.closest('.play')) return;
+      const row = e.target.closest('.row');
+      if (!row) return;
+      const s = state.songs[Number(row.dataset.song)];
+      const input = $('[data-search]');
+      input.value = s.title; input.dispatchEvent(new Event('input'));
+      $('#catalogue').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }, true);
+  }
+
+  /* ---------- stem lanes ---------- */
+  const LANES = [
+    ['Keys', 'keys'], ['Bass', 'bass'], ['Drums', 'drums'], ['Percussion', 'perc'], ['Pads', 'pad'],
+    ['Guitar', 'gtr'], ['BG vocals', 'vox'], ['Guide', 'guide'], ['Click', 'click'],
+  ];
+  function wave(kind, seed) {
+    let x = seed || 1;
+    const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const N = 120, bars = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / N;
+      const swell = 0.55 + 0.45 * Math.sin(t * Math.PI * 1.15 + 0.2);
+      let a;
+      switch (kind) {
+        case 'drums': a = (i % 4 === 0 ? 0.95 : i % 2 === 0 ? 0.55 : 0.25) * (0.75 + rnd() * 0.25); break;
+        case 'perc': a = (i % 3 === 1 ? 0.6 : 0.2) * (0.6 + rnd() * 0.4); break;
+        case 'pad': a = 0.35 + 0.35 * swell + rnd() * 0.05; break;
+        case 'click': a = i % 4 === 0 ? 0.7 : 0.06; break;
+        case 'guide': a = (t > 0.08 && t < 0.2) || (t > 0.48 && t < 0.56) || (t > 0.82 && t < 0.9) ? 0.5 + rnd() * 0.3 : 0.04; break;
+        case 'vox': a = t > 0.3 ? (0.25 + rnd() * 0.55) * swell : 0.04; break;
+        case 'bass': a = (0.45 + rnd() * 0.35) * (i % 2 ? 0.8 : 1); break;
+        case 'gtr': a = (0.2 + rnd() * 0.5) * (t > 0.15 ? 1 : 0.2); break;
+        default: a = (0.25 + rnd() * 0.6) * swell;
+      }
+      a = Math.max(0.04, Math.min(1, a));
+      const h = a * 34;
+      bars.push(`<rect x="${i * 2.5}" y="${(19 - h / 2).toFixed(1)}" width="1.6" height="${h.toFixed(1)}" rx=".8"/>`);
+    }
+    return `<svg class="lane__wave" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">${bars.join('')}</svg>`;
+  }
+  function renderLanes() {
+    const host = $('[data-lanes-list]');
+    const song = state.songs[0];
+    if (song) {
+      $('[data-anatomy-song]').innerHTML = `<span data-song="0" style="display:contents">${thumb(song)}</span><span style="min-width:0"><b>${esc(song.title)}</b><small>${esc(song.artist)}</small></span>`;
+    }
+    host.innerHTML = LANES.map(([label, kind], i) => `
+      <li class="lane">
+        <button class="lane__btn" type="button" aria-pressed="false"><span>${label}</span><span>SOLO</span></button>
+        ${wave(kind, 7 + i * 131)}
+      </li>`).join('');
+    const box = $('[data-lanes]');
+    host.addEventListener('click', (e) => {
+      const btn = e.target.closest('.lane__btn');
+      if (!btn) return;
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.closest('.lane').classList.toggle('is-solo', on);
+      box.classList.toggle('has-solo', !!$('.lane.is-solo', box));
+    });
+    const head = $('.lanes__playhead', box);
+    const setW = () => {
+      const w = $('.lane__wave', box); if (!w) return;
+      box.style.setProperty('--lane-w', w.getBoundingClientRect().width + 'px');
+      head.style.top = host.offsetTop + 'px';
+      head.style.left = w.getBoundingClientRect().left - box.getBoundingClientRect().left + 'px';
+    };
+    setW(); addEventListener('resize', setW);
+  }
+
+  /* ---------- catalogue ---------- */
+  let filter = 'all';
+  function renderTiles() {
+    const host = $('[data-tiles]');
+    host.innerHTML = state.songs.map((s, i) => `
+      <li class="tile" data-song="${i}" data-tier="${esc(s.tier)}" data-q="${esc((s.title + ' ' + s.artist).toLowerCase())}">
+        <div style="position:relative">${thumb(s, 'hqdefault')}${tierTag(s)}${playBtn(s, i)}</div>
+        <div class="tile__body">
+          <h3 class="tile__title">${esc(s.title)}</h3>
+          <p class="tile__artist">${esc(s.artist)}</p>
+          ${metaLine(s) ? `<p class="tile__meta">${esc(metaLine(s))}</p>` : ''}
+        </div>
+      </li>`).join('');
+    applyFilter();
+  }
+  function applyFilter() {
+    const q = $('[data-search]').value.trim().toLowerCase();
+    let shown = 0;
+    $$('.tile').forEach((t) => {
+      const okTier = filter === 'all' || t.dataset.tier === filter;
+      const okQ = !q || t.dataset.q.includes(q);
+      t.classList.toggle('is-hidden', !(okTier && okQ));
+      if (okTier && okQ) shown++;
+    });
+    const total = state.songs.length;
+    $('[data-count]').textContent = shown === total ? `${total} songs` : `${shown} of ${total} songs`;
+    $('[data-empty]').hidden = shown > 0;
+    $('[data-empty-q]').textContent = q || filter;
+  }
+  $('[data-search]').addEventListener('input', applyFilter);
+  $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter;
+    $$('[data-filter]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    applyFilter();
+  }));
+
+  /* ---------- previews ---------- */
+  const audio = new Audio();
+  audio.preload = 'none';
+  const player = $('[data-player]');
+  let currentBtn = null;
+  function stopAudio() {
+    audio.pause();
+    $$('.play[aria-pressed="true"]').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.innerHTML = icon('play'); });
+    currentBtn = null; player.hidden = true;
+  }
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.play[data-preview]');
+    if (!btn) return;
+    if (currentBtn && currentBtn.dataset.preview === btn.dataset.preview && !audio.paused) return stopAudio();
+    stopAudio();
+    audio.src = btn.dataset.preview;
+    audio.play().then(() => {
+      $$(`.play[data-preview="${CSS.escape(btn.dataset.preview)}"]`).forEach((b) => { b.setAttribute('aria-pressed', 'true'); b.innerHTML = icon('pause'); });
+      currentBtn = btn;
+      $('[data-player-label]').textContent = 'Preview · ' + btn.dataset.label;
+      player.hidden = false;
+    }).catch(() => stopAudio());
+  });
+  audio.addEventListener('ended', stopAudio);
+  $('[data-player-stop]').addEventListener('click', stopAudio);
+
+  /* ---------- contact ---------- */
+  // Channels left empty in data/site.json are hidden, never shown as dead links.
+  function wireContact() {
+    const clean = (v) => String(v || '').trim();
+    const whatsapp = clean(state.site.whatsapp).replace(/\D/g, ''), email = clean(state.site.email), tiktok = clean(state.site.tiktok).replace(/^@/, '');
+    const wa = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hi Pjazz, I have a question about the stem bundles.')}` : '';
+    // inline "message us" links fall back to email, then to plain text
+    $$('[data-wa-link]').forEach((a) => {
+      if (a.closest('.contact')) { a.closest('li').hidden = !wa; if (wa) { a.href = wa; a.target = '_blank'; a.rel = 'noopener'; } return; }
+      if (wa) { a.href = wa; a.target = '_blank'; a.rel = 'noopener'; }
+      else if (email) { a.href = `mailto:${email}`; a.textContent = 'email'; }
+      else a.replaceWith(document.createTextNode('us'));
+    });
+    $$('[data-mail-link]').forEach((a) => { a.closest('li').hidden = !email; if (email) a.href = `mailto:${email}`; });
+    $$('[data-mail-text]').forEach((s) => (s.textContent = email || 'Email'));
+    $$('[data-tiktok-link]').forEach((a) => { a.closest('li').hidden = !tiktok; if (tiktok) a.href = `https://www.tiktok.com/@${tiktok}`; });
+    $$('[data-tiktok-text]').forEach((s) => (s.textContent = '@' + tiktok));
+    const list = $('.contact'); if (list) list.hidden = !wa && !email && !tiktok;
+  }
+
+  /* ---------- checkout sheet ---------- */
+  const sheet = $('[data-sheet]');
+  const form = $('[data-sheet-form]');
+  const emailIn = $('#f-email');
+  const errEmail = $('[data-err-email]');
+  const errBox = $('[data-sheet-err]');
+  const submit = $('[data-sheet-submit]');
+  let tier = 'premium', touched = false, opener = null;
+
+  function openSheet(id, from) {
+    if (!state.bundles) return;
+    const b = bundle(id);
+    if (!b) return;
+    tier = id; opener = from || null; touched = false;
+    $('[data-sheet-title]').textContent = b.name;
+    $('[data-sheet-price]').innerHTML = priceBlock(b);
+    $('[data-sheet-includes]').innerHTML = (b.includes || []).map((i) => `<li>${icon('stitch')}<span>${esc(i)}</span></li>`).join('');
+    $('[data-phone-field]').hidden = b.price === 0;
+    submit.textContent = b.price === 0 ? 'Send me the free pack' : `Pay ${naira(nowPrice(b))} with Paystack`;
+    $('[data-sheet-fine]').hidden = b.price === 0;
+    $('[data-sheet-done]').hidden = true;
+    submit.hidden = false;
+    $$('.field', form).forEach((f) => (f.hidden = f.matches('[data-phone-field]') ? b.price === 0 : false));
+    errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
+    try { emailIn.value = emailIn.value || localStorage.getItem('pjz-email') || ''; $('#f-name').value = $('#f-name').value || localStorage.getItem('pjz-name') || ''; } catch {}
+    if (!sheet.open) sheet.showModal();
+    setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
+  }
+  function closeSheet() { sheet.close(); }
+  sheet.addEventListener('close', () => { opener && opener.focus({ preventScroll: true }); });
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+  $('[data-sheet-close]').addEventListener('click', closeSheet);
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-buy]');
+    if (b) { e.preventDefault(); openSheet(b.dataset.buy, b); }
+  });
+
+  const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  function checkEmail() {
+    const ok = validEmail(emailIn.value);
+    errEmail.hidden = ok; errEmail.textContent = ok ? '' : 'Enter an email like name@gmail.com. Your receipt and link go there.';
+    ok ? emailIn.removeAttribute('aria-invalid') : emailIn.setAttribute('aria-invalid', 'true');
+    return ok;
+  }
+  emailIn.addEventListener('blur', () => { if (emailIn.value) { touched = true; checkEmail(); } });
+  emailIn.addEventListener('input', () => { if (touched && validEmail(emailIn.value)) checkEmail(); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    touched = true;
+    if (!checkEmail()) { emailIn.focus(); return; }
+    errBox.hidden = true;
+    submit.disabled = true; submit.classList.add('is-loading');
+    const payload = { bundle: tier, email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
+    try { localStorage.setItem('pjz-email', payload.email); localStorage.setItem('pjz-name', payload.name); } catch {}
+    try {
+      const r = await fetch(tier === 'free' ? '/api/free' : '/api/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+      if (tier === 'free') {
+        $('[data-free-link]').href = data.url;
+        $('[data-sheet-done]').hidden = false;
+        submit.hidden = true;
+        $('[data-free-link]').focus();
+      } else {
+        location.href = data.url;
+        return;
+      }
+    } catch (err) {
+      errBox.textContent = err.message === 'Failed to fetch' ? 'You seem to be offline. Check your connection and try again.' : err.message;
+      errBox.hidden = false;
+    }
+    submit.disabled = false; submit.classList.remove('is-loading');
+  });
+
+  // Ad links can open a bundle directly: /?buy=premium
+  function openFromUrl() {
+    const id = new URLSearchParams(location.search).get('buy');
+    if (id && bundle(id)) openSheet(id);
+  }
+
+  /* ---------- scroll choreography ---------- */
+  const nav = $('[data-nav]');
+  const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  $$('.nav__brand .wm-strokes path').forEach((p, i) => p.style.setProperty('--i', i));
+
+  if ('IntersectionObserver' in window && !reduced) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    $$('[data-reveal]').forEach((el) => io.observe(el));
+    // never leave content hidden (in-app browsers, crawlers, print)
+    addEventListener('load', () => setTimeout(() => $$('[data-reveal]').forEach((el) => el.classList.add('is-in')), 4000));
+    addEventListener('beforeprint', () => $$('[data-reveal]').forEach((el) => el.classList.add('is-in')));
+  } else {
+    $$('[data-reveal]').forEach((el) => el.classList.add('is-in'));
+  }
+
+  // the extras words stretch as they pass the middle of the screen
+  const words = $$('[data-stretch] .stretch__word');
+  let maxW = [];
+  function measureWords() {
+    maxW = words.map((w) => {
+      w.style.setProperty('--w', 100);
+      const li = w.parentElement, meta = li.querySelector('.stretch__meta');
+      const sideBySide = meta && meta.offsetTop < w.offsetTop + w.offsetHeight / 2;
+      const room = li.clientWidth - (sideBySide ? meta.offsetWidth + 32 : 0);
+      const natural = w.getBoundingClientRect().width;
+      return Math.max(60, Math.min(150, (room / natural) * 100 * 0.94));
+    });
+    stretch();
+  }
+  function stretch() {
+    const vh = innerHeight;
+    words.forEach((w, i) => {
+      const r = w.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.55);
+      const t = reduced ? 1 : Math.max(0, 1 - d);
+      const eased = 1 - Math.pow(1 - t, 3);
+      w.style.setProperty('--w', (62 + eased * (maxW[i] - 62)).toFixed(1));
+    });
+  }
+  if (words.length) {
+    document.fonts.ready.then(measureWords);
+    let ticking = false;
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { stretch(); ticking = false; }); } }, { passive: true });
+    addEventListener('resize', measureWords);
+  }
+
+  $$('[data-year]').forEach((y) => (y.textContent = new Date().getFullYear()));
+})();

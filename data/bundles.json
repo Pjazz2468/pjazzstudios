@@ -1,0 +1,47 @@
+{
+  "currency": "NGN",
+  "sale": {
+    "active": true,
+    "name": "Christmas Sale",
+    "endsAt": null
+  },
+  "bundles": [
+    {
+      "id": "free",
+      "name": "Free Pack",
+      "price": 0,
+      "summary": "A taste of the sound. Loops and starter material, free with your email.",
+      "includes": [
+        "Selected gospel loops",
+        "Starter sounds to try in your DAW",
+        "Sent instantly, no payment"
+      ]
+    },
+    {
+      "id": "standard",
+      "name": "Standard Bundle",
+      "price": 15000,
+      "salePrice": 2000,
+      "summary": "Multitrack stems for the Standard catalogue, plus the loop library.",
+      "includes": [
+        "Stems for every Standard song",
+        "Gospel loop library",
+        "Everything in the Free Pack"
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "Premium Bundle",
+      "price": 40000,
+      "salePrice": 5000,
+      "summary": "The whole studio: every stem, every loop, plus VST plugins and instruments.",
+      "includes": [
+        "Stems for every song, Standard and Premium",
+        "Full loop library",
+        "VST plugins",
+        "VST instruments",
+        "Everything in Standard"
+      ]
+    }
+  ]
+}

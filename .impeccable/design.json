@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T22:42:40.478354+00:00",
+  "title": "Design System: pjazzstudios",
+  "extensions": {
+    "colorMeta": {
+      "vat-950": {
+        "role": "primary",
+        "displayName": "Vat Indigo, Deep Dip",
+        "canonical": "#0b173f",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-900": {
+        "role": "primary",
+        "displayName": "Vat Indigo, Mid Dip",
+        "canonical": "#11225a",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-800": {
+        "role": "primary",
+        "displayName": "Vat Indigo, Light Dip",
+        "canonical": "#182e72",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-700": {
+        "role": "primary",
+        "displayName": "Vat Indigo, First Dip",
+        "canonical": "#213d8c",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-600": {
+        "role": "primary",
+        "displayName": "Vat Indigo, Faint",
+        "canonical": "#2d4ea6",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-400": {
+        "role": "primary",
+        "displayName": "Washed Indigo",
+        "canonical": "#5f7bd4",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "vat-200": {
+        "role": "primary",
+        "displayName": "Pale Indigo",
+        "canonical": "#aebdf0",
+        "tonalRamp": [
+          "#0b173f",
+          "#11225a",
+          "#182e72",
+          "#213d8c",
+          "#2d4ea6",
+          "#5f7bd4",
+          "#aebdf0",
+          "#e1e7fa"
+        ]
+      },
+      "resist": {
+        "role": "neutral",
+        "displayName": "Resist White",
+        "canonical": "#e9eefa",
+        "tonalRamp": [
+          "#1c2340",
+          "#3a4470",
+          "#5e6aa0",
+          "#8592c8",
+          "#a3b1e4",
+          "#c8d1f2",
+          "#e9eefa",
+          "#f6f8fd"
+        ]
+      },
+      "resist-2": {
+        "role": "neutral",
+        "displayName": "Resist Shadow",
+        "canonical": "#c8d1f2",
+        "tonalRamp": [
+          "#1c2340",
+          "#3a4470",
+          "#5e6aa0",
+          "#8592c8",
+          "#a3b1e4",
+          "#c8d1f2",
+          "#e9eefa",
+          "#f6f8fd"
+        ]
+      },
+      "resist-3": {
+        "role": "neutral",
+        "displayName": "Resist Faded",
+        "canonical": "#a3b1e4",
+        "tonalRamp": [
+          "#1c2340",
+          "#3a4470",
+          "#5e6aa0",
+          "#8592c8",
+          "#a3b1e4",
+          "#c8d1f2",
+          "#e9eefa",
+          "#f6f8fd"
+        ]
+      },
+      "osun": {
+        "role": "tertiary",
+        "displayName": "Camwood",
+        "canonical": "#c9372b",
+        "tonalRamp": [
+          "#3a100c",
+          "#5e1a14",
+          "#8a251c",
+          "#c9372b",
+          "#e0574a",
+          "#ff8b78",
+          "#ffb9ad",
+          "#ffe6e1"
+        ]
+      },
+      "osun-hi": {
+        "role": "tertiary",
+        "displayName": "Camwood, Lifted",
+        "canonical": "#ff8b78",
+        "tonalRamp": [
+          "#3a100c",
+          "#5e1a14",
+          "#8a251c",
+          "#c9372b",
+          "#e0574a",
+          "#ff8b78",
+          "#ffb9ad",
+          "#ffe6e1"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Thread",
+        "canonical": "rgba(174, 189, 240, .26)",
+        "tonalRamp": [
+          "#1c2340",
+          "#3a4470",
+          "#5e6aa0",
+          "#8592c8",
+          "#a3b1e4",
+          "#c8d1f2",
+          "#e9eefa",
+          "#f6f8fd"
+        ]
+      },
+      "pattern": {
+        "role": "neutral",
+        "displayName": "Motif Line",
+        "canonical": "rgba(169, 181, 234, .085)",
+        "tonalRamp": [
+          "#1c2340",
+          "#3a4470",
+          "#5e6aa0",
+          "#8592c8",
+          "#a3b1e4",
+          "#c8d1f2",
+          "#e9eefa",
+          "#f6f8fd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-close": {
+        "displayName": "Display, Close",
+        "purpose": "The single closing line of the page."
+      },
+      "display-hero": {
+        "displayName": "Display, Hero",
+        "purpose": "Four-line hero headline, each line masked for the rise."
+      },
+      "display-stretch": {
+        "displayName": "Display, Stretch",
+        "purpose": "Extras words whose width axis (62-150) is driven by scroll."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Bundle prices with tabular lining figures."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings (.h2)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Song titles in playlist rows and catalogue tiles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and ledes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pick names, lane buttons, chips, form labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 0 rgba(255,255,255,.4) inset, 0 10px 24px -12px rgba(0,0,0,.7)",
+        "purpose": "Resist buttons at rest."
+      },
+      {
+        "name": "lift-hover",
+        "value": "0 1px 0 rgba(255,255,255,.4) inset, 0 16px 30px -14px rgba(0,0,0,.8)",
+        "purpose": "Resist buttons on hover."
+      },
+      {
+        "name": "frame",
+        "value": "0 0 0 1px rgba(174,189,240,.26), 0 40px 80px -30px rgba(0,0,0,.8)",
+        "purpose": "Playlist strip and stem-lanes console."
+      },
+      {
+        "name": "live-row",
+        "value": "0 0 0 1.5px #a3b1e4, 0 18px 40px -18px rgba(0,0,0,.8)",
+        "purpose": "The now-playing row."
+      },
+      {
+        "name": "bolt",
+        "value": "0 50px 90px -50px rgba(0,0,0,.9)",
+        "purpose": "The sewn bundle panels."
+      },
+      {
+        "name": "sheet",
+        "value": "0 40px 100px -20px rgba(0,0,0,.8)",
+        "purpose": "Checkout dialog and success card."
+      },
+      {
+        "name": "outline",
+        "value": "inset 0 0 0 1.5px #a3b1e4",
+        "purpose": "Ghost buttons, tier tags, contact pills."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #e9eefa; outline-offset: 3px",
+        "purpose": "Global :focus-visible on indigo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Default for reveals, lifts, hovers."
+      },
+      {
+        "name": "ease-io",
+        "value": "cubic-bezier(.65, 0, .35, 1)",
+        "purpose": "Wordmark stroke draw, equaliser bars."
+      },
+      {
+        "name": "rise",
+        "value": "translateY(105%) to none, 1s ease-out, 80ms stagger per line",
+        "purpose": "Hero headline lines rising from a mask."
+      },
+      {
+        "name": "lift",
+        "value": "opacity 0, translateY(14px) to none, .9s ease-out, from .45s",
+        "purpose": "Hero lede, picks, free link."
+      },
+      {
+        "name": "draw",
+        "value": "stroke-dashoffset 1 to 0, 1.4s ease-io, 60ms stagger",
+        "purpose": "Wordmark strokes on load."
+      },
+      {
+        "name": "vat-reveal",
+        "value": "clip-path inset(0 0 100% 0) + translateY(40px) to none, 1.2s ease-out",
+        "purpose": "Sections lifting out of the vat on scroll."
+      },
+      {
+        "name": "stamp",
+        "value": "scale 1.6 to 1, opacity 0 to 1, .45s cubic-bezier(.7, 0, .84, 0), at .95s",
+        "purpose": "Sale stamp landing."
+      },
+      {
+        "name": "spin",
+        "value": "rotate 360deg linear infinite; 40s stamp ring, 60s about mark, 30s success mark",
+        "purpose": "Turning rings."
+      },
+      {
+        "name": "stretch",
+        "value": "font-stretch 62% to measured max (<=150%), cubic ease by distance from viewport centre",
+        "purpose": "Extras words on scroll."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions to .01ms; content shown in final state",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bolt-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "single-column",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Resist pill for the main action on indigo.",
+      "html": "<button class=\"ds-btn\">Get Premium</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7em 1.35em;border:0;border-radius:999px;background:#e9eefa;color:#11225a;font:700 1rem/1.1 \"Albert Sans\",system-ui,sans-serif;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 24px -12px rgba(0,0,0,.7);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 16px 30px -14px rgba(0,0,0,.8)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Outlined secondary action on indigo.",
+      "html": "<button class=\"ds-btn-ghost\">Browse the stems</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:48px;padding:.7em 1.35em;border:0;border-radius:999px;background:transparent;color:#e9eefa;font:700 1rem/1.1 \"Albert Sans\",system-ui,sans-serif;box-shadow:inset 0 0 0 1.5px #a3b1e4;transition:box-shadow .2s,transform .35s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn-ghost:hover{box-shadow:inset 0 0 0 1.5px #e9eefa;transform:translateY(-2px)}.ds-btn-ghost:active{transform:scale(.98)}.ds-btn-ghost:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}"
+    },
+    {
+      "name": "Indigo Button on Resist",
+      "kind": "button",
+      "refersTo": "button-on-resist",
+      "description": "Inverted button inside the premium panel, checkout sheet and success card.",
+      "html": "<div class=\"ds-resist-bg\"><button class=\"ds-btn-ink\">Pay ₦5,000 with Paystack</button></div>",
+      "css": ".ds-resist-bg{background:#e9eefa;padding:24px;border-radius:24px}.ds-btn-ink{width:100%;min-height:56px;padding:.85em 1.7em;border:0;border-radius:999px;background:#11225a;color:#e9eefa;font:700 1.06rem/1.1 \"Albert Sans\",system-ui,sans-serif;transition:background-color .2s,transform .35s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn-ink:hover{background:#213d8c;transform:translateY(-2px)}.ds-btn-ink:active{transform:scale(.98)}.ds-btn-ink:focus-visible{outline:2px solid #11225a;outline-offset:3px}"
+    },
+    {
+      "name": "Price Pick (Prime)",
+      "kind": "card",
+      "refersTo": "pick-prime",
+      "description": "Hero buy card for Premium with the camwood sale stamp.",
+      "html": "<div class=\"ds-wrap\"><button class=\"ds-pick\"><span class=\"ds-pick-name\">Premium</span><span class=\"ds-pick-price\"><b>₦5,000</b><s>₦40,000</s></span><span class=\"ds-stamp\">SALE</span></button></div>",
+      "css": ".ds-wrap{background:#11225a;padding:56px 48px 24px}.ds-pick{position:relative;display:grid;gap:2px;text-align:left;min-width:220px;padding:.85rem 1.15rem .9rem;border-radius:14px;border:1.5px solid #e9eefa;background:#e9eefa;color:#11225a;transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .2s;cursor:pointer}.ds-pick:hover{transform:translateY(-3px);background:#fff}.ds-pick:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}.ds-pick-name{font:600 .95rem \"Albert Sans\",sans-serif;color:#213d8c}.ds-pick-price{display:flex;align-items:baseline;gap:.5em;font-family:Anybody,sans-serif;font-stretch:110%;font-variant-numeric:tabular-nums lining-nums}.ds-pick-price b{font-weight:850;font-size:1.85rem;letter-spacing:-.02em}.ds-pick-price s{font-weight:500;font-size:1rem;color:#2d4ea6}.ds-stamp{position:absolute;right:-30px;top:-36px;width:72px;height:72px;border-radius:50%;background:#c9372b;color:#fff;display:grid;place-items:center;font:900 15px Anybody,sans-serif;rotate:12deg;box-shadow:inset 0 0 0 7px #c9372b,inset 0 0 0 8.4px rgba(255,255,255,.55)}"
+    },
+    {
+      "name": "Playlist Row",
+      "kind": "custom",
+      "refersTo": "playlist-row-live",
+      "description": "Signature now-playing row from the tilted hero strip.",
+      "html": "<div class=\"ds-frame\"><div class=\"ds-row\"><div class=\"ds-thumb\"></div><div><div class=\"ds-title\">Ariaria</div><div class=\"ds-artist\">SMJ</div></div><button class=\"ds-play\" aria-label=\"Play preview\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\"/></svg></button></div></div>",
+      "css": ".ds-frame{background:#0b173f;padding:24px 28px;border-radius:22px;transform:rotate(-3.5deg);box-shadow:0 0 0 1px rgba(174,189,240,.26),0 40px 80px -30px rgba(0,0,0,.8)}.ds-row{height:92px;display:grid;grid-template-columns:132px minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 14px 10px 10px;border-radius:14px;background:#213d8c;color:#e9eefa;transform:scale(1.045);box-shadow:0 0 0 1.5px #a3b1e4,0 18px 40px -18px rgba(0,0,0,.8)}.ds-thumb{aspect-ratio:16/9;border-radius:9px;background:#2d4ea6}.ds-title{font:780 1.12rem/1.12 Anybody,sans-serif;font-stretch:108%;letter-spacing:-.01em}.ds-artist{color:#c8d1f2;font:400 .92rem \"Albert Sans\",sans-serif}.ds-play{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:#e9eefa;color:#11225a;transition:transform .3s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-play:hover{transform:scale(1.08)}.ds-play:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}"
+    },
+    {
+      "name": "Bundle Bolt",
+      "kind": "custom",
+      "refersTo": "panel-premium",
+      "description": "Signature sewn bundle panels with stitched seam and camwood savings.",
+      "html": "<div class=\"ds-bolt\"><div class=\"ds-panel ds-std\"><div class=\"ds-pname\">Standard</div><div class=\"ds-now\">₦2,000</div><div class=\"ds-was\">₦15,000</div><div class=\"ds-save\">Save ₦13,000</div></div><div class=\"ds-panel ds-prem\"><div class=\"ds-pname\">Premium</div><div class=\"ds-now\">₦5,000</div><div class=\"ds-was\">₦40,000</div><div class=\"ds-save\">Save ₦35,000</div></div></div>",
+      "css": ".ds-bolt{display:grid;grid-template-columns:1fr 1.25fr;border-radius:6px;overflow:hidden;box-shadow:0 50px 90px -50px rgba(0,0,0,.9)}.ds-panel{position:relative;padding:2.2rem 1.8rem;display:grid;gap:.25rem}.ds-std{background:#213d8c;color:#e9eefa}.ds-prem{background:#e9eefa;color:#11225a}.ds-prem::before{content:\"\";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:repeating-linear-gradient(180deg,rgba(174,189,240,.7) 0 7px,transparent 7px 14px)}.ds-pname{font:820 1.5rem/1.05 Anybody,sans-serif;font-stretch:110%}.ds-now{font:900 3.2rem/.95 Anybody,sans-serif;font-stretch:112%;letter-spacing:-.035em;font-variant-numeric:tabular-nums lining-nums}.ds-was{font:500 1.15rem Anybody,sans-serif;text-decoration:line-through;text-decoration-thickness:2px;color:#a3b1e4}.ds-prem .ds-was{color:#2d4ea6}.ds-save{font:700 .9rem \"Albert Sans\",sans-serif;color:#ff8b78}.ds-prem .ds-save{color:#c9372b}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip-checked",
+      "description": "Segmented pill filter for the catalogue.",
+      "html": "<div class=\"ds-filters\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">All</button><button role=\"radio\" aria-checked=\"false\">Standard</button><button role=\"radio\" aria-checked=\"false\">Premium</button></div>",
+      "css": ".ds-filters{display:inline-flex;padding:4px;border-radius:999px;background:#182e72;box-shadow:inset 0 0 0 1px rgba(174,189,240,.26)}.ds-filters button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:none;color:#c8d1f2;font:600 .9rem \"Albert Sans\",sans-serif;transition:background-color .25s,color .25s;cursor:pointer}.ds-filters button:hover{color:#e9eefa}.ds-filters button[aria-checked=\"true\"]{background:#e9eefa;color:#11225a}.ds-filters button:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Pill search field on indigo.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"m20 20-4-4\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><input type=\"search\" placeholder=\"Search songs or artists\"></label>",
+      "css": ".ds-search{position:relative;display:block;width:320px}.ds-search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:#a3b1e4;pointer-events:none}.ds-search input{width:100%;height:46px;padding:0 16px 0 42px;border-radius:999px;border:1.5px solid rgba(174,189,240,.26);background:#182e72;color:#e9eefa;font:400 1rem \"Albert Sans\",sans-serif;transition:border-color .2s,background-color .2s}.ds-search input::placeholder{color:#a3b1e4}.ds-search input:focus{outline:none;border-color:#c8d1f2;background:#213d8c}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Fixed nav in its scrolled state.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">pjazzstudios</span><span class=\"ds-links\"><a href=\"#\">Stems</a><a href=\"#\">Bundles</a><a href=\"#\">FAQ</a></span></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:2rem;height:68px;padding:0 2rem;background:rgba(11,23,63,.88);box-shadow:0 1px 0 rgba(174,189,240,.26);backdrop-filter:saturate(140%) blur(10px)}.ds-brand{font:600 1.3rem \"Albert Sans\",sans-serif;color:#e9eefa;letter-spacing:.01em}.ds-links{display:flex;gap:1.5rem;margin-left:auto}.ds-links a{color:#c8d1f2;text-decoration:none;font:500 .98rem \"Albert Sans\",sans-serif;padding:.4em 0;transition:color .2s}.ds-links a:hover{color:#e9eefa}.ds-links a:focus-visible{outline:2px solid #e9eefa;outline-offset:3px;border-radius:6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Indigo Bolt",
+    "overview": "The store is one length of hand-dyed Yoruba adire cloth. Every surface is a dip in the vat, every piece of type and every control is where starch resisted the dye, and every boundary between sections is a running stitch. The three bundles are panels cut from the same bolt and sewn back together edge to edge, so the purchase decision sits inside the cloth rather than on a separate card grid.\n\nThe material is handmade, so its geometry is too: motifs (oniko tied circles, ladders, running stitches) are wobbled SVG tiles with dye bleed, and a soft-light mottle and weave sit over every dyed field so no indigo reads as a flat hex. The type has the cloth's elasticity: Anybody's width axis is part of the identity, set wide and heavy for headlines and pulled in and out on scroll in the extras section. Camwood red is the only warm thing in the system and it means one thing: the sale.\n\nThe system refuses the neon-on-black beat-store template: no black grounds, no glow, no gradient text, no fake urgency.",
+    "keyCharacteristics": [
+      "Indigo-only grounds layered by depth (vat-950 through vat-600), never black or grey.",
+      "Resist-white (#e9eefa) for all type and primary controls; inverted resist panels carry the premium choice and the checkout.",
+      "Camwood red reserved for sale stamps, savings figures and the mark's centre dot.",
+      "Running-stitch seams (dashed 2px resist lines) wherever two pieces of cloth meet.",
+      "Anybody wide and heavy for display, Albert Sans for reading.",
+      "Motion that feels like cloth: rising, lifting out of the vat, drawing, turning."
+    ],
+    "rules": [
+      {
+        "name": "The Camwood Rule",
+        "body": "Apart from form error states, camwood appears only where the sale is: the stamp, the savings line, the mark's centre dot. It never fills a button, a heading or a decoration. Use #ff8b78 for camwood text on indigo and #c9372b on resist.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Black Rule",
+        "body": "The darkest value in the system is vat-950 (#0b173f). Shadows are black-alpha, but no surface, ground or text is black or neutral grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stretch Rule",
+        "body": "Width is Anybody's expressive axis; weight stays heavy. Animate `font-stretch` (as in the extras section), never weight or size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Seam Rule",
+        "body": "Where two pieces of cloth meet, sew them: a 2px running stitch (dash about 8–10px, round caps, pale indigo at 0.3–0.7 opacity) between sections, between bundle panels, on the playlist selvedges, and as `2px dashed var(--line)` under list rows, FAQ items and the footer. Never a solid rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** ground every surface in the vat ramp (#0b173f, #11225a, #182e72, #213d8c, #2d4ea6) with the mottle and weave overlay.",
+      "**Do** set all type and primary controls in resist white (#e9eefa), stepping down to #c8d1f2 and #a3b1e4 for secondary and tertiary text.",
+      "**Do** keep camwood (#c9372b, #ff8b78 on indigo) for sale stamps, savings figures and the mark's centre dot only.",
+      "**Do** sew sections, panels and list rows together with 2px running-stitch seams.",
+      "**Do** set display type in Anybody at 780–900 weight and 105–130% width with negative tracking; animate width, not weight.",
+      "**Do** use pills (999px) for controls and 9–24px radii for containers.",
+      "**Do** move like cloth: lines rise from a mask, sections lift out of the vat with a clip-path reveal on `cubic-bezier(.16, 1, .3, 1)`, strokes draw, rings turn; all of it collapses under reduced motion."
+    ],
+    "donts": [
+      "**Don't** use black, neutral grey or neon anywhere; the darkest value is #0b173f.",
+      "**Don't** use camwood for buttons, headings, icons or decoration.",
+      "**Don't** draw solid divider rules where a stitch belongs.",
+      "**Don't** add glow, gradient text or hard offset shadows; shadows are long, soft and low.",
+      "**Don't** separate the bundles into floating cards; they are one sewn bolt.",
+      "**Don't** add countdown timers, invented testimonials or sales numbers."
+    ]
+  }
+}
