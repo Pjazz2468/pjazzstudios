@@ -6,7 +6,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
-const PREVIEW_SECONDS = 45;
+let PREVIEW = 45;
 
 export const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -18,10 +18,10 @@ function coverUrl(song, w) {
 }
 const fmt = (t) => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; };
 
-const load = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
 
-Promise.all([load('/data/stems.json'), load('/data/bundles.json'), load('/data/site.json').catch(() => ({}))])
-  .then(([stems, bundles, site]) => {
+window.pjzLoad()
+  .then(({ stems, bundles, site, settings }) => {
+    PREVIEW = Number(settings && settings.preview_seconds) || 45;
     const songs = (stems.songs || []).filter((s) => s && s.title).map((s) => ({ ...s, slug: s.slug || slugify(s.title) }));
     const want = new URLSearchParams(location.search).get('s') || location.pathname.split('/stems/')[1] || '';
     const song = songs.find((s) => s.slug === want);
@@ -93,7 +93,7 @@ function render(song, songs, bundles, site) {
         <div class="sp-player__top">
           <h2 id="player-title" class="h2">Play the stems</h2>
           <p class="sp-player__lede">${tracks.length
-            ? `Change the speed or the key, mute or solo any track. Previews play the first ${PREVIEW_SECONDS} seconds.`
+            ? `Change the speed or the key, mute or solo any track. Previews play the first ${PREVIEW} seconds.`
             : 'Stem previews for this song are on the way. Already downloaded the pack? Open the files from your phone and play them here with speed and key control.'}</p>
         </div>
         <div class="deck" data-deck>
@@ -119,7 +119,7 @@ function render(song, songs, bundles, site) {
             <button type="button" class="deck__reset" data-reset>${icon('reset')} Reset</button>
           </div>
           <ul class="mixer" data-mixer></ul>
-          <p class="deck__preview" data-preview-note hidden>That was the ${PREVIEW_SECONDS}-second preview. <a class="link" href="/?buy=${inStandard ? 'standard' : 'premium'}">Get the full stems</a>.</p>
+          <p class="deck__preview" data-preview-note hidden>That was the ${PREVIEW}-second preview. <a class="link" href="/?buy=${inStandard ? 'standard' : 'premium'}">Get the full stems</a>.</p>
           <div class="deck__local">
             <label class="btn btn--ghost deck__file">${icon('phone')} Open stems from my phone
               <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg" multiple data-local hidden>
@@ -134,7 +134,32 @@ function render(song, songs, bundles, site) {
   `;
 
   wireReference();
-  wirePlayer(song, tracks);
+  const deck = wirePlayer(song, tracks);
+  unlockOwned(song, deck);
+}
+
+// Buyers who own this song (their library link is saved on this device) get the full stems.
+async function unlockOwned(song, deck) {
+  let token = new URLSearchParams(location.search).get('lib') || '';
+  if (!token) { try { token = new URL(localStorage.getItem('pjz-library') || '', location.origin).searchParams.get('t') || ''; } catch {} }
+  if (!/^[a-f0-9]{24,64}$/.test(token)) return;
+  try {
+    const r = await fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const lib = await r.json();
+    const owned = (lib.songs || []).find((x) => x.slug === song.slug);
+    if (!owned) return;
+    const full = (owned.tracks || []).filter((t) => t.url);
+    const lede = $('.sp-player__lede');
+    if (full.length) {
+      deck.setTracks(full, true);
+      lede.innerHTML = `<b>From your library:</b> the full stems. Change the speed or the key, mute or solo any track.`;
+    } else {
+      lede.innerHTML = `<b>You own this song.</b> Full stems for the player are being uploaded; download the pack from <a class="link" href="/library?t=${esc(token)}">your library</a> and open the files below meanwhile.`;
+    }
+    $('.sp-buy').innerHTML = `<a class="btn btn--big" href="/library?t=${esc(token)}">${icon('download')} In your library</a>`;
+    $('.sp-buy__note').textContent = 'You own these stems.';
+  } catch { /* stay on previews */ }
 }
 
 function referenceBlock(song) {
@@ -179,14 +204,14 @@ function moreSongs(song, songs) {
 
 function wirePlayer(song, tracks) {
   const deck = $('[data-deck]');
-  const player = new StemPlayer({ previewSeconds: PREVIEW_SECONDS });
+  const player = new StemPlayer({ previewSeconds: PREVIEW });
   const playBtn = $('[data-play]', deck), seek = $('[data-seek]', deck);
   const mixer = $('[data-mixer]', deck);
   let local = false, scrubbing = false;
 
   const setTracks = (list, isLocal) => {
     local = isLocal;
-    player.previewSeconds = isLocal ? 0 : PREVIEW_SECONDS;
+    player.previewSeconds = isLocal ? 0 : PREVIEW;
     player.load(list);
     $('[data-preview-note]', deck).hidden = true;
     playBtn.disabled = seek.disabled = !list.length;
@@ -278,4 +303,5 @@ function wirePlayer(song, tracks) {
   });
 
   setTracks(tracks.map((t) => ({ name: t.name, url: t.url })), false);
+  return { setTracks };
 }

@@ -14,6 +14,7 @@
   <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/site.css">
   <script>document.documentElement.classList.add('js')</script>
+  <script src="/js/data.js" defer></script>
   <script src="/js/site.js" defer></script>
 </head>
 <body>
@@ -41,8 +42,9 @@
   </a>
   <nav class="nav__links" aria-label="Main">
     <a href="#catalogue">Stems</a>
-    <a href="#extras">Loops &amp; VSTs</a>
+    <a href="/custom">Custom arena</a>
     <a href="#bundles">Bundles</a>
+    <a href="/hire">Hire me</a>
     <a href="#faq">Help</a>
   </nav>
   <button class="btn btn--small" type="button" data-buy="premium">Buy Premium</button>
@@ -148,6 +150,7 @@
         <li data-stretch><span class="stretch__word">VST instruments</span><span class="stretch__meta">Keys, pads and textures for your DAW. <b>Premium</b></span></li>
         <li data-stretch><span class="stretch__word">And more</span><span class="stretch__meta">Material from the studio, added as it’s ready.</span></li>
       </ul>
+      <p class="extras__cta">Need just one piece, not a whole bundle? <a class="btn btn--ghost" href="/custom">Enter the Custom Arena</a></p>
     </div>
   </section>
 
@@ -228,6 +231,10 @@
         <button class="btn btn--big" type="button" data-buy="premium">Get Premium <span data-price="premium:now"></span></button>
         <button class="btn btn--ghost" type="button" data-buy="standard">Standard <span data-price="standard:now"></span></button>
       </div>
+      <div class="close__more">
+        <a class="link" href="/hire">Hire Pjazz to make a stem or track</a>
+        <a class="link" href="/custom?help=install">Get installation help</a>
+      </div>
       <ul class="contact" aria-label="Contact">
         <li><a data-wa-link href="#"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a></li>
         <li><a data-mail-link href="#"><svg aria-hidden="true"><use href="#i-mail"/></svg><span data-mail-text>Email</span></a></li>
@@ -273,6 +280,7 @@
     <div class="sheet__done" data-sheet-done hidden>
       <p>Your free pack is ready.</p>
       <a class="btn btn--big btn--block" data-free-link href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-download"/></svg> Open the free pack</a>
+      <a class="link sheet__lib" data-library-link href="#" hidden>Open your library</a>
     </div>
   </form>
 </dialog>

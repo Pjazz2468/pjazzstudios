@@ -1,27 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentPrice, chargeCoversBundle, findBundle, saleIsLive, isEmail } from '../lib/store.js';
+import { saleIsLive, bundlePrice, isEmail, BUNDLE_TIERS } from '../lib/store.js';
 
-const premium = findBundle('premium');
-const standard = findBundle('standard');
+const premium = { id: 'premium', price: 40000, sale_price: 5000 };
+const standard = { id: 'standard', price: 15000, sale_price: 2000 };
 
 test('sale price applies while the sale is live', () => {
-  assert.equal(saleIsLive(), true);
-  assert.equal(currentPrice(premium), 5000);
-  assert.equal(currentPrice(standard), 2000);
+  const s = { sale_active: true, sale_ends_at: null };
+  assert.equal(saleIsLive(s), true);
+  assert.equal(bundlePrice(premium, s), 5000);
+  assert.equal(bundlePrice(standard, s), 2000);
 });
 
-test('sale ends at endsAt', () => {
-  const sale = { active: true, endsAt: '2026-12-31T23:00:00Z' };
-  assert.equal(saleIsLive(new Date('2027-01-02'), sale), false);
-  assert.equal(saleIsLive(new Date('2026-12-20'), sale), true);
+test('regular price when the sale is off or over', () => {
+  assert.equal(bundlePrice(premium, { sale_active: false }), 40000);
+  const ended = { sale_active: true, sale_ends_at: '2026-12-31T23:00:00Z' };
+  assert.equal(saleIsLive(ended, new Date('2027-01-02')), false);
+  assert.equal(bundlePrice(premium, ended, new Date('2027-01-02')), 40000);
+  assert.equal(bundlePrice(premium, ended, new Date('2026-12-20')), 5000);
 });
 
-test('charges are checked against the price table', () => {
-  assert.equal(chargeCoversBundle({ amountKobo: 500000, currency: 'NGN' }, premium), true);
-  assert.equal(chargeCoversBundle({ amountKobo: 200000, currency: 'NGN' }, premium), false);
-  assert.equal(chargeCoversBundle({ amountKobo: 4000000, currency: 'NGN' }, premium), true);
-  assert.equal(chargeCoversBundle({ amountKobo: 500000, currency: 'USD' }, premium), false);
+test('a bundle without a sale price keeps its price', () => {
+  assert.equal(bundlePrice({ price: 9000, sale_price: null }, { sale_active: true }), 9000);
+});
+
+test('premium carries every bundle tier, standard does not carry premium', () => {
+  assert.deepEqual(BUNDLE_TIERS.premium, ['free', 'standard', 'premium']);
+  assert.equal(BUNDLE_TIERS.standard.includes('premium'), false);
+  assert.equal(BUNDLE_TIERS.standard.includes('custom'), false);
 });
 
 test('email check', () => {

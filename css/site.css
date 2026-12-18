@@ -559,3 +559,7 @@ section:not(.hero) { padding-block: clamp(4.5rem, 10vw, 8rem); }
 .tile__link:focus-visible { outline: none; }
 .tile:has(.tile__link:focus-visible) .thumb { outline: 2px solid var(--resist); outline-offset: 3px; }
 .row { cursor: pointer; }
+
+.sheet__lib { justify-self: center; color: var(--vat-700); text-decoration-color: var(--vat-400); }
+.extras__cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin: var(--space-7) 0 0; color: var(--resist-2); font-size: 1.05rem; }
+.close__more { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-6); margin: calc(var(--space-5) * -1) 0 var(--space-6); }

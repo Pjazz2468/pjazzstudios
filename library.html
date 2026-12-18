@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your library · pjazzstudios</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#11225a">
+  <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/song.css">
+  <link rel="stylesheet" href="/css/library.css">
+  <script src="/js/data.js"></script>
+  <script src="/js/library.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></symbol>
+    <symbol id="i-stitch" viewBox="0 0 24 24"><path d="M4.5 12.5l4.5 4.5 10.5-10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.2 2.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-3.9A8.2 8.2 0 1 1 8.4 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.4 1.9 2.5 2.5.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.4-1.5.6-2.6.2a8.7 8.7 0 0 1-4.6-4.6c-.4-1-.2-2 .1-2.6z" fill="currentColor"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M13.5 4v10.6a3.4 3.4 0 1 1-3.4-3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.5 4c.4 2.4 2.1 4.1 4.6 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H6M11 6.5 5.5 12 11 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 17.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 4.5V8h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav is-scrolled" data-nav>
+  <a class="nav__brand" href="/" aria-label="pjazzstudios home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 483 98" class="wordmark" aria-hidden="true" focusable="false"><g class="wm-strokes" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" transform="translate(4 0)" d="M4,24 V86 M11.53,28.60 A17,17 0 1,1 11.53,55.40"/><path pathLength="1" transform="translate(58 0)" d="M6,24 V74 Q6,86 -6,86"/><path pathLength="1" transform="translate(86 0)" d="M25.47,55.40 A17,17 0 1,1 25.47,28.60 M34,24 V60"/><path pathLength="1" transform="translate(132 0)" d="M1,24 H29 L1,60 H30"/><path pathLength="1" transform="translate(171 0)" d="M1,24 H29 L1,60 H30"/><path pathLength="1" transform="translate(213 0)" d="M27,30 C24,25.5 19,24 14,24 C7,24 2.5,27.5 2.5,33 C2.5,39.5 9,41 15,42 C22,43 27.5,45.5 27.5,51 C27.5,57 21.5,60 14.5,60 C8.5,60 3.5,57.5 1,53.5"/><path pathLength="1" transform="translate(253 0)" d="M6,8 V50 Q6,60 16,60 H22 M15,24 H24"/><path pathLength="1" transform="translate(289 0)" d="M0,24 V43 a16,16 0 0,0 25,13 M35,24 V60"/><path pathLength="1" transform="translate(335 0)" d="M25.47,55.40 A17,17 0 1,1 25.47,28.60 M34,2 V60"/><path pathLength="1" transform="translate(381 0)" d="M4,24 V60"/><path pathLength="1" transform="translate(401 0)" d="M0,42 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0"/><path pathLength="1" transform="translate(447 0)" d="M27,30 C24,25.5 19,24 14,24 C7,24 2.5,27.5 2.5,33 C2.5,39.5 9,41 15,42 C22,43 27.5,45.5 27.5,51 C27.5,57 21.5,60 14.5,60 C8.5,60 3.5,57.5 1,53.5"/></g><g class="wm-extras" fill="currentColor" stroke="currentColor"><g transform="translate(58 0)"><circle cx="6" cy="7" r="5.2" class="wm-dot"/><circle cx="6" cy="7" r="9.5" fill="none" stroke-width="2" class="wm-ring"/></g><g transform="translate(381 0)"><circle cx="4" cy="7" r="5.2" class="wm-dot"/><circle cx="4" cy="7" r="9.5" fill="none" stroke-width="2" class="wm-ring"/></g><g transform="translate(401 0)"><circle cx="17" cy="42" r="4.2" class="wm-dot"/></g></g></svg>
+  </a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="/#catalogue">Stems</a>
+    <a href="/custom">Custom arena</a>
+    <a href="/#bundles">Bundles</a>
+    <a href="/hire">Hire me</a>
+    <a href="/#faq">Help</a>
+  </nav>
+  <a class="btn btn--small" href="/?buy=premium">Buy Premium</a>
+</header>
+
+<main id="main" class="songpage lib" data-lib-root>
+  <div class="songpage__loading wrap"><span class="done__spinner" aria-hidden="true"></span><p>Opening your library…</p></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <a href="/" class="foot__brand" aria-label="pjazzstudios home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 483 98" class="wordmark" aria-hidden="true" focusable="false"><g class="wm-strokes" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" transform="translate(4 0)" d="M4,24 V86 M11.53,28.60 A17,17 0 1,1 11.53,55.40"/><path pathLength="1" transform="translate(58 0)" d="M6,24 V74 Q6,86 -6,86"/><path pathLength="1" transform="translate(86 0)" d="M25.47,55.40 A17,17 0 1,1 25.47,28.60 M34,24 V60"/><path pathLength="1" transform="translate(132 0)" d="M1,24 H29 L1,60 H30"/><path pathLength="1" transform="translate(171 0)" d="M1,24 H29 L1,60 H30"/><path pathLength="1" transform="translate(213 0)" d="M27,30 C24,25.5 19,24 14,24 C7,24 2.5,27.5 2.5,33 C2.5,39.5 9,41 15,42 C22,43 27.5,45.5 27.5,51 C27.5,57 21.5,60 14.5,60 C8.5,60 3.5,57.5 1,53.5"/><path pathLength="1" transform="translate(253 0)" d="M6,8 V50 Q6,60 16,60 H22 M15,24 H24"/><path pathLength="1" transform="translate(289 0)" d="M0,24 V43 a16,16 0 0,0 25,13 M35,24 V60"/><path pathLength="1" transform="translate(335 0)" d="M25.47,55.40 A17,17 0 1,1 25.47,28.60 M34,2 V60"/><path pathLength="1" transform="translate(381 0)" d="M4,24 V60"/><path pathLength="1" transform="translate(401 0)" d="M0,42 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0"/><path pathLength="1" transform="translate(447 0)" d="M27,30 C24,25.5 19,24 14,24 C7,24 2.5,27.5 2.5,33 C2.5,39.5 9,41 15,42 C22,43 27.5,45.5 27.5,51 C27.5,57 21.5,60 14.5,60 C8.5,60 3.5,57.5 1,53.5"/></g><g class="wm-extras" fill="currentColor" stroke="currentColor"><g transform="translate(58 0)"><circle cx="6" cy="7" r="5.2" class="wm-dot"/><circle cx="6" cy="7" r="9.5" fill="none" stroke-width="2" class="wm-ring"/></g><g transform="translate(381 0)"><circle cx="4" cy="7" r="5.2" class="wm-dot"/><circle cx="4" cy="7" r="9.5" fill="none" stroke-width="2" class="wm-ring"/></g><g transform="translate(401 0)"><circle cx="17" cy="42" r="4.2" class="wm-dot"/></g></g></svg></a>
+    <p>© <span data-year>2026</span> pjazzstudios. Payments by Paystack.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* pjazzstudios: catalogue loader (classic script, shared by every public page).
+ * Reads the live catalogue from Supabase with the publishable key; if that fails,
+ * falls back to the JSON snapshot in /data so the shop never shows an empty page.
+ * window.pjzLoad() -> Promise<{ bundles, stems, site, settings, source }>
+ */
+(() => {
+  'use strict';
+  const URL_ = 'https://loomjymonmulrxueaqkk.supabase.co';
+  const KEY = 'sb_publishable_QVHezk1rCcaUghf0n7y0Ow_PekCW7fU';
+  const rest = (path) => fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY }, cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error(path); return r.json(); });
+  const json = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+  const previewUrl = (path) => (path ? `${URL_}/storage/v1/object/public/previews/${path.split('/').map(encodeURIComponent).join('/')}` : '');
+
+  async function fromDb() {
+    const [settingsRows, bundles, songs, tracks] = await Promise.all([
+      rest('settings?select=*'),
+      rest('bundles?select=*&order=sort'),
+      rest('songs?select=*&published=is.true&order=sort,created_at'),
+      rest('tracks?select=id,song_id,name,sort,preview_path&order=sort'),
+    ]);
+    const s = settingsRows[0] || {};
+    return {
+      source: 'db',
+      settings: s,
+      site: { whatsapp: s.whatsapp || '', email: s.email || '', tiktok: s.tiktok || '' },
+      bundles: {
+        currency: 'NGN',
+        sale: { active: !!s.sale_active, name: s.sale_name || 'Sale', endsAt: s.sale_ends_at || null },
+        bundles: bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: b.price, salePrice: b.sale_price ?? undefined, includes: b.includes || [] })),
+      },
+      stems: {
+        songs: songs.map((x) => {
+          const t = tracks.filter((tr) => tr.song_id === x.id);
+          return {
+            id: x.id, slug: x.slug, title: x.title, artist: x.artist, cover: x.cover, trim: x.cover_trim,
+            youtubeId: x.youtube_id, youtubeStart: x.youtube_start, referenceAudio: x.reference_audio,
+            key: x.song_key, bpm: x.bpm, timeSignature: x.time_signature, lineup: x.lineup || [], notes: x.notes,
+            tier: x.tier, price: x.price, stems: t.length || null,
+            tracks: t.filter((tr) => tr.preview_path).map((tr) => ({ name: tr.name, url: previewUrl(tr.preview_path) })),
+            preview: '',
+          };
+        }),
+      },
+    };
+  }
+
+  async function fromJson() {
+    const [bundles, stems, site] = await Promise.all([json('/data/bundles.json'), json('/data/stems.json'), json('/data/site.json').catch(() => ({}))]);
+    return { source: 'json', bundles, stems, site, settings: { preview_seconds: 45, install_price: 1500 } };
+  }
+
+  let cached = null;
+  window.pjzLoad = () => (cached ||= fromDb().catch((err) => { console.warn('Catalogue database unreachable, using snapshot.', err); return fromJson(); }));
+  window.pjzRest = rest;
+  window.pjzSupabase = { url: URL_, key: KEY, previewUrl };
+})();

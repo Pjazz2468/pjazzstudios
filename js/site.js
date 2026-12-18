@@ -17,10 +17,11 @@
   /* ---------- data ---------- */
   const load = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
 
-  Promise.all([load('/data/bundles.json'), load('/data/stems.json'), load('/data/site.json').catch(() => ({}))])
-    .then(([bundles, stems, site]) => {
+  window.pjzLoad()
+    .then(({ bundles, stems, site }) => {
       state.bundles = bundles;
-      state.songs = (stems.songs || []).filter((s) => s && s.title);
+      // custom-arena songs are sold one by one in /custom, not in the bundles
+      state.songs = (stems.songs || []).filter((s) => s && s.title && s.tier !== 'custom');
       state.site = site;
       const sale = bundles.sale;
       state.saleLive = !!(sale && sale.active && (!sale.endsAt || new Date() < new Date(sale.endsAt)));
@@ -432,7 +433,7 @@
     if (!checkEmail()) { emailIn.focus(); return; }
     errBox.hidden = true;
     submit.disabled = true; submit.classList.add('is-loading');
-    const payload = { bundle: tier, email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
+    const payload = { kind: 'bundle', bundle: tier, email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
     try { localStorage.setItem('pjz-email', payload.email); localStorage.setItem('pjz-name', payload.name); } catch {}
     try {
       const r = await fetch(tier === 'free' ? '/api/free' : '/api/checkout', {
@@ -442,6 +443,7 @@
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
       if (tier === 'free') {
         $('[data-free-link]').href = data.url;
+        if (data.library) { $('[data-library-link]').href = data.library; $('[data-library-link]').hidden = false; try { localStorage.setItem('pjz-library', data.library); } catch {} }
         $('[data-sheet-done]').hidden = false;
         submit.hidden = true;
         $('[data-free-link]').focus();

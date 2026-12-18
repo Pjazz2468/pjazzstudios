@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/success.css">
+  <script src="/js/data.js" defer></script>
   <script src="/js/success.js" defer></script>
 </head>
 <body class="done cloth cloth--oniko">
@@ -43,10 +44,11 @@
     <div data-state="paid" hidden>
       <img class="done__mark" src="/assets/brand/mark.svg" alt="" width="84" height="84">
       <h1 class="done__title" data-paid-title>You’re in.</h1>
-      <p data-paid-lede>Your bundle is ready to download.</p>
-      <a class="btn btn--big btn--block" data-download href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-download"/></svg> Open my download</a>
-      <p class="done__tip">Save this page or copy the link. Your Paystack receipt went to <b data-paid-email>your email</b>. <br>Payment reference:<br><code data-ref></code></p>
-      <p class="done__tip" data-nolink hidden>Your payment went through, but the download link isn’t set up yet. Message us on WhatsApp with your reference and we’ll send it straight away.</p>
+      <p data-paid-lede>Your purchase is ready.</p>
+      <ul class="done__lines" data-lines></ul>
+      <a class="btn btn--big btn--block" data-library href="#"><svg aria-hidden="true"><use href="#i-download"/></svg> Open my library</a>
+      <a class="btn btn--ghost btn--block" data-install-wa href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp"/></svg> Message Pjazz to book your session</a>
+      <p class="done__tip">Your library holds your downloads and lets you play the full stems with speed and key control. <b>Save the link</b>; it works on any device. Your Paystack receipt went to <b data-paid-email>your email</b>.<br>Payment reference:<br><code data-ref></code></p>
     </div>
 
     <div data-state="error" hidden>

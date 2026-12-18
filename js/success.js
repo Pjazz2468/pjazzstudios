@@ -3,12 +3,14 @@
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
   const ref = params.get('reference') || params.get('trxref') || '';
+  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let site = {};
 
   const show = (name) => document.querySelectorAll('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== name));
-  const wa = (text) => (site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : '#');
+  const wa = (text) => (site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : '');
 
-  fetch('/data/site.json').then((r) => r.json()).then((s) => (site = s)).catch(() => {}).finally(verify);
+  (window.pjzLoad ? window.pjzLoad().then((d) => (site = d.site || {})) : Promise.resolve()).catch(() => {}).finally(verify);
 
   let tries = 0;
   async function verify() {
@@ -30,18 +32,32 @@
     show('paid');
     const first = (d.name || '').split(' ')[0];
     $('[data-paid-title]').textContent = first ? `You’re in, ${first}.` : 'You’re in.';
-    $('[data-paid-lede]').textContent = `Your ${d.bundleName} is ready to download.`;
+    const install = d.kind === 'install';
+    $('[data-paid-lede]').textContent = install
+      ? 'Your installation session is paid for. Message Pjazz on WhatsApp to book a time.'
+      : 'Here’s what you bought. Everything is waiting in your library.';
+    $('[data-lines]').innerHTML = (d.lines || []).map((l) => `<li><span>${esc(l.title)}</span><b>${l.price ? naira(l.price) : 'Free'}</b></li>`).join('');
     if (d.email) $('[data-paid-email]').textContent = d.email;
     $('[data-ref]').textContent = d.reference;
-    if (d.url) { $('[data-download]').href = d.url; }
-    else { $('[data-download]').hidden = true; $('[data-nolink]').hidden = false; }
-    try { localStorage.setItem('pjz-last-download', JSON.stringify({ ref: d.reference, bundle: d.bundle, at: Date.now() })); } catch {}
+    const lib = $('[data-library]');
+    lib.href = d.library;
+    if (install) {
+      const link = wa(`Hi Pjazz, I paid for installation help. My payment reference is ${d.reference}. When can we do it?`);
+      const btn = $('[data-install-wa]');
+      if (link) { btn.href = link; btn.hidden = false; btn.classList.replace('btn--ghost', 'btn--big'); lib.classList.replace('btn--big', 'btn--ghost'); }
+    }
+    try {
+      localStorage.setItem('pjz-library', d.library);
+      localStorage.setItem('pjz-last-purchase', JSON.stringify({ ref: d.reference, kind: d.kind, at: Date.now() }));
+    } catch {}
   }
 
   function fail(msg) {
     show('error');
     $('[data-error-msg]').textContent = msg;
-    $('[data-wa]').href = wa(`Hi Pjazz, I paid for a bundle but couldn't get my download. Reference: ${ref || '(none)'}`);
+    const link = wa(`Hi Pjazz, I paid on pjazzstudios but couldn't get my purchase. Reference: ${ref || '(none)'}`);
+    const btn = $('[data-wa]');
+    if (link) btn.href = link; else btn.hidden = true;
   }
   $('[data-retry]').addEventListener('click', () => { tries = 0; verify(); });
 })();
