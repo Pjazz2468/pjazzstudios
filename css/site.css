@@ -426,7 +426,7 @@ section:not(.hero) { padding-block: clamp(4.5rem, 10vw, 8rem); }
 .close__title { font-family: var(--f-display); font-weight: 900; font-stretch: 130%; font-size: clamp(3rem, 9.5vw, 8.2rem); line-height: .9; letter-spacing: -.035em; margin-bottom: var(--space-6); }
 .close__buy { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-bottom: var(--space-7); }
 .contact { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.contact a { display: inline-flex; align-items: center; gap: .55em; min-height: 46px; padding: 0 1.1em; border-radius: 999px; text-decoration: none; font-weight: 600; color: var(--resist-2); box-shadow: inset 0 0 0 1.5px var(--line); transition: color .2s, box-shadow .2s, background-color .2s; }
+.contact a { display: inline-flex; align-items: center; gap: .55em; min-height: 46px; padding: 0 1.1em; border-radius: 999px; text-decoration: none; font-weight: 600; color: var(--resist); background: color-mix(in oklab, var(--vat-900) 82%, transparent); box-shadow: inset 0 0 0 1.5px var(--line); transition: color .2s, box-shadow .2s, background-color .2s; }
 .contact a:hover { color: var(--resist); box-shadow: inset 0 0 0 1.5px var(--resist-2); background: var(--vat-800); }
 .contact svg { width: 20px; height: 20px; }
 
