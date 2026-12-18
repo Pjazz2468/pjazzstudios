@@ -1,14 +1,186 @@
 {
-  "_readme": "Add a song by copying one block. cover: link to the song's cover picture (Cloudinary links are resized automatically). trim: true cuts off the bottom-right corner, for screenshots that show a YouTube duration or Mix badge. youtubeId: optional, used for artwork only when there is no cover. tier: standard or premium (Premium buyers get every song). key, bpm, stems (number of tracks): optional, shown under the title. preview: optional MP3 path in assets/previews/.",
+  "_readme": "Add a song by copying one block. cover: link to the song's cover picture (Cloudinary links are resized automatically). trim: true cuts off the bottom-right corner, for screenshots that show a YouTube duration or Mix badge. youtubeId: the reference video (the part after youtu.be/ or v=); youtubeStart: optional start time in seconds. Also used as artwork when there is no cover. tier: standard or premium (Premium buyers get every song). key, bpm, stems (number of tracks): optional, shown under the title. preview: optional MP3 path in assets/previews/.",
   "songs": [
-    { "title": "Ariaria", "artist": "SMJ", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589010/Screenshot_2026-12-17_161653_ioc6f6.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "The Name of Jesus", "artist": "First He Died", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_162220_pikhrm.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "Jeshurun", "artist": "COZA City Choir", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_161813_qjocow.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "I Know He Loves Me, I Know He Cares", "artist": "God in This Music", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589009/Screenshot_2026-12-18_033037_qojsyd.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "High Praise Medley", "artist": "The Lux City Choir", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-17_163036_yry6yk.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "Praise Medley", "artist": "SMJ", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-18_032608_a1lo1t.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "Oranmonise Fayati", "artist": "", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589002/Screenshot_2026-12-18_032815_arf6nm.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "Praise", "artist": "Chika Igbokwe", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-18_032419_srveeu.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
-    { "title": "You Are Not the God Created by Human Hands", "artist": "Gerald", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589012/Screenshot_2026-12-18_040129_biu2wv.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" }
+    {
+      "title": "Ariaria",
+      "artist": "SMJ",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589010/Screenshot_2026-12-17_161653_ioc6f6.png",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "CqCQN5_4p3c"
+    },
+    {
+      "title": "The Name of Jesus",
+      "artist": "First He Died",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_162220_pikhrm.png",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Jeshurun",
+      "artist": "COZA City Choir",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_161813_qjocow.png",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "U7SEO3tStYs"
+    },
+    {
+      "title": "I Know He Loves Me, I Know He Cares",
+      "artist": "God in This Music",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589009/Screenshot_2026-12-18_033037_qojsyd.png",
+      "trim": true,
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "HNqn6y10QuE"
+    },
+    {
+      "title": "High Praise Medley",
+      "artist": "The Lux City Choir",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-17_163036_yry6yk.png",
+      "trim": true,
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "wZAdBTy740c"
+    },
+    {
+      "title": "Praise Medley",
+      "artist": "SMJ",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-18_032608_a1lo1t.png",
+      "trim": true,
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "WQPYUcu1xdc"
+    },
+    {
+      "title": "Oranmonise Fayati",
+      "artist": "",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589002/Screenshot_2026-12-18_032815_arf6nm.png",
+      "trim": true,
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "WzYA5c8jQ2Y"
+    },
+    {
+      "title": "Praise",
+      "artist": "Chika Igbokwe",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-18_032419_srveeu.png",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "You Are Not the God Created by Human Hands",
+      "artist": "Gerald",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589012/Screenshot_2026-12-18_040129_biu2wv.png",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": "",
+      "youtubeId": "I6nnLlleRH8",
+      "youtubeStart": 965
+    },
+    {
+      "title": "Alabaster Box",
+      "artist": "CeCe Winans",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797608594/Screenshot_2026-12-18_094219_tvshwn.png",
+      "trim": true,
+      "youtubeId": "Z0QG3rhbIO4",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Your Great Name Medley",
+      "artist": "LSM & Tye Tribbett",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797608460/Screenshot_2026-12-18_094008_rsmkao.png",
+      "youtubeId": "xo2U5wj75tM",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Goodness of God (Reimagined)",
+      "artist": "LSM",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797608310/Gemini_Generated_Image_fa8920ecae4381d5_xswxtb.jpg",
+      "youtubeId": "xf9snfXFc9k",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Reckless Love",
+      "artist": "CCW",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797607888/Gemini_Generated_Image_13_ftpzo7.jpg",
+      "youtubeId": "zFpFCVpN-Qw",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Why You Love Me So Medley",
+      "artist": "Henrisoul, Nosa & Tobi Jeff Richards",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797607828/Screenshot_2026-12-18_092912_xhx7qy.png",
+      "trim": true,
+      "youtubeId": "prhRLbIoVhc",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Excess Love (Remix)",
+      "artist": "Mercy Chinwo & JJ Hairston",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797607825/Screenshot_2026-12-18_090746_tvxowb.png",
+      "youtubeId": "sjCKzYo6rDw",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    },
+    {
+      "title": "Mercy Said No",
+      "artist": "Noble G",
+      "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797607824/Gemini_Generated_Image_12_rriqvh.jpg",
+      "youtubeId": "GrXnXtKBGTo",
+      "tier": "standard",
+      "key": "",
+      "bpm": null,
+      "stems": null,
+      "preview": ""
+    }
   ]
 }
