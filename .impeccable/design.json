@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T22:42:40.478354+00:00",
+  "generatedAt": "2026-12-18T17:38:57+00:00",
   "title": "Design System: pjazzstudios",
   "extensions": {
     "colorMeta": {
@@ -247,6 +247,42 @@
       "label": {
         "displayName": "Label",
         "purpose": "Pick names, lane buttons, chips, form labels."
+      },
+      "display-arena": {
+        "displayName": "Display, Arena",
+        "purpose": "Custom arena title, centred."
+      },
+      "display-gate": {
+        "displayName": "Display, Gate",
+        "purpose": "The dye-vat gate word; enters at wdth 150, +0.32em, 10px blur and settles to these values."
+      },
+      "display-page": {
+        "displayName": "Display, Page",
+        "purpose": "Song, hire and library page titles (.sp-title)."
+      },
+      "display-card": {
+        "displayName": "Display, Card",
+        "purpose": "Titles inside resist cards (success, hire confirmation)."
+      },
+      "headline-operate": {
+        "displayName": "Headline, Operate",
+        "purpose": "Admin view titles."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "In-page section heads on the song page."
+      },
+      "title-card": {
+        "displayName": "Title, Card",
+        "purpose": "Custom piece titles."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Dial values, song facts, mixer toggle letters; tabular figures."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Fact labels, dial notes, categories, hints, table sub-lines."
       }
     },
     "shadows": [
@@ -289,6 +325,36 @@
         "name": "focus-ring",
         "value": "outline: 2px solid #e9eefa; outline-offset: 3px",
         "purpose": "Global :focus-visible on indigo."
+      },
+      {
+        "name": "hairline",
+        "value": "inset 0 0 0 1px rgba(174,189,240,.26)",
+        "purpose": "Dark containers on the cloth: dials, chips, library rows, admin cards and rows."
+      },
+      {
+        "name": "cover",
+        "value": "0 0 0 1px rgba(174,189,240,.26), 0 40px 80px -36px rgba(0,0,0,.85)",
+        "purpose": "Song cover, tilted -1.2deg."
+      },
+      {
+        "name": "deck",
+        "value": "0 0 0 1px rgba(174,189,240,.26), 0 40px 80px -40px rgba(0,0,0,.9)",
+        "purpose": "Stem deck and stem-lanes console."
+      },
+      {
+        "name": "picked",
+        "value": "0 0 0 2px #e9eefa, 0 30px 50px -30px rgba(0,0,0,.9)",
+        "purpose": "A picked custom piece."
+      },
+      {
+        "name": "float",
+        "value": "0 24px 50px -16px rgba(0,0,0,.85)",
+        "purpose": "Cart bar; toasts and preview player use 0 20px 40px -14px rgba(0,0,0,.8)."
+      },
+      {
+        "name": "card",
+        "value": "0 40px 90px -40px rgba(0,0,0,.9)",
+        "purpose": "Hire form card."
       }
     ],
     "motion": [
@@ -341,6 +407,31 @@
         "name": "reduced-motion",
         "value": "all animations and transitions to .01ms; content shown in final state",
         "purpose": "prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "ripple",
+        "value": "scale .2 to 5.2, opacity 0 to .9 (18%) to 0, 3.6s cubic-bezier(.22,.61,.36,1) infinite, 4 rings staggered .7s",
+        "purpose": "Dye-vat gate rings."
+      },
+      {
+        "name": "settle",
+        "value": "opacity 0, blur 10px, letter-spacing .32em, font-stretch 150% to 1, 0, -.01em, 112%; 2.4s ease-out from .35s (.8s on repeat)",
+        "purpose": "Dye-vat gate word."
+      },
+      {
+        "name": "gate-open",
+        "value": "radial mask hole (@property --hole) 0 to 120vmax, 1.3s ease-io, with opacity fade from .2s; auto at 3.2s (0.9s on repeat in session), Skip at any time; gate removed after 1.4s",
+        "purpose": "Dye-vat gate parting to reveal the arena; never shown under reduced motion."
+      },
+      {
+        "name": "rise-in",
+        "value": "opacity 0, translateY(26px) to none, 1.1s ease-out, pieces staggered .25s + 70ms each",
+        "purpose": "Arena hero and piece cards after the gate; cart bar entry at .5s."
+      },
+      {
+        "name": "sheetin",
+        "value": "opacity 0, translateY(24px) scale(.98) to none, .5s ease-out",
+        "purpose": "Checkout sheet opening."
       }
     ],
     "breakpoints": [
@@ -353,8 +444,20 @@
         "value": "900px"
       },
       {
+        "name": "admin-wrap",
+        "value": "820px"
+      },
+      {
+        "name": "arena-help",
+        "value": "760px"
+      },
+      {
         "name": "phone",
         "value": "640px"
+      },
+      {
+        "name": "form-single",
+        "value": "520px"
       }
     ]
   },
@@ -429,23 +532,65 @@
       "description": "Fixed nav in its scrolled state.",
       "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">pjazzstudios</span><span class=\"ds-links\"><a href=\"#\">Stems</a><a href=\"#\">Bundles</a><a href=\"#\">FAQ</a></span></nav>",
       "css": ".ds-nav{display:flex;align-items:center;gap:2rem;height:68px;padding:0 2rem;background:rgba(11,23,63,.88);box-shadow:0 1px 0 rgba(174,189,240,.26);backdrop-filter:saturate(140%) blur(10px)}.ds-brand{font:600 1.3rem \"Albert Sans\",sans-serif;color:#e9eefa;letter-spacing:.01em}.ds-links{display:flex;gap:1.5rem;margin-left:auto}.ds-links a{color:#c8d1f2;text-decoration:none;font:500 .98rem \"Albert Sans\",sans-serif;padding:.4em 0;transition:color .2s}.ds-links a:hover{color:#e9eefa}.ds-links a:focus-visible{outline:2px solid #e9eefa;outline-offset:3px;border-radius:6px}"
+    },
+    {
+      "name": "Stem Deck",
+      "kind": "custom",
+      "refersTo": "deck",
+      "description": "Song-page stem player: transport, speed/key dial and mixer rows in a vat-950 well.",
+      "html": "<div class=\"ds-deck\"><div class=\"ds-deck__tr\"><button class=\"ds-deck__play\" aria-label=\"Play\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\"/></svg></button><input class=\"ds-range\" type=\"range\" aria-label=\"Seek\"></div><div class=\"ds-dial\"><span class=\"ds-dial__l\">Key</span><button class=\"ds-dial__b\" aria-label=\"Down\">-</button><b class=\"ds-dial__v\">+0</b><button class=\"ds-dial__b\" aria-label=\"Up\">+</button></div><ul class=\"ds-mix\"><li class=\"ds-mtrack\"><span>Keys</span><button class=\"ds-mt\" aria-pressed=\"false\">M</button><button class=\"ds-mt\" aria-pressed=\"true\">S</button><input class=\"ds-range\" type=\"range\" aria-label=\"Volume\"></li></ul></div>",
+      "css": ".ds-deck{display:grid;gap:1.5rem;padding:1.5rem;border-radius:22px;background:#0b173f;color:#e9eefa;font:400 1rem/1.5 \"Albert Sans\",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(174,189,240,.26),0 40px 80px -40px rgba(0,0,0,.9)}.ds-deck__tr{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}.ds-deck__play{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:0;background:#e9eefa;color:#11225a;cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-deck__play:hover{transform:scale(1.06)}.ds-deck__play:focus-visible,.ds-dial__b:focus-visible,.ds-mt:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}.ds-range{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}.ds-range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#213d8c}.ds-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#e9eefa}.ds-dial{display:inline-grid;grid-template-columns:auto auto 4rem auto;align-items:center;gap:.5rem;padding:.55rem .7rem .55rem 1rem;border-radius:16px;background:#11225a;box-shadow:inset 0 0 0 1px rgba(174,189,240,.26)}.ds-dial__l{font-weight:600;color:#c8d1f2}.ds-dial__b{width:44px;height:44px;border-radius:12px;border:0;background:#213d8c;color:#e9eefa;cursor:pointer}.ds-dial__b:hover{background:#2d4ea6}.ds-dial__v{text-align:center;font:800 1.08rem Anybody,\"Albert Sans\",system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-mix{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ds-mtrack{display:grid;grid-template-columns:1fr 44px 44px minmax(90px,220px);gap:.5rem;align-items:center;padding:6px 10px 6px 14px;border-radius:12px;background:#11225a;font-weight:600}.ds-mt{height:38px;border-radius:10px;border:0;background:#213d8c;color:#c8d1f2;font:800 1rem Anybody,\"Albert Sans\",system-ui,sans-serif;cursor:pointer}.ds-mt[aria-pressed=\"true\"]{background:#e9eefa;color:#11225a}.ds-mt:active{transform:scale(.96)}"
+    },
+    {
+      "name": "Custom Piece Card",
+      "kind": "card",
+      "refersTo": "piece-card",
+      "description": "Custom arena item with art, price and a pick toggle; picked state rings in resist.",
+      "html": "<article class=\"ds-piece\"><div class=\"ds-piece__art\"><span>VST</span></div><div class=\"ds-piece__b\"><p class=\"ds-piece__c\">Plugins</p><h3 class=\"ds-piece__t\">Choir Engine</h3><p class=\"ds-piece__d\">Layered choir pads for worship sets.</p><div class=\"ds-piece__f\"><b>&#8358;4,000</b><button class=\"ds-pick\" aria-pressed=\"false\">Add</button></div></div></article>",
+      "css": ".ds-piece{display:grid;border-radius:20px;overflow:hidden;background:#182e72;color:#e9eefa;font:400 1rem/1.5 \"Albert Sans\",system-ui,sans-serif;box-shadow:0 0 0 1px rgba(174,189,240,.26);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .35s;max-width:300px}.ds-piece:hover{transform:translateY(-3px)}.ds-piece:has([aria-pressed=\"true\"]){box-shadow:0 0 0 2px #e9eefa,0 30px 50px -30px rgba(0,0,0,.9)}.ds-piece__art{aspect-ratio:4/3;display:grid;place-items:center;background:#213d8c;font:900 2rem Anybody,\"Albert Sans\",system-ui,sans-serif;font-stretch:130%;letter-spacing:-.02em}.ds-piece__b{display:flex;flex-direction:column;gap:.5rem;padding:1.1rem 1.2rem 1.2rem}.ds-piece__c{margin:0;font-size:.82rem;font-weight:700;color:#a3b1e4}.ds-piece__t{margin:0;font:800 1.25rem/1.12 Anybody,\"Albert Sans\",system-ui,sans-serif;font-stretch:108%}.ds-piece__d{margin:0;color:#c8d1f2;font-size:.95rem}.ds-piece__f{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding-top:.75rem}.ds-piece__f b{font:880 1.5rem Anybody,\"Albert Sans\",system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-pick{min-height:44px;padding:0 1.2rem;border:0;border-radius:999px;background:#e9eefa;color:#11225a;font:700 1rem \"Albert Sans\",system-ui,sans-serif;cursor:pointer;transition:background-color .25s,color .25s,transform .3s cubic-bezier(.16,1,.3,1)}.ds-pick:hover{background:#fff}.ds-pick:active{transform:scale(.96)}.ds-pick:focus-visible{outline:2px solid #e9eefa;outline-offset:3px}.ds-pick[aria-pressed=\"true\"]{background:#0b173f;color:#e9eefa;box-shadow:inset 0 0 0 1.5px #e9eefa}"
+    },
+    {
+      "name": "Cart Bar",
+      "kind": "custom",
+      "refersTo": "cart-bar",
+      "description": "Fixed resist pill docked bottom-centre with count, total and checkout.",
+      "html": "<div class=\"ds-cart\"><p>3 picked <span>&#8358;9,500</span></p><button class=\"ds-cart__btn\">Checkout</button></div>",
+      "css": ".ds-cart{display:inline-flex;align-items:center;gap:1.5rem;padding:8px 8px 8px 22px;border-radius:999px;background:#e9eefa;color:#11225a;font:400 1rem \"Albert Sans\",system-ui,sans-serif;box-shadow:0 24px 50px -16px rgba(0,0,0,.85)}.ds-cart p{margin:0;display:flex;gap:.8em;align-items:baseline}.ds-cart span{font:850 1.15rem Anybody,\"Albert Sans\",system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-cart__btn{min-height:48px;padding:.7em 1.35em;border:0;border-radius:999px;background:#11225a;color:#e9eefa;font:700 1rem \"Albert Sans\",system-ui,sans-serif;cursor:pointer;transition:background-color .2s,transform .35s}.ds-cart__btn:hover{background:#213d8c;transform:translateY(-2px)}.ds-cart__btn:active{transform:scale(.98)}.ds-cart__btn:focus-visible{outline:2px solid #11225a;outline-offset:3px}"
+    },
+    {
+      "name": "Form Card with Kind Cards",
+      "kind": "input",
+      "refersTo": "form-card",
+      "description": "Light sub-surface: resist card, indigo text, white inputs and radio kind cards (hire form, checkout, admin sign-in).",
+      "html": "<form class=\"ds-form\"><fieldset class=\"ds-kind\"><legend>What do you need?</legend><label><input type=\"radio\" name=\"k\" checked><span><b>A stem</b><small>Multitracks of a song</small></span></label><label><input type=\"radio\" name=\"k\"><span><b>A track</b><small>A full backing track</small></span></label></fieldset><label class=\"ds-field\">Email<input type=\"email\" placeholder=\"you@example.com\"></label><button class=\"ds-form__btn\" type=\"button\">Send request</button></form>",
+      "css": ".ds-form{display:grid;gap:1rem;max-width:460px;padding:2rem;border-radius:24px;background:#e9eefa;color:#11225a;font:400 1rem/1.5 \"Albert Sans\",system-ui,sans-serif;box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}.ds-kind{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.ds-kind legend{font-weight:700;margin-bottom:.75rem;padding:0}.ds-kind label{position:relative;cursor:pointer}.ds-kind input{position:absolute;opacity:0;inset:0}.ds-kind span{display:grid;gap:2px;padding:.9rem 1rem;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(33,61,140,.25);transition:box-shadow .2s,background-color .2s}.ds-kind label:hover span{box-shadow:inset 0 0 0 1.5px #213d8c}.ds-kind b{font:700 1.1rem Anybody,\"Albert Sans\",system-ui,sans-serif}.ds-kind small{color:#2d4ea6;font-size:.85rem}.ds-kind input:checked+span{box-shadow:inset 0 0 0 2px #213d8c;background:rgba(33,61,140,.06)}.ds-kind input:focus-visible+span{outline:2px solid #213d8c;outline-offset:3px}.ds-field{display:grid;gap:6px;font-weight:600;font-size:.93rem}.ds-field input{height:50px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(29,39,104,.25);background:#fff;color:#11225a;font:400 1rem \"Albert Sans\",system-ui,sans-serif}.ds-field input:focus{outline:none;border-color:#2d4ea6;box-shadow:0 0 0 4px rgba(41,56,143,.14)}.ds-form__btn{min-height:56px;border:0;border-radius:999px;background:#11225a;color:#e9eefa;font:700 1rem \"Albert Sans\",system-ui,sans-serif;cursor:pointer}.ds-form__btn:hover{background:#213d8c}.ds-form__btn:active{transform:scale(.98)}.ds-form__btn:focus-visible{outline:2px solid #11225a;outline-offset:3px}"
+    },
+    {
+      "name": "Admin Row and Tabs",
+      "kind": "nav",
+      "refersTo": "admin-row",
+      "description": "Operate surface: pill tabs with current state, and a list row with thumbnail, status pill and icon buttons.",
+      "html": "<div class=\"ds-adm\"><nav class=\"ds-tabs\"><button aria-current=\"page\">Songs</button><button>Requests <b>2</b></button></nav><div class=\"ds-row\"><span class=\"ds-row__th\"></span><span class=\"ds-row__m\"><b>Reckless Love</b><small>CCW &middot; 9 tracks</small></span><span class=\"ds-pill\">Premium</span><button class=\"ds-icon\" aria-label=\"Move up\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><path d=\"M6 15l6-6 6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button></div></div>",
+      "css": ".ds-adm{display:grid;gap:1rem;padding:1.5rem;background:#0b173f;color:#e9eefa;font:400 1rem/1.4 \"Albert Sans\",system-ui,sans-serif}.ds-tabs{display:flex;gap:4px}.ds-tabs button{min-height:40px;padding:0 .95rem;border:0;border-radius:999px;background:none;color:#c8d1f2;font:600 1rem \"Albert Sans\",system-ui,sans-serif;cursor:pointer}.ds-tabs button:hover{color:#e9eefa;background:#182e72}.ds-tabs button[aria-current=\"page\"]{background:#e9eefa;color:#11225a}.ds-tabs button:focus-visible,.ds-icon:focus-visible{outline:2px solid #e9eefa;outline-offset:2px}.ds-tabs b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 5px;border-radius:999px;background:#213d8c;color:#e9eefa;font-size:.75rem}.ds-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:.75rem;align-items:center;padding:8px 10px;border-radius:14px;background:#11225a;box-shadow:inset 0 0 0 1px rgba(174,189,240,.26)}.ds-row__th{width:72px;aspect-ratio:16/9;border-radius:8px;background:#213d8c}.ds-row__m{display:grid;min-width:0}.ds-row__m small{color:#a3b1e4;font-size:.85rem}.ds-pill{padding:.2em .65em;border-radius:999px;font-size:.78rem;font-weight:700;background:#e9eefa;color:#11225a}.ds-icon{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:#182e72;color:#c8d1f2;cursor:pointer}.ds-icon:hover{background:#213d8c;color:#e9eefa}.ds-icon:active{transform:scale(.96)}"
     }
   ],
   "narrative": {
     "northStar": "The Indigo Bolt",
-    "overview": "The store is one length of hand-dyed Yoruba adire cloth. Every surface is a dip in the vat, every piece of type and every control is where starch resisted the dye, and every boundary between sections is a running stitch. The three bundles are panels cut from the same bolt and sewn back together edge to edge, so the purchase decision sits inside the cloth rather than on a separate card grid.\n\nThe material is handmade, so its geometry is too: motifs (oniko tied circles, ladders, running stitches) are wobbled SVG tiles with dye bleed, and a soft-light mottle and weave sit over every dyed field so no indigo reads as a flat hex. The type has the cloth's elasticity: Anybody's width axis is part of the identity, set wide and heavy for headlines and pulled in and out on scroll in the extras section. Camwood red is the only warm thing in the system and it means one thing: the sale.\n\nThe system refuses the neon-on-black beat-store template: no black grounds, no glow, no gradient text, no fake urgency.",
+    "overview": "The store is one length of hand-dyed Yoruba adire cloth. Every surface is a dip in the vat, every piece of type and every control is where starch resisted the dye, and every boundary between sections is a running stitch. The three bundles are panels cut from the same bolt and sewn back together edge to edge, so the purchase decision sits inside the cloth rather than on a separate card grid.\n\nThe material is handmade, so its geometry is too: motifs (oniko tied circles, ladders, running stitches) are wobbled SVG tiles with dye bleed, and a soft-light mottle and weave sit over every dyed field so no indigo reads as a flat hex. The type has the cloth's elasticity: Anybody's width axis is part of the identity, set wide and heavy for headlines and pulled in and out on scroll in the extras section. Camwood red is the only warm thing in the system and it means one thing: the sale.\n\nThe system refuses the neon-on-black beat-store template: no black grounds, no glow, no gradient text, no fake urgency.\n\nThe same bolt carries every other surface. The song page is a long dyed length with a stem-player \"deck\" sunk into its deepest well; the custom arena is entered by dropping through the surface of the dye vat; the hire form, checkout and success pages lay a resist-white card on the cloth like a starched label sewn on; the buyer library is a plain dyed shelf. The admin portal is an Operate surface: denser, quieter and motionless, but cut from the same tokens, so the owner works inside the same cloth the buyers see.",
     "keyCharacteristics": [
       "Indigo-only grounds layered by depth (vat-950 through vat-600), never black or grey.",
       "Resist-white (#e9eefa) for all type and primary controls; inverted resist panels carry the premium choice and the checkout.",
       "Camwood red reserved for sale stamps, savings figures and the mark's centre dot.",
       "Running-stitch seams (dashed 2px resist lines) wherever two pieces of cloth meet.",
       "Anybody wide and heavy for display, Albert Sans for reading.",
-      "Motion that feels like cloth: rising, lifting out of the vat, drawing, turning."
+      "Motion that feels like cloth: rising, lifting out of the vat, drawing, turning, rippling.",
+      "A light form-card sub-surface (resist card, indigo text, white inputs) for every place the buyer types.",
+      "One Operate surface (admin) that shares the palette, type and radii but drops the motifs and motion."
     ],
     "rules": [
       {
         "name": "The Camwood Rule",
-        "body": "Apart from form error states, camwood appears only where the sale is: the stamp, the savings line, the mark's centre dot. It never fills a button, a heading or a decoration. Use #ff8b78 for camwood text on indigo and #c9372b on resist.",
+        "body": "Apart from error and destructive states (invalid fields, the error toast, a stem that failed to load, the admin's delete actions), camwood appears only where the sale is: the stamp, the savings line, the mark's centre dot. It never fills a button, a heading or a decoration. Use #ff8b78 for camwood text on indigo and #c9372b on resist.",
         "section": "colors"
       },
       {
@@ -471,7 +616,10 @@
       "**Do** sew sections, panels and list rows together with 2px running-stitch seams.",
       "**Do** set display type in Anybody at 780–900 weight and 105–130% width with negative tracking; animate width, not weight.",
       "**Do** use pills (999px) for controls and 9–24px radii for containers.",
-      "**Do** move like cloth: lines rise from a mask, sections lift out of the vat with a clip-path reveal on `cubic-bezier(.16, 1, .3, 1)`, strokes draw, rings turn; all of it collapses under reduced motion."
+      "**Do** move like cloth: lines rise from a mask, sections lift out of the vat with a clip-path reveal on `cubic-bezier(.16, 1, .3, 1)`, strokes draw, rings turn; all of it collapses under reduced motion.",
+      "**Do** put every form and confirmation on the light form-card sub-surface: resist (#e9eefa) card, vat-900 text, white (#ffffff) inputs, vat-900 buttons.",
+      "**Do** keep tool controls inside dark wells as rounded rectangles (10–12px) and free-standing controls as pills.",
+      "**Do** keep the admin on the same tokens with less ornament: vat-950 ground, 18px vat-900 cards, hairline rings, no motifs or entrance motion."
     ],
     "donts": [
       "**Don't** use black, neutral grey or neon anywhere; the darkest value is #0b173f.",
@@ -479,7 +627,8 @@
       "**Don't** draw solid divider rules where a stitch belongs.",
       "**Don't** add glow, gradient text or hard offset shadows; shadows are long, soft and low.",
       "**Don't** separate the bundles into floating cards; they are one sewn bolt.",
-      "**Don't** add countdown timers, invented testimonials or sales numbers."
+      "**Don't** add countdown timers, invented testimonials or sales numbers.",
+      "**Don't** show the dye-vat gate on every visit at full length or under reduced motion; repeat visits get the quick version, and Skip is always offered."
     ]
   }
 }
