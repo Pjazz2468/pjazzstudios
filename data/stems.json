@@ -1,15 +1,14 @@
 {
-  "_readme": "Add a song by copying one block. youtubeId is the part after v= in the YouTube link (e.g. https://www.youtube.com/watch?v=XXXXXXXXXXX). tier is standard or premium. preview is an optional MP3 path in assets/previews/. Entries marked placeholder:true are examples: replace or delete them before launch.",
+  "_readme": "Add a song by copying one block. cover: link to the song's cover picture (Cloudinary links are resized automatically). trim: true cuts off the bottom-right corner, for screenshots that show a YouTube duration or Mix badge. youtubeId: optional, used for artwork only when there is no cover. tier: standard or premium (Premium buyers get every song). key, bpm, stems (number of tracks): optional, shown under the title. preview: optional MP3 path in assets/previews/.",
   "songs": [
-    { "title": "Ariaria", "artist": "SMJ", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "premium", "preview": "" },
-    { "title": "Onise Iyanu", "artist": "Nathaniel Bassey", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "premium", "preview": "", "placeholder": true },
-    { "title": "Too Faithful", "artist": "Moses Bliss", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "standard", "preview": "", "placeholder": true },
-    { "title": "Excess Love", "artist": "Mercy Chinwo", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "standard", "preview": "", "placeholder": true },
-    { "title": "Fragrance to Fire", "artist": "Dunsin Oyekan", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "premium", "preview": "", "placeholder": true },
-    { "title": "Spirit Move", "artist": "Victoria Orenze", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "standard", "preview": "", "placeholder": true },
-    { "title": "Nara", "artist": "Tim Godfrey", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "standard", "preview": "", "placeholder": true },
-    { "title": "Under the Canopy", "artist": "Frank Edwards", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "premium", "preview": "", "placeholder": true },
-    { "title": "Congratulations", "artist": "Ada Ehi", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "standard", "preview": "", "placeholder": true },
-    { "title": "Way Maker", "artist": "Sinach", "youtubeId": "", "key": "", "bpm": null, "stems": null, "tier": "premium", "preview": "", "placeholder": true }
+    { "title": "Ariaria", "artist": "SMJ", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589010/Screenshot_2026-12-17_161653_ioc6f6.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "The Name of Jesus", "artist": "First He Died", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_162220_pikhrm.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "Jeshurun", "artist": "COZA City Choir", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-17_161813_qjocow.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "I Know He Loves Me, I Know He Cares", "artist": "God in This Music", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589009/Screenshot_2026-12-18_033037_qojsyd.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "High Praise Medley", "artist": "The Lux City Choir", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-17_163036_yry6yk.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "Praise Medley", "artist": "SMJ", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589001/Screenshot_2026-12-18_032608_a1lo1t.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "Oranmonise Fayati", "artist": "", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589002/Screenshot_2026-12-18_032815_arf6nm.png", "trim": true, "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "Praise", "artist": "Chika Igbokwe", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589011/Screenshot_2026-12-18_032419_srveeu.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" },
+    { "title": "You Are Not the God Created by Human Hands", "artist": "Gerald", "cover": "https://res.cloudinary.com/dsmqkbssm/image/upload/v1797589012/Screenshot_2026-12-18_040129_biu2wv.png", "tier": "standard", "key": "", "bpm": null, "stems": null, "preview": "" }
   ]
 }

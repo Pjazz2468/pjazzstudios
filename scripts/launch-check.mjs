@@ -7,7 +7,7 @@ const problems = [];
 for (const k of ['whatsapp', 'email', 'tiktok']) if (!String(site[k] || '').trim()) problems.push(`data/site.json: "${k}" is empty (that channel is hidden on the site)`);
 for (const s of stems.songs) {
   if (s.placeholder) problems.push(`data/stems.json: "${s.title}" by ${s.artist} is an example entry`);
-  if (!s.youtubeId) problems.push(`data/stems.json: "${s.title}" has no youtubeId (shows a cloth tile instead of the thumbnail)`);
+  if (!s.cover && !s.youtubeId) problems.push(`data/stems.json: "${s.title}" has no cover or youtubeId (shows a cloth tile instead of artwork)`);
 }
 if (problems.length) { console.log('Not launch-ready yet:\n- ' + problems.join('\n- ')); process.exit(1); }
 console.log('Launch check passed.');

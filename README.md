@@ -38,12 +38,12 @@ All of these are plain text files you can edit on github.com:
 | WhatsApp number, email, TikTok handle | `data/site.json` |
 
 **Add a song:** copy a block in `data/stems.json` and fill it in.
-- `youtubeId` is the code after `v=` in the YouTube link. The site uses that video's thumbnail as the artwork. With no ID, the song gets a dyed-cloth tile showing its title.
-- `tier`: `standard` or `premium`.
+- `cover`: link to the song's cover picture. Upload screenshots to your Cloudinary account and paste the link; the site resizes them automatically so they load fast on phones.
+- `trim: true` cuts a thin strip off the bottom of the cover. Use it for YouTube screenshots that show a duration or "Mix" badge in the corner.
+- `tier`: `standard` or `premium`. Premium buyers get every song. While every song is Standard, the site hides the tier tags and filters.
 - `key`, `bpm`, `stems` (number of tracks) are optional and appear under the title.
 - `preview`: upload a 20 to 30 second MP3 to `assets/previews/` and put its path here (e.g. `assets/previews/ariaria.mp3`). A play button appears for songs that have one.
-
-**Before launch:** every song marked `"placeholder": true` is an example. Replace those songs with your own or delete them.
+- `youtubeId` is optional: if a song has no `cover`, the site uses that YouTube video's thumbnail instead.
 
 **Christmas sale:** in `data/bundles.json`, `sale.active: true` charges `salePrice`. Set it to `false` and the regular `price` applies everywhere: the page, the checkout and the server. To end the sale automatically, set `endsAt`, e.g. `"2027-01-06T00:00:00+01:00"`.
 

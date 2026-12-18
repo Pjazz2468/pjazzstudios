@@ -92,10 +92,23 @@
     const long = song.title.split(/\s+/).some((w) => w.length > 10) ? ' data-long' : '';
     return `<div class="swatch"${long} data-motif="${h % 4}" style="--sw-bg:${SW_BG[h % SW_BG.length]}" aria-hidden="true">${esc(song.title)}</div>`;
   }
+  // Cloudinary covers are resized and cropped on delivery; `trim` cuts the bottom-right corner
+  // where YouTube screenshots carry a duration or "Mix" badge (bottom strip only).
+  function coverUrl(song, w) {
+    const m = String(song.cover).match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
+    if (!m) return song.cover;
+    const trim = song.trim ? 'c_crop,w_1.0,h_0.88,g_north/' : '';
+    return `${m[1]}${trim}c_fill,g_center,ar_16:9,w_${w}/f_auto,q_auto/${m[2]}`;
+  }
   function thumb(song, size = 'mqdefault') {
-    const img = song.youtubeId
-      ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(song.youtubeId)}/${size}.jpg" alt="" loading="lazy" decoding="async" data-thumb>`
-      : '';
+    const big = size === 'hqdefault';
+    let img = '';
+    if (song.cover) {
+      const w = big ? 480 : 320;
+      img = `<img src="${esc(coverUrl(song, w))}" srcset="${esc(coverUrl(song, w))} 1x, ${esc(coverUrl(song, w * 2))} 2x" alt="" loading="lazy" decoding="async" data-thumb>`;
+    } else if (song.youtubeId) {
+      img = `<img src="https://i.ytimg.com/vi/${encodeURIComponent(song.youtubeId)}/${size}.jpg" alt="" loading="lazy" decoding="async" data-thumb>`;
+    }
     return `<div class="thumb">${img || swatch(song)}</div>`;
   }
   // When a YouTube thumbnail fails, fall back to the dyed swatch.
@@ -108,7 +121,9 @@
   }, true);
 
   const metaLine = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} stems`].filter(Boolean).join(' · ');
-  const tierTag = (s) => `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;
+  // Tier tags and filters only matter once the catalogue mixes Standard and Premium songs.
+  const mixedTiers = () => new Set(state.songs.map((s) => s.tier === 'premium' ? 'premium' : 'standard')).size > 1;
+  const tierTag = (s) => !mixedTiers() ? '' : `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;
   const playBtn = (s, i) => (s.preview ? `<button class="play" type="button" aria-pressed="false" data-preview="${esc(s.preview)}" data-label="${esc(s.title)} · ${esc(s.artist)}" aria-label="Play preview of ${esc(s.title)}">${icon('play')}</button>` : '');
 
   /* ---------- hero playlist strip ---------- */
@@ -284,6 +299,7 @@
   /* ---------- catalogue ---------- */
   let filter = 'all';
   function renderTiles() {
+    $('.filters').hidden = !mixedTiers();
     const host = $('[data-tiles]');
     host.innerHTML = state.songs.map((s, i) => `
       <li class="tile" data-song="${i}" data-tier="${esc(s.tier)}" data-q="${esc((s.title + ' ' + s.artist).toLowerCase())}">
