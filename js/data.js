@@ -55,3 +55,10 @@
   window.pjzRest = rest;
   window.pjzSupabase = { url: URL_, key: KEY, previewUrl };
 })();
+
+/* phone menu: close after choosing a link or tapping elsewhere */
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('.nav__more[open]').forEach((d) => {
+    if (!d.contains(e.target) || e.target.closest('a')) d.removeAttribute('open');
+  });
+});

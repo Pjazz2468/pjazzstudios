@@ -1,0 +1,627 @@
+/* pjazzstudios admin: catalogue, custom arena, prices, orders and requests */
+import { createClient } from './vendor/supabase.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
+const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const when = (d) => (d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const TIERS = [['free', 'Free'], ['standard', 'Standard'], ['premium', 'Premium'], ['custom', 'Custom arena']];
+const CATS = [['vst', 'VST'], ['plugin', 'Plugin'], ['overture', 'Overture'], ['loops', 'Loops'], ['stems', 'Stems'], ['engine', 'Engine'], ['other', 'Other']];
+const view = $('[data-view]');
+let tab = 'songs';
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg, bad = false) {
+  const t = $('[data-toast]');
+  t.textContent = msg; t.classList.toggle('is-bad', bad); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), bad ? 6000 : 3000);
+}
+const must = ({ data, error }) => { if (error) throw error; return data; };
+
+/* ---------- sign in ---------- */
+let mode = 'signin';
+function setMode(m) {
+  mode = m;
+  $('[data-pass-field]').hidden = m === 'reset';
+  $('#a-pass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  $('[data-login-submit]').textContent = { signin: 'Sign in', signup: 'Create password', reset: 'Email me a reset link' }[m];
+  $('[data-login-lede]').textContent = {
+    signin: 'Use the admin email and your password.',
+    signup: 'Choose a password of at least 8 characters. Supabase emails you a confirmation link first.',
+    reset: 'We’ll email you a link to set a new password.',
+  }[m];
+  $$('[data-mode]').forEach((b) => (b.hidden = b.dataset.mode === m || (m !== 'signin' && b.dataset.mode !== 'signin')));
+  $('[data-login-err]').hidden = true; $('[data-login-ok]').hidden = true;
+}
+$$('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+$('[data-login-form]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#a-email').value.trim(), password = $('#a-pass').value;
+  const err = $('[data-login-err]'), ok = $('[data-login-ok]'), btn = $('[data-login-submit]');
+  err.hidden = true; ok.hidden = true;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Enter your admin email.'; err.hidden = false; return; }
+  if (mode !== 'reset' && password.length < 8) { err.textContent = 'Passwords are at least 8 characters.'; err.hidden = false; return; }
+  btn.disabled = true;
+  try {
+    const redirect = `${location.origin}/admin`;
+    if (mode === 'signin') {
+      must(await sb.auth.signInWithPassword({ email, password }));
+    } else if (mode === 'signup') {
+      must(await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirect } }));
+      ok.textContent = 'Check your inbox and click the confirmation link, then come back and sign in.'; ok.hidden = false;
+    } else {
+      must(await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect }));
+      ok.textContent = 'If that email has an account, a reset link is on its way.'; ok.hidden = false;
+    }
+  } catch (ex) {
+    err.textContent = /Invalid login/i.test(ex.message) ? 'That email and password don’t match. Try again or reset your password.'
+      : /not confirmed/i.test(ex.message) ? 'Confirm your email first: open the link Supabase sent you.'
+      : ex.message;
+    err.hidden = false;
+  }
+  btn.disabled = false;
+});
+
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    const pw = prompt('Choose a new password (at least 8 characters):');
+    if (pw && pw.length >= 8) { const { error } = await sb.auth.updateUser({ password: pw }); toast(error ? error.message : 'Password updated.', !!error); }
+  }
+  route(session);
+});
+
+async function route(session) {
+  const loggedIn = !!session;
+  $('[data-signout]').hidden = !loggedIn;
+  if (!loggedIn) { $('[data-login]').hidden = false; view.hidden = true; $('[data-tabs]').hidden = true; return; }
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) {
+    $('[data-login]').hidden = true; $('[data-tabs]').hidden = true; view.hidden = false;
+    view.innerHTML = `<div class="adm-card adm-empty"><h1 class="adm-h1">No admin access</h1><p class="adm-muted">${esc(session.user.email)} isn’t on the admin list. Sign in with the admin email.</p></div>`;
+    return;
+  }
+  $('[data-login]').hidden = true; $('[data-tabs]').hidden = false; view.hidden = false;
+  if (!view.dataset.ready) { view.dataset.ready = '1'; show(location.hash.slice(1) || 'songs'); refreshRequestCount(); }
+}
+$('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); view.dataset.ready = ''; });
+
+/* ---------- tabs ---------- */
+$('[data-tabs]').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
+function show(t) {
+  if (!SECTIONS[t]) t = 'songs';
+  tab = t;
+  history.replaceState(null, '', `#${t}`);
+  $$('[data-tab]').forEach((b) => (b.getAttribute('data-tab') === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  view.innerHTML = `<div class="adm-loading"><span class="done__spinner"></span></div>`;
+  SECTIONS[t]().catch((ex) => { view.innerHTML = `<div class="adm-card adm-empty"><p class="sheet__err">${esc(ex.message)}</p></div>`; });
+}
+async function refreshRequestCount() {
+  const { count } = await sb.from('requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
+  const b = $('[data-req-count]'); b.textContent = count || ''; b.hidden = !count;
+}
+
+/* ---------- shared helpers ---------- */
+async function deliverable(kind, ref) {
+  const { data } = await sb.from('deliverables').select('download_url').eq('kind', kind).eq('ref', String(ref)).maybeSingle();
+  return data ? data.download_url : '';
+}
+async function saveDeliverable(kind, ref, url) {
+  must(await sb.from('deliverables').upsert({ kind, ref: String(ref), download_url: url.trim() }));
+}
+function parseYoutube(v) {
+  v = String(v || '').trim();
+  if (!v) return { id: '', start: 0 };
+  if (/^[\w-]{11}$/.test(v)) return { id: v, start: 0 };
+  try {
+    const u = new URL(v);
+    let id = u.searchParams.get('v') || '';
+    if (!id && /youtu\.be$/.test(u.hostname)) id = u.pathname.slice(1);
+    if (!id) { const m = u.pathname.match(/\/(?:live|embed|shorts)\/([\w-]{11})/); if (m) id = m[1]; }
+    const t = u.searchParams.get('t') || u.searchParams.get('start') || '0';
+    const start = /^\d+$/.test(t) ? Number(t) : (Number((t.match(/(\d+)h/) || [])[1] || 0) * 3600 + Number((t.match(/(\d+)m/) || [])[1] || 0) * 60 + Number((t.match(/(\d+)s/) || [])[1] || 0));
+    return { id: /^[\w-]{11}$/.test(id) ? id : '', start };
+  } catch { return { id: '', start: 0 }; }
+}
+// small Cloudinary thumbnails for lists (other links are used as they are)
+const thumbUrl = (u) => { const m = String(u || '').match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/); return m ? `${m[1]}c_fill,ar_16:9,w_160/f_auto,q_auto/${m[2]}` : u; };
+const ytLink = (id, start) => (id ? `https://youtu.be/${id}${start ? `?t=${start}` : ''}` : '');
+async function uploadPublic(file, folder) {
+  const path = `${folder}/${Date.now().toString(36)}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'file'}.${(file.name.split('.').pop() || 'bin').toLowerCase()}`;
+  must(await sb.storage.from('media').upload(path, file, { contentType: file.type || undefined, upsert: false }));
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+function field(label, input, hint = '') {
+  return `<div class="field">${label ? `<label>${label}${hint ? ` <span class="req">${hint}</span>` : ''}${input}</label>` : input}</div>`;
+}
+
+/* ---------- songs ---------- */
+async function songsSection() {
+  const songs = must(await sb.from('songs').select('id,slug,title,artist,cover,tier,price,published,sort,tracks(count)').order('sort').order('created_at'));
+  view.innerHTML = `
+    <div class="adm-head">
+      <div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. The tier decides which bundle carries a song; Custom arena songs are sold one by one at their own price.</p></div>
+      <button class="btn" type="button" data-new-song>${icon('plus')} Add a song</button>
+    </div>
+    <ul class="adm-list">${songs.map((s, i) => `
+      <li class="adm-row" data-id="${s.id}">
+        <span class="adm-row__thumb">${s.cover ? `<img src="${esc(thumbUrl(s.cover))}" alt="" loading="lazy">` : ''}</span>
+        <span class="adm-row__main"><b>${esc(s.title)}</b><small>${esc(s.artist || '—')} · ${s.tracks[0]?.count || 0} tracks${s.tier === 'custom' ? ` · ${naira(s.price)}` : ''}</small></span>
+        <select data-tier aria-label="Tier for ${esc(s.title)}">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <label class="adm-switch"><input type="checkbox" data-published ${s.published ? 'checked' : ''}><span>Live</span></label>
+        <span class="adm-row__order"><button type="button" class="adm-icon" data-move="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-move="1" aria-label="Move down" ${i === songs.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
+        <a class="adm-icon" href="/song?s=${esc(s.slug)}" target="_blank" rel="noopener" aria-label="View ${esc(s.title)} on the site">${icon('eye')}</a>
+        <button type="button" class="btn btn--small" data-edit>${icon('edit')} Edit</button>
+      </li>`).join('')}
+    </ul>`;
+  $('[data-new-song]').addEventListener('click', () => songEditor(null));
+  view.querySelector('.adm-list').addEventListener('click', async (e) => {
+    const row = e.target.closest('[data-id]'); if (!row) return;
+    if (e.target.closest('[data-edit]')) return songEditor(row.dataset.id);
+    const mv = e.target.closest('[data-move]');
+    if (mv) {
+      const idx = songs.findIndex((s) => s.id === row.dataset.id), j = idx + Number(mv.dataset.move);
+      [songs[idx], songs[j]] = [songs[j], songs[idx]];
+      await Promise.all(songs.map((s, n) => sb.from('songs').update({ sort: n }).eq('id', s.id)));
+      songsSection();
+    }
+  });
+  view.querySelector('.adm-list').addEventListener('change', async (e) => {
+    const row = e.target.closest('[data-id]'); if (!row) return;
+    try {
+      if (e.target.matches('[data-tier]')) {
+        const tier = e.target.value;
+        if (tier === 'custom' && !songs.find((s) => s.id === row.dataset.id).price) toast('Set a price for this song in its editor so it can sell in the arena.');
+        must(await sb.from('songs').update({ tier }).eq('id', row.dataset.id));
+        toast('Tier saved.');
+      }
+      if (e.target.matches('[data-published]')) { must(await sb.from('songs').update({ published: e.target.checked }).eq('id', row.dataset.id)); toast(e.target.checked ? 'Song is live.' : 'Song hidden from the site.'); }
+    } catch (ex) { toast(ex.message, true); }
+  });
+}
+
+async function songEditor(id) {
+  const s = id ? must(await sb.from('songs').select('*').eq('id', id).single()) : { title: '', artist: '', tier: 'standard', published: true, lineup: [], cover_trim: false, youtube_id: '', youtube_start: 0 };
+  const tracks = id ? must(await sb.from('tracks').select('*').eq('song_id', id).order('sort')) : [];
+  const dl = id ? await deliverable('song', id) : '';
+  view.innerHTML = `
+    <div class="adm-head">
+      <div><button type="button" class="link adm-back" data-back>${icon('back')} All songs</button><h1 class="adm-h1">${id ? esc(s.title) : 'New song'}</h1></div>
+      ${id ? `<a class="btn btn--ghost" href="/song?s=${esc(s.slug)}" target="_blank" rel="noopener">${icon('eye')} View on site</a>` : ''}
+    </div>
+    <form class="adm-card adm-form" data-song-form novalidate>
+      <div class="adm-grid">
+        ${field('Title', `<input name="title" required maxlength="200" value="${esc(s.title)}">`)}
+        ${field('Artist', `<input name="artist" maxlength="200" value="${esc(s.artist)}">`)}
+        ${field('Cover picture', `<input name="cover" type="url" placeholder="https://res.cloudinary.com/…" value="${esc(s.cover)}">`, '(link, or upload below)')}
+        <div class="field"><span class="adm-label">Upload a cover</span><input type="file" accept="image/*" data-cover-file></div>
+        <label class="adm-check"><input type="checkbox" name="cover_trim" ${s.cover_trim ? 'checked' : ''}> Trim YouTube badge off the bottom of the cover</label>
+        ${field('YouTube reference', `<input name="youtube" placeholder="https://youtu.be/…" value="${esc(ytLink(s.youtube_id, s.youtube_start))}">`, '(paste the link; a start time like ?t=965 is kept)')}
+        ${field('Reference audio', `<input name="reference_audio" type="url" placeholder="https://…mp3" value="${esc(s.reference_audio || '')}">`, '(only if there’s no YouTube video)')}
+        ${field('Key', `<input name="song_key" maxlength="12" placeholder="e.g. Ab" value="${esc(s.song_key || '')}">`)}
+        ${field('Tempo (BPM)', `<input name="bpm" type="number" min="20" max="300" value="${s.bpm ?? ''}">`)}
+        ${field('Time signature', `<input name="time_signature" maxlength="8" placeholder="e.g. 6/8" value="${esc(s.time_signature || '')}">`)}
+        ${field('Tier', `<select name="tier">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
+        ${field('Price in the custom arena (₦)', `<input name="price" type="number" min="0" step="50" value="${s.price ?? ''}">`, '(Custom arena songs only)')}
+      </div>
+      ${field('Song lineup', `<textarea name="lineup" rows="4" placeholder="One song per line, in order">${esc((s.lineup || []).join('\n'))}</textarea>`, '(for medleys)')}
+      ${field('Notes', `<textarea name="notes" rows="3" maxlength="2000" placeholder="Anything buyers should know about these stems">${esc(s.notes || '')}</textarea>`)}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(dl)}">`, '(Custom arena songs: buyers get this after paying)')}
+      <label class="adm-check"><input type="checkbox" name="published" ${s.published ? 'checked' : ''}> Live on the site</label>
+      <div class="adm-actions">
+        <button class="btn btn--big" type="submit">Save song</button>
+        ${id ? `<button class="btn btn--ghost adm-danger" type="button" data-delete>${icon('trash')} Delete song</button>` : ''}
+      </div>
+    </form>
+    ${id ? tracksPanel(id, tracks) : `<p class="adm-muted">Save the song first, then add its stem tracks.</p>`}`;
+
+  $('[data-back]').addEventListener('click', () => show('songs'));
+  $('[data-cover-file]').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { toast('Uploading cover…'); $('[name=cover]').value = await uploadPublic(f, 'covers'); toast('Cover uploaded. Save the song to keep it.'); } catch (ex) { toast(ex.message, true); }
+  });
+  const form = $('[data-song-form]');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const title = String(f.get('title')).trim();
+    if (!title) return toast('Give the song a title.', true);
+    const yt = parseYoutube(f.get('youtube'));
+    if (String(f.get('youtube')).trim() && !yt.id) return toast('That doesn’t look like a YouTube link.', true);
+    const row = {
+      title, artist: String(f.get('artist')).trim(), cover: String(f.get('cover')).trim(), cover_trim: f.get('cover_trim') === 'on',
+      youtube_id: yt.id, youtube_start: yt.start, reference_audio: String(f.get('reference_audio')).trim(),
+      song_key: String(f.get('song_key')).trim(), bpm: f.get('bpm') ? Number(f.get('bpm')) : null, time_signature: String(f.get('time_signature')).trim(),
+      tier: f.get('tier'), price: f.get('price') === '' ? null : Number(f.get('price')),
+      lineup: String(f.get('lineup')).split('\n').map((x) => x.trim()).filter(Boolean), notes: String(f.get('notes')).trim(), published: f.get('published') === 'on',
+    };
+    if (row.tier === 'custom' && !Number.isInteger(row.price)) return toast('Custom arena songs need a price.', true);
+    try {
+      let saved;
+      if (id) saved = must(await sb.from('songs').update(row).eq('id', id).select().single());
+      else {
+        const { count } = await sb.from('songs').select('id', { count: 'exact', head: true });
+        saved = must(await sb.from('songs').insert({ ...row, slug: await freeSlug('songs', title), sort: count || 0 }).select().single());
+      }
+      if (String(f.get('download')).trim() || dl) await saveDeliverable('song', saved.id, String(f.get('download')));
+      toast('Song saved.');
+      if (!id) songEditor(saved.id);
+    } catch (ex) { toast(ex.message, true); }
+  });
+  if (id) {
+    $('[data-delete]').addEventListener('click', async () => {
+      if (!confirm(`Delete “${s.title}” and its ${tracks.length} tracks? This can’t be undone.`)) return;
+      try {
+        const paths = tracks.flatMap((t) => [t.file_path && ['stems', t.file_path], t.preview_path && ['previews', t.preview_path]]).filter(Boolean);
+        for (const b of ['stems', 'previews']) { const p = paths.filter((x) => x[0] === b).map((x) => x[1]); if (p.length) await sb.storage.from(b).remove(p); }
+        must(await sb.from('songs').delete().eq('id', id));
+        toast('Song deleted.'); show('songs');
+      } catch (ex) { toast(ex.message, true); }
+    });
+    wireTracks(id, tracks);
+  }
+}
+
+async function freeSlug(table, title) {
+  const base = slugify(title) || 'untitled';
+  const { data } = await sb.from(table).select('slug').like('slug', `${base}%`);
+  const taken = new Set((data || []).map((x) => x.slug));
+  if (!taken.has(base)) return base;
+  let n = 2; while (taken.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
+function tracksPanel(songId, tracks) {
+  return `
+    <section class="adm-card">
+      <div class="adm-head adm-head--small">
+        <div><h2 class="adm-h2">Stem tracks</h2><p class="adm-muted">Upload one audio file per track (MP3 or M4A, under 50 MB each). The full file stays private for buyers; a short preview is made automatically for visitors.</p></div>
+        <label class="btn">${icon('upload')} Add tracks<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-track-files hidden></label>
+      </div>
+      <ul class="adm-progress" data-progress></ul>
+      <ul class="adm-list adm-list--tracks" data-tracks>${tracks.map((t, i) => `
+        <li class="adm-row" data-tid="${t.id}">
+          <input class="adm-row__name" value="${esc(t.name)}" aria-label="Track name" data-tname>
+          <span class="adm-pill${t.preview_path ? '' : ' is-off'}">${t.preview_path ? 'Preview ready' : 'No preview'}</span>
+          <span class="adm-row__order"><button type="button" class="adm-icon" data-tmove="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-tmove="1" aria-label="Move down" ${i === tracks.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
+          <button type="button" class="adm-icon adm-danger" data-tdel aria-label="Delete ${esc(t.name)}">${icon('trash')}</button>
+        </li>`).join('') || '<li class="adm-muted adm-none">No tracks yet.</li>'}
+      </ul>
+    </section>`;
+}
+
+function wireTracks(songId, tracks) {
+  const list = $('[data-tracks]');
+  list.addEventListener('change', async (e) => {
+    if (!e.target.matches('[data-tname]')) return;
+    const id = e.target.closest('[data-tid]').dataset.tid;
+    try { must(await sb.from('tracks').update({ name: e.target.value.trim() || 'Track' }).eq('id', id)); toast('Track renamed.'); } catch (ex) { toast(ex.message, true); }
+  });
+  list.addEventListener('click', async (e) => {
+    const li = e.target.closest('[data-tid]'); if (!li) return;
+    const t = tracks.find((x) => x.id === li.dataset.tid);
+    try {
+      if (e.target.closest('[data-tdel]')) {
+        if (!confirm(`Delete the “${t.name}” track?`)) return;
+        if (t.file_path) await sb.storage.from('stems').remove([t.file_path]);
+        if (t.preview_path) await sb.storage.from('previews').remove([t.preview_path]);
+        must(await sb.from('tracks').delete().eq('id', t.id));
+        return songEditor(songId);
+      }
+      const mv = e.target.closest('[data-tmove]');
+      if (mv) {
+        const i = tracks.indexOf(t), j = i + Number(mv.dataset.tmove);
+        [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+        await Promise.all(tracks.map((x, n) => sb.from('tracks').update({ sort: n }).eq('id', x.id)));
+        songEditor(songId);
+      }
+    } catch (ex) { toast(ex.message, true); }
+  });
+  $('[data-track-files]').addEventListener('change', async (e) => {
+    const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (!files.length) return;
+    const { data: settings } = await sb.from('settings').select('preview_seconds').maybeSingle();
+    const seconds = settings?.preview_seconds || 45;
+    const prog = $('[data-progress]');
+    let sort = tracks.length, failed = 0;
+    for (const file of files) {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${esc(file.name)}</b> <span>Preparing…</span>`;
+      prog.append(li);
+      const say = (m) => (li.querySelector('span').textContent = m);
+      try {
+        if (file.size > 50 * 1024 * 1024) throw new Error('over 50 MB. Export it as MP3 (320 kbps) and try again');
+        const base = `${songId}/${Date.now().toString(36)}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'track'}`;
+        const ext = (file.name.split('.').pop() || 'mp3').toLowerCase();
+        say('Making the preview…');
+        let previewPath = '';
+        try {
+          const wav = await makePreview(file, seconds);
+          previewPath = `${base}.wav`;
+          say('Uploading preview…');
+          must(await sb.storage.from('previews').upload(previewPath, wav, { contentType: 'audio/wav' }));
+        } catch (pe) { console.warn('preview failed', pe); previewPath = ''; }
+        say('Uploading full track…');
+        const filePath = `${base}.${ext}`;
+        must(await sb.storage.from('stems').upload(filePath, file, { contentType: file.type || 'audio/mpeg' }));
+        must(await sb.from('tracks').insert({ song_id: songId, name: prettyName(file.name), sort: sort++, file_path: filePath, preview_path: previewPath }));
+        say(previewPath ? 'Done' : 'Done (no preview: this format couldn’t be read in the browser)');
+        li.classList.add('is-done');
+      } catch (ex) { failed++; say(`Failed: ${ex.message}`); li.classList.add('is-bad'); }
+    }
+    toast(failed ? `${files.length - failed} uploaded, ${failed} failed.` : 'All tracks uploaded.', !!failed);
+    setTimeout(() => songEditor(songId), failed ? 4000 : 800);
+  });
+}
+const prettyName = (n) => n.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]*/, '').replace(/[_]+/g, ' ').trim() || n;
+
+/* Cut the first `seconds` of a track into a small mono WAV for visitors to preview. */
+async function makePreview(file, seconds) {
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const probe = new (window.AudioContext || window.webkitAudioContext)();
+  let decoded;
+  try {
+    // decode only the start of long MP3/WAV files to keep memory low; fall back to the whole file
+    const dur = await new Promise((res) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(0); a.src = URL.createObjectURL(file); });
+    const head = dur > seconds * 2 && /mpeg|mp3|wav/.test(file.type) ? file.slice(0, Math.ceil(file.size * ((seconds + 4) / dur)) + 65536) : file;
+    try { decoded = await probe.decodeAudioData(await head.arrayBuffer()); } catch { decoded = await probe.decodeAudioData(await file.arrayBuffer()); }
+  } finally { probe.close(); }
+  const rate = 22050, len = Math.min(decoded.duration, seconds) * rate;
+  const ctx = new AC(1, Math.ceil(len), rate);
+  const src = ctx.createBufferSource();
+  src.buffer = decoded;
+  const g = ctx.createGain();
+  // short fade out at the end of the preview
+  g.gain.setValueAtTime(1, Math.max(0, len / rate - 1.5));
+  g.gain.linearRampToValueAtTime(0, len / rate);
+  src.connect(g).connect(ctx.destination);
+  src.start();
+  const out = await ctx.startRendering();
+  return encodeWav(out.getChannelData(0), rate);
+}
+function encodeWav(samples, rate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+/* ---------- custom arena items ---------- */
+async function itemsSection() {
+  const items = must(await sb.from('items').select('*').order('sort').order('created_at'));
+  const customSongs = must(await sb.from('songs').select('title,price').eq('tier', 'custom'));
+  view.innerHTML = `
+    <div class="adm-head">
+      <div><h1 class="adm-h1">Custom arena</h1><p class="adm-muted">${items.length} items${customSongs.length ? ` and ${customSongs.length} songs set to the Custom arena tier` : ''}. Each piece has its own price; buyers get only what they paid for.</p></div>
+      <button class="btn" type="button" data-new-item>${icon('plus')} Add an item</button>
+    </div>
+    <ul class="adm-list">${items.map((it) => `
+      <li class="adm-row" data-id="${it.id}">
+        <span class="adm-row__thumb">${it.cover ? `<img src="${esc(thumbUrl(it.cover))}" alt="" loading="lazy">` : ''}</span>
+        <span class="adm-row__main"><b>${esc(it.title)}</b><small>${esc((CATS.find((c) => c[0] === it.category) || [, 'Other'])[1])} · ${naira(it.price)}</small></span>
+        <label class="adm-switch"><input type="checkbox" data-published ${it.published ? 'checked' : ''}><span>Live</span></label>
+        <button type="button" class="btn btn--small" data-edit>${icon('edit')} Edit</button>
+      </li>`).join('') || '<li class="adm-muted adm-none">Nothing in the arena yet. Add your first VST, plugin, overture or loop pack.</li>'}
+    </ul>`;
+  $('[data-new-item]').addEventListener('click', () => itemEditor(null));
+  view.querySelector('.adm-list').addEventListener('click', (e) => { const r = e.target.closest('[data-id]'); if (r && e.target.closest('[data-edit]')) itemEditor(r.dataset.id); });
+  view.querySelector('.adm-list').addEventListener('change', async (e) => {
+    const r = e.target.closest('[data-id]');
+    if (r && e.target.matches('[data-published]')) {
+      try { must(await sb.from('items').update({ published: e.target.checked }).eq('id', r.dataset.id)); toast(e.target.checked ? 'Item is live.' : 'Item hidden.'); } catch (ex) { toast(ex.message, true); }
+    }
+  });
+}
+
+async function itemEditor(id) {
+  const it = id ? must(await sb.from('items').select('*').eq('id', id).single()) : { title: '', category: 'plugin', price: 0, published: true };
+  const dl = id ? await deliverable('item', id) : '';
+  view.innerHTML = `
+    <div class="adm-head"><div><button type="button" class="link adm-back" data-back>${icon('back')} Custom arena</button><h1 class="adm-h1">${id ? esc(it.title) : 'New item'}</h1></div></div>
+    <form class="adm-card adm-form" data-item-form novalidate>
+      <div class="adm-grid">
+        ${field('Title', `<input name="title" required maxlength="200" value="${esc(it.title)}">`)}
+        ${field('Kind', `<select name="category">${CATS.map(([v, l]) => `<option value="${v}"${it.category === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
+        ${field('Price (₦)', `<input name="price" type="number" min="0" step="50" required value="${it.price ?? 0}">`)}
+        ${field('Cover picture', `<input name="cover" type="url" value="${esc(it.cover || '')}">`, '(link, or upload)')}
+        <div class="field"><span class="adm-label">Upload a cover</span><input type="file" accept="image/*" data-cover-file></div>
+        ${field('Preview audio', `<input name="preview_url" type="url" value="${esc(it.preview_url || '')}">`, '(optional link, or upload)')}
+        <div class="field"><span class="adm-label">Upload a preview (MP3, under 10 MB)</span><input type="file" accept="audio/mpeg,audio/mp4,.mp3,.m4a" data-preview-file></div>
+      </div>
+      ${field('Description', `<textarea name="description" rows="3" maxlength="1000">${esc(it.description || '')}</textarea>`)}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(dl)}">`, '(buyers get this after paying)')}
+      <label class="adm-check"><input type="checkbox" name="published" ${it.published ? 'checked' : ''}> Live in the arena</label>
+      <div class="adm-actions">
+        <button class="btn btn--big" type="submit">Save item</button>
+        ${id ? `<button class="btn btn--ghost adm-danger" type="button" data-delete>${icon('trash')} Delete item</button>` : ''}
+      </div>
+    </form>`;
+  $('[data-back]').addEventListener('click', () => show('items'));
+  $('[data-cover-file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { toast('Uploading…'); $('[name=cover]').value = await uploadPublic(f, 'covers'); toast('Cover uploaded. Save to keep it.'); } catch (ex) { toast(ex.message, true); } });
+  $('[data-preview-file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { toast('Uploading…'); $('[name=preview_url]').value = await uploadPublic(f, 'item-previews'); toast('Preview uploaded. Save to keep it.'); } catch (ex) { toast(ex.message, true); } });
+  const form = $('[data-item-form]');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const title = String(f.get('title')).trim();
+    if (!title) return toast('Give the item a title.', true);
+    const row = { title, category: f.get('category'), price: Number(f.get('price')) || 0, cover: String(f.get('cover')).trim(), preview_url: String(f.get('preview_url')).trim(), description: String(f.get('description')).trim(), published: f.get('published') === 'on' };
+    try {
+      let saved;
+      if (id) saved = must(await sb.from('items').update(row).eq('id', id).select().single());
+      else {
+        const { count } = await sb.from('items').select('id', { count: 'exact', head: true });
+        saved = must(await sb.from('items').insert({ ...row, slug: await freeSlug('items', title), sort: count || 0 }).select().single());
+      }
+      if (String(f.get('download')).trim() || dl) await saveDeliverable('item', saved.id, String(f.get('download')));
+      toast('Item saved.');
+      if (!id) itemEditor(saved.id);
+    } catch (ex) { toast(ex.message, true); }
+  });
+  if (id) $('[data-delete]').addEventListener('click', async () => {
+    if (!confirm(`Delete “${it.title}” from the arena? People who already bought it keep it in their library only if you leave its download link in place, so delete with care.`)) return;
+    try { must(await sb.from('items').delete().eq('id', id)); toast('Item deleted.'); show('items'); } catch (ex) { toast(ex.message, true); }
+  });
+}
+
+/* ---------- bundles, sale and prices ---------- */
+async function bundlesSection() {
+  const [bundles, settings, links] = await Promise.all([
+    sb.from('bundles').select('*').order('sort').then(must),
+    sb.from('settings').select('*').single().then(must),
+    sb.from('deliverables').select('*').eq('kind', 'bundle').then(must),
+  ]);
+  const link = (id) => (links.find((l) => l.ref === id) || {}).download_url || '';
+  const local = (d) => (d ? new Date(new Date(d).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
+  view.innerHTML = `
+    <div class="adm-head"><div><h1 class="adm-h1">Bundles &amp; sale</h1><p class="adm-muted">Prices are in naira. While the sale is on, buyers pay the sale price.</p></div></div>
+    <form class="adm-card adm-form" data-sale-form>
+      <h2 class="adm-h2">Sale</h2>
+      <div class="adm-grid">
+        <label class="adm-check"><input type="checkbox" name="sale_active" ${settings.sale_active ? 'checked' : ''}> Sale is on</label>
+        ${field('Sale name', `<input name="sale_name" maxlength="60" value="${esc(settings.sale_name)}">`)}
+        ${field('Sale ends', `<input name="sale_ends_at" type="datetime-local" value="${local(settings.sale_ends_at)}">`, '(optional; leave empty to end it yourself)')}
+        ${field('Whole custom arena price (₦)', `<input name="custom_all_price" type="number" min="0" step="50" value="${settings.custom_all_price ?? ''}">`, '(empty = sum of all items)')}
+        ${field('Installation help price (₦)', `<input name="install_price" type="number" min="0" step="50" value="${settings.install_price}">`)}
+        ${field('Preview length (seconds)', `<input name="preview_seconds" type="number" min="10" max="120" value="${settings.preview_seconds}">`, '(for new uploads)')}
+      </div>
+      <div class="adm-actions"><button class="btn" type="submit">Save sale &amp; prices</button></div>
+    </form>
+    ${bundles.map((b) => `
+    <form class="adm-card adm-form" data-bundle="${b.id}">
+      <h2 class="adm-h2">${esc(b.name)}</h2>
+      <div class="adm-grid">
+        ${field('Name', `<input name="name" maxlength="60" value="${esc(b.name)}">`)}
+        ${b.id === 'free' ? '' : field('Price (₦)', `<input name="price" type="number" min="0" step="50" value="${b.price}">`)}
+        ${b.id === 'free' ? '' : field('Sale price (₦)', `<input name="sale_price" type="number" min="0" step="50" value="${b.sale_price ?? ''}">`)}
+      </div>
+      ${field('Summary', `<input name="summary" maxlength="200" value="${esc(b.summary)}">`)}
+      ${field('What’s included', `<textarea name="includes" rows="4">${esc((b.includes || []).join('\n'))}</textarea>`, '(one per line)')}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link(b.id))}">`, b.id === 'free' ? '(sent to anyone who signs up)' : '(buyers get this after paying)')}
+      <div class="adm-actions"><button class="btn" type="submit">Save ${esc(b.name)}</button></div>
+    </form>`).join('')}`;
+
+  $('[data-sale-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const num = (k) => (f.get(k) === '' ? null : Number(f.get(k)));
+    try {
+      must(await sb.from('settings').update({
+        sale_active: f.get('sale_active') === 'on', sale_name: String(f.get('sale_name')).trim() || 'Sale',
+        sale_ends_at: f.get('sale_ends_at') ? new Date(f.get('sale_ends_at')).toISOString() : null,
+        custom_all_price: num('custom_all_price'), install_price: num('install_price') ?? 1500, preview_seconds: num('preview_seconds') ?? 45,
+      }).eq('id', true));
+      toast('Saved.');
+    } catch (ex) { toast(ex.message, true); }
+  });
+  $$('[data-bundle]').forEach((form) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = form.dataset.bundle, f = new FormData(form);
+    const row = { name: String(f.get('name')).trim(), summary: String(f.get('summary')).trim(), includes: String(f.get('includes')).split('\n').map((x) => x.trim()).filter(Boolean) };
+    if (id !== 'free') { row.price = Number(f.get('price')) || 0; row.sale_price = f.get('sale_price') === '' ? null : Number(f.get('sale_price')); }
+    try {
+      must(await sb.from('bundles').update(row).eq('id', id));
+      await saveDeliverable('bundle', id, String(f.get('download')));
+      toast(`${row.name} saved.`);
+    } catch (ex) { toast(ex.message, true); }
+  }));
+}
+
+/* ---------- orders ---------- */
+async function ordersSection() {
+  const orders = must(await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300));
+  const paid = orders.filter((o) => o.status === 'paid');
+  const revenue = paid.reduce((t, o) => t + o.amount, 0);
+  const since = new Date(Date.now() - 7 * 864e5);
+  const week = paid.filter((o) => new Date(o.paid_at) > since).reduce((t, o) => t + o.amount, 0);
+  let filter = 'paid';
+  view.innerHTML = `
+    <div class="adm-head"><div><h1 class="adm-h1">Orders</h1><p class="adm-muted">${paid.length} paid · ${naira(revenue)} in total · ${naira(week)} in the last 7 days</p></div>
+      <div class="filters" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="true" data-of="paid">Paid</button><button type="button" role="radio" aria-checked="false" data-of="pending">Unfinished</button><button type="button" role="radio" aria-checked="false" data-of="all">All</button></div>
+    </div>
+    <div class="adm-card adm-table-wrap"><table class="adm-table"><thead><tr><th>When</th><th>Buyer</th><th>What</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody data-orows></tbody></table></div>`;
+  const draw = () => {
+    const rows = orders.filter((o) => filter === 'all' || o.status === filter || (filter === 'pending' && o.status === 'failed'));
+    $('[data-orows]').innerHTML = rows.map((o) => `
+      <tr><td>${when(o.paid_at || o.created_at)}</td>
+      <td><b>${esc(o.name || '—')}</b><small>${esc(o.email)}${o.phone ? ` · ${esc(o.phone)}` : ''}</small></td>
+      <td>${(o.lines || []).map((l) => esc(l.title)).join(', ')}<small>${esc(o.reference)}</small></td>
+      <td class="num">${o.amount ? naira(o.amount) : 'Free'}</td>
+      <td><span class="adm-pill${o.status === 'paid' ? '' : ' is-off'}">${o.status === 'paid' ? 'Paid' : o.status === 'failed' ? 'Failed' : 'Not paid'}</span></td></tr>`).join('') || `<tr><td colspan="5" class="adm-muted">No orders here yet.</td></tr>`;
+  };
+  draw();
+  $$('[data-of]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.of; $$('[data-of]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); draw(); }));
+}
+
+/* ---------- requests ---------- */
+async function requestsSection() {
+  const reqs = must(await sb.from('requests').select('*').order('created_at', { ascending: false }).limit(200));
+  view.innerHTML = `
+    <div class="adm-head"><div><h1 class="adm-h1">Hire requests</h1><p class="adm-muted">${reqs.filter((r) => r.status === 'new').length} new. Mark a request as contacted once you’ve reached out.</p></div></div>
+    <ul class="adm-reqs">${reqs.map((r) => {
+      const wa = r.whatsapp ? `https://wa.me/${r.whatsapp.replace(/\D/g, '').replace(/^0/, '234')}?text=${encodeURIComponent(`Hi ${r.name.split(' ')[0]}, this is Pjazz from pjazzstudios about your ${r.kind} request${r.song ? ` (${r.song})` : ''}.`)}` : '';
+      return `
+      <li class="adm-card adm-req${r.status === 'new' ? ' is-new' : ''}" data-id="${r.id}">
+        <div class="adm-req__top"><b>${esc(r.name)}</b><span class="adm-pill">${r.kind === 'track' ? 'Track' : 'Stems'}</span><small>${when(r.created_at)}</small>
+          <select data-status aria-label="Status">${[['new', 'New'], ['contacted', 'Contacted'], ['done', 'Done']].map(([v, l]) => `<option value="${v}"${r.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <dl class="adm-req__facts">${[['Song', r.song], ['Key', r.song_key], ['Tempo', r.tempo], ['Needed', r.deadline], ['Budget', r.budget]].filter((x) => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        <p class="adm-req__details">${esc(r.details)}</p>
+        ${r.reference_link ? `<p><a class="link" href="${esc(r.reference_link)}" target="_blank" rel="noopener">Reference link</a></p>` : ''}
+        <div class="adm-actions">${wa ? `<a class="btn btn--small" href="${esc(wa)}" target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp ${esc(r.whatsapp)}</a>` : ''}${r.email ? `<a class="btn btn--small btn--ghost" href="mailto:${esc(r.email)}">${icon('mail')} ${esc(r.email)}</a>` : ''}</div>
+      </li>`;
+    }).join('') || '<li class="adm-card adm-empty adm-muted">No requests yet. They appear here when someone fills in the Hire Pjazz form.</li>'}</ul>`;
+  view.querySelector('.adm-reqs').addEventListener('change', async (e) => {
+    if (!e.target.matches('[data-status]')) return;
+    const li = e.target.closest('[data-id]');
+    try { must(await sb.from('requests').update({ status: e.target.value }).eq('id', li.dataset.id)); li.classList.toggle('is-new', e.target.value === 'new'); toast('Status saved.'); refreshRequestCount(); } catch (ex) { toast(ex.message, true); }
+  });
+}
+
+/* ---------- settings ---------- */
+async function settingsSection() {
+  const s = must(await sb.from('settings').select('*').single());
+  const { data: { user } } = await sb.auth.getUser();
+  view.innerHTML = `
+    <div class="adm-head"><div><h1 class="adm-h1">Settings</h1><p class="adm-muted">Contact details shown across the site. Leave one empty to hide it.</p></div></div>
+    <form class="adm-card adm-form" data-settings-form>
+      <div class="adm-grid">
+        ${field('WhatsApp number', `<input name="whatsapp" inputmode="tel" placeholder="2348012345678" value="${esc(s.whatsapp)}">`, '(country code, digits only)')}
+        ${field('Support email', `<input name="email" type="email" value="${esc(s.email)}">`)}
+        ${field('TikTok handle', `<input name="tiktok" placeholder="yourhandle" value="${esc(s.tiktok)}">`, '(without @)')}
+      </div>
+      <div class="adm-actions"><button class="btn" type="submit">Save settings</button></div>
+    </form>
+    <section class="adm-card"><h2 class="adm-h2">Your account</h2><p class="adm-muted">Signed in as <b>${esc(user?.email || '')}</b>.</p>
+      <form class="adm-inline" data-pass-form><div class="field"><label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password"></div><button class="btn btn--ghost" type="submit">Change password</button></form>
+    </section>`;
+  $('[data-settings-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      must(await sb.from('settings').update({ whatsapp: String(f.get('whatsapp')).replace(/\D/g, ''), email: String(f.get('email')).trim(), tiktok: String(f.get('tiktok')).trim().replace(/^@/, '') }).eq('id', true));
+      toast('Settings saved.');
+    } catch (ex) { toast(ex.message, true); }
+  });
+  $('[data-pass-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = $('#np').value;
+    if (pw.length < 8) return toast('Use at least 8 characters.', true);
+    const { error } = await sb.auth.updateUser({ password: pw });
+    toast(error ? error.message : 'Password changed.', !!error);
+    if (!error) $('#np').value = '';
+  });
+}
+
+const SECTIONS = { songs: songsSection, items: itemsSection, bundles: bundlesSection, orders: ordersSection, requests: requestsSection, settings: settingsSection };
+
+setMode('signin');
+sb.auth.getSession().then(({ data }) => route(data.session));

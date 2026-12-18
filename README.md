@@ -1,57 +1,72 @@
 # pjazzstudios
 
-Gospel stems, loops and sounds by Pjazz. A static site with three small Vercel functions that take payments through Paystack.
+Gospel stems, loops and sounds by Pjazz. A static site on Vercel with a Supabase database, Paystack payments and an admin portal.
+
+## What's on the site
+
+| Page | What it does |
+|---|---|
+| `/` | Home: playlist hero, the stems catalogue, bundles (Free / Standard / Premium) with sale prices, checkout |
+| `/song?s=<slug>` | One song: cover, key/tempo, lineup, notes, the YouTube or audio reference, and the **stem player** (sync'd tracks, mute/solo/volume, speed 50–150%, key ±12 semitones). Visitors hear previews; buyers hear the full stems. Anyone can open stems from their own phone and play them with the same controls. |
+| `/custom` | The **Custom Arena**: pick individual items (VSTs, plugins, overtures, loops, stems, engines), each with its own price, or buy the whole arena. Also sells **installation help** (₦1,500 by default). |
+| `/hire` | **Hire Pjazz**: a form for custom stems or tracks. Requests land in the admin portal, and the customer can also send them on WhatsApp. |
+| `/library?t=<token>` | Each buyer's private **library**: downloads, booked installation help, and full stems for every song they own. The link is shown after payment and saved on their device. |
+| `/admin` | The **admin portal** (only for emails on the admin list). |
+
+## The admin portal (`/admin`)
+
+Everything is managed here; no code changes needed.
+
+- **Songs:** add or edit songs, paste a cover link or upload one, paste the YouTube link (start times like `?t=965` are kept), set key, BPM, time signature, lineup and notes. Use **Tier** to choose where the song is sold: Free, Standard, Premium (in the bundles) or Custom arena (sold on its own at its own price). Toggle **Live** to hide or show it. Reorder with the arrows.
+  - **Stem tracks:** in a song, press **Add tracks** and pick one audio file per track (MP3 or M4A under 50 MB each). The full file is stored privately for buyers, and a short preview is cut automatically for visitors.
+- **Custom arena:** add items with a kind, price, cover, optional preview audio and the **download link** buyers receive.
+- **Bundles & sale:** turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
+- **Orders:** every payment, with totals for all time and the last 7 days.
+- **Requests:** Hire Pjazz requests, with WhatsApp and email buttons and a status (New → Contacted → Done).
+- **Settings:** WhatsApp, email and TikTok shown on the site, and your password.
+
+### First sign-in
+
+1. Go to `/admin` → **First time? Create your password**, with `ogungbenrop@gmail.com` (the admin email).
+2. Supabase emails you a confirmation link. Click it, then come back to `/admin` and sign in.
+3. To add another admin, add their email to the `admins` table in Supabase.
+
+Before this, set your site address in Supabase so the confirmation and reset links come back to your site: **Supabase dashboard → Authentication → URL Configuration → Site URL** = your Vercel address (e.g. `https://pjazzstudios.vercel.app`), and add `https://your-site/admin` under **Redirect URLs**.
 
 ## How a sale works
 
-1. A buyer taps **Standard** or **Premium** and enters their email.
-2. `/api/checkout` creates a Paystack transaction **at the price on the server** (taken from `data/bundles.json`) and sends the buyer to Paystack's secure checkout page.
-3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment really went through and checks that the amount matches a bundle price. Only then does it reveal that bundle's download link.
-4. The **Free Pack** asks only for an email. `/api/free` returns the free link and, if you set a webhook, records the signup.
+1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.
+2. `/api/checkout` prices the order **on the server from the database**, saves it as pending and opens Paystack's checkout page.
+3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment went through and checks the amount against the saved order. Only then does it mark the order paid and hand back the buyer's library link.
+4. `/api/library` shows only what that buyer paid for: download links come from the private `deliverables` table, and full stems are streamed through short-lived signed links.
 
-Download links and your Paystack secret key live only in Vercel environment variables. They never reach the browser until a payment is verified.
+Download links, orders, customers and requests can't be read from the browser: row level security only lets visitors read the published catalogue.
 
 ## Go live on Vercel
 
-1. Import this GitHub repo at vercel.com/new. No build settings are needed.
-2. In **Project → Settings → Environment Variables**, add the variables listed in `.env.example`:
-   - `PAYSTACK_SECRET_KEY`: from the Paystack dashboard, **Settings → API Keys & Webhooks**. Start with the `sk_test_…` key and buy something with a Paystack test card. Switch to `sk_live_…` when you're ready.
-   - `DOWNLOAD_URL_FREE`, `DOWNLOAD_URL_STANDARD`, `DOWNLOAD_URL_PREMIUM`: share links to each bundle's zip or folder (Google Drive "Anyone with the link", Dropbox, Mega…).
-   - `FREE_SIGNUP_WEBHOOK_URL` (optional): somewhere to collect free-pack emails, such as a Google Sheets Apps Script or a Zapier webhook. Without it, signups still appear in the Vercel function logs.
+1. Import this GitHub repo at vercel.com/new. Leave the build settings as they are.
+2. In **Project → Settings → Environment Variables**, add (see `.env.example`):
+   - `PAYSTACK_SECRET_KEY`: from the Paystack dashboard, under Settings → API Keys & Webhooks. Start with `sk_test_…` and do a test purchase, then switch to `sk_live_…`.
+   - `SUPABASE_URL`: `https://loomjymonmulrxueaqkk.supabase.co`
+   - `SUPABASE_SECRET_KEY`: from Supabase, under Project Settings → API Keys → Secret keys.
 3. Redeploy, then add your domain under **Settings → Domains**.
+4. In `/admin`, paste each bundle's download link, then the custom items' links.
 
 ## Links for your ads
 
-- `https://yourdomain.com/?buy=premium` opens the Premium checkout immediately
-- `https://yourdomain.com/?buy=standard`
-- `https://yourdomain.com/?buy=free`
-- `https://yourdomain.com/#bundles` jumps to the bundle comparison
+- `/?buy=premium`, `/?buy=standard`, `/?buy=free` open that bundle's checkout straight away
+- `/song?s=ariaria` opens a song (use the song's slug)
+- `/custom` opens the Custom Arena; `/custom?help=install` opens installation help
+- `/hire` opens the Hire Pjazz form
 
-## Everyday edits (no code)
+## Project layout
 
-All of these are plain text files you can edit on github.com:
-
-| What | File |
-|---|---|
-| Songs in the catalogue and playlist | `data/stems.json` |
-| Prices, sale on/off, what each bundle includes | `data/bundles.json` |
-| WhatsApp number, email, TikTok handle | `data/site.json` |
-
-**Add a song:** copy a block in `data/stems.json` and fill it in.
-- `cover`: link to the song's cover picture. Upload screenshots to your Cloudinary account and paste the link; the site resizes them automatically so they load fast on phones.
-- `trim: true` cuts a thin strip off the bottom of the cover. Use it for YouTube screenshots that show a duration or "Mix" badge in the corner.
-- `tier`: `standard` or `premium`. Premium buyers get every song. While every song is Standard, the site hides the tier tags and filters.
-- `key`, `bpm`, `stems` (number of tracks) are optional and appear under the title.
-- `preview`: upload a 20 to 30 second MP3 to `assets/previews/` and put its path here (e.g. `assets/previews/ariaria.mp3`). A play button appears for songs that have one.
-- `youtubeId` is optional: if a song has no `cover`, the site uses that YouTube video's thumbnail instead.
-
-**Christmas sale:** in `data/bundles.json`, `sale.active: true` charges `salePrice`. Set it to `false` and the regular `price` applies everywhere: the page, the checkout and the server. To end the sale automatically, set `endsAt`, e.g. `"2027-01-06T00:00:00+01:00"`.
-
-## Brand
-
-- `assets/brand/wordmark.svg`: custom lowercase wordmark. Its letters have "resist" cuts like adire cloth, and the dots are tie-dye rings. `build-wordmark.mjs` regenerates it.
-- `assets/brand/mark.svg`, `favicon.svg`: the "oniko p" mark, a tied-circle stitch around the p.
-- Fonts: Anybody (display, variable width) and Albert Sans (body), both self-hosted from `assets/fonts/` under the SIL Open Font License.
+- `index.html`, `song.html`, `custom.html`, `hire.html`, `library.html`, `success.html`, `admin.html`: pages
+- `js/data.js`: loads the catalogue from Supabase (falls back to the `data/*.json` snapshot if the database can't be reached)
+- `js/player.js`: the stem player engine; `js/vendor/`: SoundTouch (key/tempo, MPL-2.0) and supabase-js
+- `api/`: Vercel functions (checkout, verify, free, library, request); `lib/`: shared server code
+- `supabase/migrations/001_store.sql`: database tables, security rules and storage buckets; `supabase/seed.sql`: the first catalogue
+- `assets/brand/`: wordmark and mark (`build-wordmark.mjs` regenerates them); `assets/cloth/`: adire motif tiles (`build-cloth.mjs`)
 
 ## Local development
 
@@ -60,4 +75,4 @@ npm install
 npx vercel dev
 ```
 
-Tests for the pricing rules: `npm test`.
+Pricing rule tests: `npm test`.

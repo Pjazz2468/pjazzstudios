@@ -24,7 +24,7 @@
 .hire textarea { min-height: 120px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(29,39,104,.25); background: #fff; color: var(--vat-900); font: inherit; resize: vertical; caret-color: var(--vat-700); }
 .hire textarea:focus { outline: none; border-color: var(--vat-600); box-shadow: 0 0 0 4px rgba(41,56,143,.14); }
 .hire textarea[aria-invalid="true"] { border-color: var(--osun); }
-.hire ::placeholder { color: #7d89bd; }
+.hire ::placeholder { color: #56649f; }
 .hire__hint { margin: -.4rem 0 0; font-size: .85rem; color: var(--vat-600); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 900px) { .hire__grid { grid-template-columns: 1fr; } }

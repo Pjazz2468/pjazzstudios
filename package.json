@@ -7,8 +7,7 @@
   },
   "scripts": {
     "dev": "vercel dev",
-    "test": "node --test tests/*.test.js",
-    "launch-check": "node scripts/launch-check.mjs"
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@vercel/functions": "^3.9.0"
