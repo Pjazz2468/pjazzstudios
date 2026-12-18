@@ -9,6 +9,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const songUrl = (s) => `/song?s=${encodeURIComponent(s.slug || slugify(s.title))}`;
 
   const state = { bundles: null, songs: [], site: {}, saleLive: false };
 
@@ -223,16 +225,13 @@
     frame.addEventListener('pointerup', end);
     frame.addEventListener('pointercancel', end);
 
-    // tap a row: find it in the catalogue
+    // tap a row: open that song's page
     frame.addEventListener('click', (e) => {
       if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.target.closest('.play')) return;
       const row = e.target.closest('.row');
       if (!row) return;
-      const s = state.songs[Number(row.dataset.song)];
-      const input = $('[data-search]');
-      input.value = s.title; input.dispatchEvent(new Event('input'));
-      $('#catalogue').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      location.href = songUrl(state.songs[Number(row.dataset.song)]);
     }, true);
   }
 
@@ -305,7 +304,7 @@
       <li class="tile" data-song="${i}" data-tier="${esc(s.tier)}" data-q="${esc((s.title + ' ' + s.artist).toLowerCase())}">
         <div style="position:relative">${thumb(s, 'hqdefault')}${tierTag(s)}${playBtn(s, i)}</div>
         <div class="tile__body">
-          <h3 class="tile__title">${esc(s.title)}</h3>
+          <h3 class="tile__title"><a class="tile__link" href="${songUrl(s)}">${esc(s.title)}</a></h3>
           <p class="tile__artist">${esc(s.artist)}</p>
           ${metaLine(s) ? `<p class="tile__meta">${esc(metaLine(s))}</p>` : ''}
         </div>

@@ -551,3 +551,11 @@ section:not(.hero) { padding-block: clamp(4.5rem, 10vw, 8rem); }
   .js .nav__brand .wm-extras { opacity: 1; }
   .stamp__spin, .about__mark img { animation: none !important; }
 }
+
+/* the whole tile opens the song page */
+.tile__link { text-decoration: none; color: inherit; }
+.tile__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
+.tile .play, .tile .tier { z-index: 2; }
+.tile__link:focus-visible { outline: none; }
+.tile:has(.tile__link:focus-visible) .thumb { outline: 2px solid var(--resist); outline-offset: 3px; }
+.row { cursor: pointer; }
