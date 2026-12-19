@@ -7,7 +7,7 @@
 import { metric } from '@vercel/functions';
 import { db, dbReady, eq } from '../lib/db.js';
 import { requireAdmin } from '../lib/admin-auth.js';
-import { cldReady, cloudName, signUpload, previewUrl, destroy, ping } from '../lib/cloudinary.js';
+import { cldReady, cloudName, signUpload, previewUrl, destroy, ping, diagnose } from '../lib/cloudinary.js';
 import { readJson, send, fail, clean } from '../lib/store.js';
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -32,9 +32,10 @@ export default async function handler(req, res) {
   try {
     switch (b.action) {
       case 'status': {
-        if (!cldReady()) return send(res, 200, { storage: 'supabase', cloudinary: false });
+        if (!process.env.CLOUDINARY_URL) return send(res, 200, { storage: 'supabase', cloudinary: false });
+        if (!cldReady()) return send(res, 200, { storage: 'supabase', cloudinary: false, cloudinaryError: diagnose() });
         try { await ping(); return send(res, 200, { storage: 'cloudinary', cloudinary: true, cloudName: cloudName() }); }
-        catch (e) { return send(res, 200, { storage: 'supabase', cloudinary: false, cloudinaryError: 'Cloudinary rejected the keys. Check CLOUDINARY_URL in Vercel.' }); }
+        catch (e) { return send(res, 200, { storage: 'supabase', cloudinary: false, cloudinaryError: diagnose(e) }); }
       }
       case 'sign': {
         if (!cldReady()) return send(res, 409, { error: 'Cloudinary is not connected.' });
