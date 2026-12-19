@@ -297,9 +297,8 @@
   }
 
   /* ---------- catalogue ---------- */
-  let filter = 'all';
+  // The homepage shows only the first two rows; the full catalogue lives on /stems.
   function renderTiles() {
-    $('.filters').hidden = !mixedTiers();
     const host = $('[data-tiles]');
     host.innerHTML = state.songs.map((s, i) => `
       <li class="tile" data-song="${i}" data-tier="${esc(s.tier)}" data-q="${esc((s.title + ' ' + s.artist).toLowerCase())}">
@@ -310,28 +309,22 @@
           ${metaLine(s) ? `<p class="tile__meta">${esc(metaLine(s))}</p>` : ''}
         </div>
       </li>`).join('');
-    applyFilter();
-  }
-  function applyFilter() {
-    const q = $('[data-search]').value.trim().toLowerCase();
-    let shown = 0;
-    $$('.tile').forEach((t) => {
-      const okTier = filter === 'all' || t.dataset.tier === filter;
-      const okQ = !q || t.dataset.q.includes(q);
-      t.classList.toggle('is-hidden', !(okTier && okQ));
-      if (okTier && okQ) shown++;
-    });
     const total = state.songs.length;
-    $('[data-count]').textContent = shown === total ? `${total} songs` : `${shown} of ${total} songs`;
-    $('[data-empty]').hidden = shown > 0;
-    $('[data-empty-q]').textContent = q || filter;
+    $('[data-count]').textContent = `${total} songs and counting`;
+    $('[data-all-stems]').textContent = `See all ${total} stems`;
+    $('[data-all-stems-big]').textContent = `Browse all ${total} stems`;
+    limitRows();
   }
-  $('[data-search]').addEventListener('input', applyFilter);
-  $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
-    filter = b.dataset.filter;
-    $$('[data-filter]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-    applyFilter();
-  }));
+  function limitRows() {
+    const grid = $('[data-tiles]');
+    const tiles = [...grid.querySelectorAll('.tile')];
+    tiles.forEach((t) => t.classList.remove('is-hidden'));
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    tiles.forEach((t, i) => t.classList.toggle('is-hidden', i >= cols * 2));
+    $('.catalogue__foot .btn').hidden = tiles.length <= cols * 2;
+  }
+  let rowsT;
+  addEventListener('resize', () => { clearTimeout(rowsT); rowsT = setTimeout(() => { if (document.querySelector('.tile')) limitRows(); }, 150); });
 
   /* ---------- previews ---------- */
   const audio = new Audio();

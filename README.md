@@ -6,7 +6,8 @@ Gospel stems, loops and sounds by Pjazz. A static site on Vercel with a Supabase
 
 | Page | What it does |
 |---|---|
-| `/` | Home: playlist hero, the stems catalogue, bundles (Free / Standard / Premium) with sale prices, checkout |
+| `/` | Home: playlist hero, the first two rows of the catalogue, bundles (Free / Standard / Premium) with sale prices, checkout |
+| `/stems` | The full stems catalogue with search (`/stems?q=smj` opens with a search filled in) |
 | `/song?s=<slug>` | One song: cover, key/tempo, lineup, notes, the YouTube or audio reference, and the **stem player** (sync'd tracks, mute/solo/volume, speed 50–150%, key ±12 semitones). Visitors hear previews; buyers hear the full stems. Anyone can open stems from their own phone and play them with the same controls. |
 | `/custom` | The **Custom Arena**: pick individual items (VSTs, plugins, overtures, loops, stems, engines), each with its own price, or buy the whole arena. Also sells **installation help** (₦1,500 by default). |
 | `/hire` | **Hire Pjazz**: a form for custom stems or tracks. Requests land in the admin portal, and the customer can also send them on WhatsApp. |
@@ -63,7 +64,7 @@ Download links, orders, customers and requests can't be read from the browser: r
 ## Links for your ads
 
 - `/?buy=premium`, `/?buy=standard`, `/?buy=free` open that bundle's checkout straight away
-- `/song?s=ariaria` opens a song (use the song's slug)
+- `/stems` opens the full catalogue; `/song?s=ariaria` opens a song (use the song's slug)
 - `/custom` opens the Custom Arena; `/custom?help=install` opens installation help
 - `/hire` opens the Hire Pjazz form
 

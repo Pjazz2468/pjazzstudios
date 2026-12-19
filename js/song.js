@@ -35,7 +35,7 @@ function notFound(songs) {
     <section class="wrap songpage__missing">
       <h1 class="h2">That song isn’t here yet</h1>
       <p>It may have been renamed or not added yet. Browse the full catalogue instead.</p>
-      <a class="btn btn--big" href="/#catalogue">${icon('back')} All stems</a>
+      <a class="btn btn--big" href="/stems">${icon('back')} All stems</a>
     </section>`;
 }
 
@@ -57,7 +57,7 @@ function render(song, songs, bundles, site) {
   $('[data-song-root]').innerHTML = `
     <section class="sp-hero cloth cloth--oniko-sparse">
       <div class="wrap sp-hero__grid">
-        <a class="sp-back" href="/#catalogue">${icon('back')} All stems</a>
+        <a class="sp-back" href="/stems">${icon('back')} All stems</a>
         <div class="sp-cover"><img src="${esc(coverUrl(song, 960))}" alt="" width="960" height="540"></div>
         <div class="sp-head">
           <h1 class="sp-title">${esc(song.title)}</h1>

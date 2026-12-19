@@ -583,3 +583,9 @@ section:not(.hero) { padding-block: clamp(4.5rem, 10vw, 8rem); }
   .nav .btn--small { padding-inline: .85em; font-size: .86rem; }
   .nav__more summary { padding: 0 .8rem; }
 }
+
+/* homepage catalogue: two rows, then a way to the full list */
+.catalogue__top .catalogue__count { margin: .4rem 0 0; }
+.catalogue__top { align-items: end; }
+.catalogue__foot { display: grid; justify-items: center; gap: var(--space-4); margin-top: var(--space-7); text-align: center; }
+.catalogue__foot .catalogue__more { margin: 0; }
