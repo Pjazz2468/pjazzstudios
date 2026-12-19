@@ -18,7 +18,7 @@ Gospel stems, loops and sounds by Pjazz. A static site on Vercel with a Supabase
 Everything is managed here; no code changes needed.
 
 - **Songs:** add or edit songs, paste a cover link or upload one, paste the YouTube link (start times like `?t=965` are kept), set key, BPM, time signature, lineup and notes. Use **Tier** to choose where the song is sold: Free, Standard, Premium (in the bundles) or Custom arena (sold on its own at its own price). Toggle **Live** to hide or show it. Reorder with the arrows.
-  - **Stem tracks:** in a song, press **Add tracks** and pick one audio file per track (MP3 or M4A under 50 MB each). The full file is stored privately for buyers, and a short preview is cut automatically for visitors.
+  - **Stem tracks:** in a song, press **Add tracks** and pick one MP3 per track. For a multi-track song select all its files at once; name them `01 Keys.mp3`, `02 Bass.mp3` to set the order and names. Files go to **Cloudinary** as private files (under 100 MB each) when `CLOUDINARY_URL` is set, otherwise to the site's own storage (under 50 MB each). Visitors get an automatic low-bitrate preview; buyers stream and download the full tracks.
 - **Custom arena:** add items with a kind, price, cover, optional preview audio and the **download link** buyers receive.
 - **Bundles & sale:** turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
 - **Orders:** every payment, with totals for all time and the last 7 days.
@@ -38,7 +38,14 @@ Before this, set your site address in Supabase so the confirmation and reset lin
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.
 2. `/api/checkout` prices the order **on the server from the database**, saves it as pending and opens Paystack's checkout page.
 3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment went through and checks the amount against the saved order. Only then does it mark the order paid and hand back the buyer's library link.
-4. `/api/library` shows only what that buyer paid for: download links come from the private `deliverables` table, and full stems are streamed through short-lived signed links.
+4. `/api/library` shows only what that buyer paid for: every track of every song they own, with a play link and a **download link that expires after 6 hours** (a fresh one is made each time they open their library), plus any download links you set for bundles or custom items.
+
+### Where the audio lives
+
+- **Cloudinary** (when `CLOUDINARY_URL` is set): stems are stored as *authenticated* (private) files. Previews are cut by Cloudinary (first N seconds at 64 kbps). Full files only open through signed links the server hands to buyers; unsigned or guessed links are refused.
+- **Site storage** (fallback): Supabase Storage, private `stems` bucket plus a public `previews` bucket.
+- Each track remembers where it was uploaded, so both can be mixed. **Admin → Settings → Audio storage** shows which one new uploads use, with a *Check connection* button.
+- Cloudinary's free plan is about 25 credits a month (1 credit ≈ 1 GB stored or delivered). Switching to another account or back to site storage only changes where *new* uploads go; existing tracks must be moved before the old account is closed.
 
 Download links, orders, customers and requests can't be read from the browser: row level security only lets visitors read the published catalogue.
 
@@ -49,6 +56,7 @@ Download links, orders, customers and requests can't be read from the browser: r
    - `PAYSTACK_SECRET_KEY`: from the Paystack dashboard, under Settings → API Keys & Webhooks. Start with `sk_test_…` and do a test purchase, then switch to `sk_live_…`.
    - `SUPABASE_URL`: `https://loomjymonmulrxueaqkk.supabase.co`
    - `SUPABASE_SECRET_KEY`: from Supabase, under Project Settings → API Keys → Secret keys.
+   - `CLOUDINARY_URL`: from the Cloudinary console, under Settings → API Keys (the "API environment variable", which starts with `cloudinary://`).
 3. Redeploy, then add your domain under **Settings → Domains**.
 4. In `/admin`, paste each bundle's download link, then the custom items' links.
 

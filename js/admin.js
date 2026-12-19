@@ -107,6 +107,37 @@ async function refreshRequestCount() {
   const b = $('[data-req-count]'); b.textContent = count || ''; b.hidden = !count;
 }
 
+/* ---------- server API (admin-only routes) ---------- */
+async function api(action, body = {}) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch('/api/media', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` }, body: JSON.stringify({ action, ...body }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Server error (${r.status})`);
+  return data;
+}
+let storageStatus = null;
+const getStorage = async (fresh = false) => (storageStatus && !fresh ? storageStatus : (storageStatus = await api('status').catch(() => ({ storage: 'supabase', cloudinary: false }))));
+// remove one track: its audio file (wherever it lives) and its row
+async function deleteTrack(t) {
+  await api('delete', { trackId: t.id }); // the server removes the audio (Cloudinary or site storage) and the row
+}
+// upload straight from this browser to Cloudinary, with progress
+function uploadToCloudinary(file, signed, onProgress) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('api_key', signed.apiKey);
+    fd.append('signature', signed.signature);
+    for (const [k, v] of Object.entries(signed.params)) fd.append(k, v);
+    const x = new XMLHttpRequest();
+    x.open('POST', signed.uploadUrl);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch {} x.status < 300 ? resolve(d) : reject(new Error(d.error?.message || `Cloudinary said ${x.status}`)); };
+    x.onerror = () => reject(new Error('the connection dropped. Try again'));
+    x.send(fd);
+  });
+}
+
 /* ---------- shared helpers ---------- */
 async function deliverable(kind, ref) {
   const { data } = await sb.from('deliverables').select('download_url').eq('kind', kind).eq('ref', String(ref)).maybeSingle();
@@ -258,8 +289,7 @@ async function songEditor(id) {
     $('[data-delete]').addEventListener('click', async () => {
       if (!confirm(`Delete “${s.title}” and its ${tracks.length} tracks? This can’t be undone.`)) return;
       try {
-        const paths = tracks.flatMap((t) => [t.file_path && ['stems', t.file_path], t.preview_path && ['previews', t.preview_path]]).filter(Boolean);
-        for (const b of ['stems', 'previews']) { const p = paths.filter((x) => x[0] === b).map((x) => x[1]); if (p.length) await sb.storage.from(b).remove(p); }
+        for (const t of tracks) await deleteTrack(t);
         must(await sb.from('songs').delete().eq('id', id));
         toast('Song deleted.'); show('songs');
       } catch (ex) { toast(ex.message, true); }
@@ -281,7 +311,7 @@ function tracksPanel(songId, tracks) {
   return `
     <section class="adm-card">
       <div class="adm-head adm-head--small">
-        <div><h2 class="adm-h2">Stem tracks</h2><p class="adm-muted">Upload one audio file per track (MP3 or M4A, under 50 MB each). The full file stays private for buyers; a short preview is made automatically for visitors.</p></div>
+        <div><h2 class="adm-h2">Stem tracks</h2><p class="adm-muted">Pick one MP3 per track; select several at once for a multi-track song (name them “01 Keys.mp3”, “02 Bass.mp3” to set the order). The full file stays private for buyers; visitors get an automatic preview. <span data-storage-note></span></p></div>
         <label class="btn">${icon('upload')} Add tracks<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-track-files hidden></label>
       </div>
       <ul class="adm-progress" data-progress></ul>
@@ -289,6 +319,7 @@ function tracksPanel(songId, tracks) {
         <li class="adm-row" data-tid="${t.id}">
           <input class="adm-row__name" value="${esc(t.name)}" aria-label="Track name" data-tname>
           <span class="adm-pill${t.preview_path ? '' : ' is-off'}">${t.preview_path ? 'Preview ready' : 'No preview'}</span>
+          <span class="adm-pill is-off">${t.storage === 'cloudinary' ? 'Cloudinary' : 'Site storage'}${t.bytes ? ` · ${(t.bytes / 1048576).toFixed(1)} MB` : ''}</span>
           <span class="adm-row__order"><button type="button" class="adm-icon" data-tmove="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-tmove="1" aria-label="Move down" ${i === tracks.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
           <button type="button" class="adm-icon adm-danger" data-tdel aria-label="Delete ${esc(t.name)}">${icon('trash')}</button>
         </li>`).join('') || '<li class="adm-muted adm-none">No tracks yet.</li>'}
@@ -298,6 +329,10 @@ function tracksPanel(songId, tracks) {
 
 function wireTracks(songId, tracks) {
   const list = $('[data-tracks]');
+  getStorage().then((st) => {
+    const n = $('[data-storage-note]'); if (!n) return;
+    n.textContent = st.cloudinary ? `New uploads go to Cloudinary (${st.cloudName}).` : st.cloudinaryError ? `${st.cloudinaryError} New uploads go to site storage meanwhile.` : 'New uploads go to the site’s own storage.';
+  });
   list.addEventListener('change', async (e) => {
     if (!e.target.matches('[data-tname]')) return;
     const id = e.target.closest('[data-tid]').dataset.tid;
@@ -309,9 +344,7 @@ function wireTracks(songId, tracks) {
     try {
       if (e.target.closest('[data-tdel]')) {
         if (!confirm(`Delete the “${t.name}” track?`)) return;
-        if (t.file_path) await sb.storage.from('stems').remove([t.file_path]);
-        if (t.preview_path) await sb.storage.from('previews').remove([t.preview_path]);
-        must(await sb.from('tracks').delete().eq('id', t.id));
+        await deleteTrack(t);
         return songEditor(songId);
       }
       const mv = e.target.closest('[data-tmove]');
@@ -329,12 +362,24 @@ function wireTracks(songId, tracks) {
     const { data: settings } = await sb.from('settings').select('preview_seconds').maybeSingle();
     const seconds = settings?.preview_seconds || 45;
     const prog = $('[data-progress]');
+    const store = await getStorage();
     let sort = tracks.length, failed = 0;
     for (const file of files) {
       const li = document.createElement('li');
       li.innerHTML = `<b>${esc(file.name)}</b> <span>Preparing…</span>`;
       prog.append(li);
       const say = (m) => (li.querySelector('span').textContent = m);
+      if (store.cloudinary) {
+        try {
+          if (file.size > 100 * 1024 * 1024) throw new Error('over 100 MB, Cloudinary’s free limit. Export it as a smaller MP3');
+          const signed = await api('sign', { songId });
+          const up = await uploadToCloudinary(file, signed, (f) => say(`Uploading… ${Math.round(f * 100)}%`));
+          say('Saving…');
+          await api('finalize', { songId, name: prettyName(file.name), public_id: up.public_id, format: up.format || (file.name.split('.').pop() || 'mp3').toLowerCase(), bytes: up.bytes, duration: up.duration });
+          say('Done'); li.classList.add('is-done');
+        } catch (ex) { failed++; say(`Failed: ${ex.message}`); li.classList.add('is-bad'); }
+        continue;
+      }
       try {
         if (file.size > 50 * 1024 * 1024) throw new Error('over 50 MB. Export it as MP3 (320 kbps) and try again');
         const base = `${songId}/${Date.now().toString(36)}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'track'}`;
@@ -520,7 +565,10 @@ async function bundlesSection() {
         sale_ends_at: f.get('sale_ends_at') ? new Date(f.get('sale_ends_at')).toISOString() : null,
         custom_all_price: num('custom_all_price'), install_price: num('install_price') ?? 1500, preview_seconds: num('preview_seconds') ?? 45,
       }).eq('id', true));
-      toast('Saved.');
+      if (Number(f.get('preview_seconds')) !== Number(settings.preview_seconds)) {
+        const r = await api('repreview').catch(() => null);
+        if (r && r.updated) toast(`Saved. ${r.updated} previews now play ${num('preview_seconds')} seconds.`); else toast('Saved.');
+      } else toast('Saved.');
     } catch (ex) { toast(ex.message, true); }
   });
   $$('[data-bundle]').forEach((form) => form.addEventListener('submit', async (e) => {
@@ -589,7 +637,8 @@ async function requestsSection() {
 /* ---------- settings ---------- */
 async function settingsSection() {
   const s = must(await sb.from('settings').select('*').single());
-  const { data: { user } } = await sb.auth.getUser();
+  const { data: { session: cur } } = await sb.auth.getSession();
+  const user = cur?.user;
   view.innerHTML = `
     <div class="adm-head"><div><h1 class="adm-h1">Settings</h1><p class="adm-muted">Contact details shown across the site. Leave one empty to hide it.</p></div></div>
     <form class="adm-card adm-form" data-settings-form>
@@ -600,9 +649,22 @@ async function settingsSection() {
       </div>
       <div class="adm-actions"><button class="btn" type="submit">Save settings</button></div>
     </form>
+    <section class="adm-card"><h2 class="adm-h2">Audio storage</h2>
+      <p class="adm-muted" data-store-line>Checking…</p>
+      <div class="adm-actions" style="margin-top:var(--space-3)"><button class="btn btn--ghost" type="button" data-store-check>Check connection</button></div>
+    </section>
     <section class="adm-card"><h2 class="adm-h2">Your account</h2><p class="adm-muted">Signed in as <b>${esc(user?.email || '')}</b>.</p>
       <form class="adm-inline" data-pass-form><div class="field"><label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password"></div><button class="btn btn--ghost" type="submit">Change password</button></form>
     </section>`;
+  const storeLine = async (fresh) => {
+    const st = await getStorage(fresh);
+    $('[data-store-line]').innerHTML = st.cloudinary
+      ? `<b>Cloudinary connected</b> (account <b>${esc(st.cloudName)}</b>). New stem uploads go there as private files.`
+      : st.cloudinaryError ? `<b>Cloudinary isn’t working:</b> ${esc(st.cloudinaryError)} Uploads use the site’s own storage until it’s fixed.`
+      : '<b>Using the site’s own storage.</b> To use Cloudinary, add CLOUDINARY_URL in Vercel → Settings → Environment Variables and redeploy.';
+  };
+  storeLine(false);
+  $('[data-store-check]').addEventListener('click', async () => { $('[data-store-line]').textContent = 'Checking…'; await storeLine(true); toast('Checked.'); });
   $('[data-settings-form]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);

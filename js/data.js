@@ -10,7 +10,8 @@
   const rest = (path) => fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY }, cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error(path); return r.json(); });
   const json = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
-  const previewUrl = (path) => (path ? `${URL_}/storage/v1/object/public/previews/${path.split('/').map(encodeURIComponent).join('/')}` : '');
+  // Cloudinary previews are stored as full signed links; site-storage previews as a path in the previews bucket
+  const previewUrl = (path) => (!path ? '' : /^https:\/\//.test(path) ? path : `${URL_}/storage/v1/object/public/previews/${path.split('/').map(encodeURIComponent).join('/')}`);
 
   async function fromDb() {
     const [settingsRows, bundles, songs, tracks] = await Promise.all([

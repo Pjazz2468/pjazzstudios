@@ -27,6 +27,19 @@
     render(data);
   }).catch(() => empty('We couldn’t reach the server', 'Check your connection and refresh this page.'));
 
+  // Download every track of one song, one after another (the browser may ask to allow several downloads)
+  root.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-dl-all]'); if (!btn) return;
+    const links = [...btn.closest('.lib-song').querySelectorAll('[data-dl]')];
+    btn.disabled = true;
+    for (const [i, a] of links.entries()) {
+      btn.lastChild.textContent = ` Downloading ${i + 1} of ${links.length}…`;
+      a.click();
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+    btn.lastChild.textContent = ' Download all'; btn.disabled = false;
+  });
+
   function wa(text) { return site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : ''; }
 
   function empty(title, msg) {
@@ -68,10 +81,25 @@
       </div></section>` : ''}
       ${d.songs.length ? `
       <section class="lib-sec"><div class="wrap">
-        <h2 class="sp-h">Your stems · play them in full</h2>
-        <p class="sp-notes">Open a song to play every track in full with speed and key control.</p>
-        <ul class="sp-more__list">${d.songs.map((s) => `
-          <li><a href="/song?s=${esc(s.slug)}"><span class="thumb">${s.cover ? `<img src="${esc(cover(s, 400))}" alt="" loading="lazy">` : ''}</span><b>${esc(s.title)}</b><small>${esc(s.artist || '')}${s.tracks && s.tracks.length ? ` · ${s.tracks.length} tracks` : ''}</small></a></li>`).join('')}
+        <h2 class="sp-h">Your stems</h2>
+        <p class="sp-notes">Download each track, or open a song to play the full stems with speed and key control. Download links refresh every time you open this page.</p>
+        <ul class="lib-songs">${d.songs.map((s, i) => `
+          <li class="lib-song" data-song="${i}">
+            <a class="lib-song__art" href="/song?s=${esc(s.slug)}" aria-hidden="true" tabindex="-1">${s.cover ? `<img src="${esc(cover(s, 320))}" alt="" loading="lazy">` : ''}</a>
+            <div class="lib-song__main">
+              <div class="lib-song__head">
+                <div><b>${esc(s.title)}</b><small>${esc(s.artist || '')}${s.tracks && s.tracks.length ? ` · ${s.tracks.length} track${s.tracks.length > 1 ? 's' : ''}` : ''}</small></div>
+                <div class="lib-song__acts">
+                  <a class="btn btn--small btn--ghost" href="/song?s=${esc(s.slug)}">${icon('play')} Play</a>
+                  ${s.tracks && s.tracks.length > 1 ? `<button type="button" class="btn btn--small" data-dl-all>${icon('download')} Download all</button>` : ''}
+                </div>
+              </div>
+              ${s.tracks && s.tracks.length ? `<ul class="lib-tracks">${s.tracks.map((t) => `
+                <li><span>${esc(t.name)}${t.bytes ? ` <small>${(t.bytes / 1048576).toFixed(1)} MB</small>` : ''}</span><a class="btn btn--small" href="${esc(t.download)}" download data-dl>${icon('download')} Download</a></li>`).join('')}</ul>`
+              : s.download ? `<p class="lib-song__note"><a class="btn btn--small" href="${esc(s.download)}" target="_blank" rel="noopener">${icon('download')} Download</a></p>`
+              : `<p class="lib-song__note">The files for this song are being uploaded. Check back soon.</p>`}
+            </div>
+          </li>`).join('')}
         </ul>
       </div></section>` : ''}
       ${help ? `<p class="wrap lib-help">Something missing? <a class="link" href="${esc(help)}" target="_blank" rel="noopener">Message Pjazz on WhatsApp</a>.</p>` : ''}`;
