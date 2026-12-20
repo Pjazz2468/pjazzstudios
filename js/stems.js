@@ -24,12 +24,15 @@
   const meta = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} track${s.stems > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
 
   window.pjzLoad().then(({ stems, bundles }) => {
-    songs = (stems.songs || []).filter((s) => s && s.title && s.tier !== 'custom').map((s) => ({ ...s, slug: s.slug || slugify(s.title) }));
-    const mixed = new Set(songs.map((s) => (s.tier === 'premium' ? 'premium' : 'standard'))).size > 1;
+    // arena-only songs are listed too (tagged), as long as they have a price
+    songs = (stems.songs || []).filter((s) => s && s.title && (s.tier !== 'custom' || Number.isInteger(s.price))).map((s) => ({ ...s, slug: s.slug || slugify(s.title) }));
+    const mixed = new Set(songs.filter((s) => s.tier !== 'custom').map((s) => (s.tier === 'premium' ? 'premium' : 'standard'))).size > 1;
+    const tag = (s) => s.tier === 'custom' ? '<span class="tier tier--arena">Arena only</span>'
+      : mixed ? `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>` : '';
     $('[data-filters]').hidden = !mixed;
     $('[data-tiles]').innerHTML = songs.map((s) => `
       <li class="tile" data-tier="${esc(s.tier)}" data-q="${esc((s.title + ' ' + s.artist).toLowerCase())}">
-        <div style="position:relative">${thumb(s)}${mixed ? `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>` : ''}</div>
+        <div style="position:relative">${thumb(s)}${tag(s)}</div>
         <div class="tile__body">
           <h2 class="tile__title"><a class="tile__link" href="/song?s=${encodeURIComponent(s.slug)}">${esc(s.title)}</a></h2>
           <p class="tile__artist">${esc(s.artist)}</p>

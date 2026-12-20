@@ -49,10 +49,16 @@
       state.site = d.site || {};
       state.items = [
         ...items.map((i) => ({ key: `item:${i.id}`, type: 'item', id: i.id, title: i.title, category: i.category, description: i.description, cover: i.cover, preview: i.preview_url, price: i.price })),
-        ...(d.stems.songs || []).filter((s) => s.tier === 'custom' && Number.isInteger(s.price)).map((s) => ({
-          key: `song:${s.id}`, type: 'song', id: s.id, slug: s.slug, title: s.title, category: 'stems', description: s.artist ? `Stems · ${s.artist}` : 'Stems', cover: s.cover, trim: s.trim, price: s.price,
+        ...(d.stems.songs || []).map((s) => ({ s, price: window.pjzAlonePrice(s, d.settings) })).filter((x) => x.price != null).map(({ s, price }) => ({
+          key: `song:${s.id}`, type: 'song', id: s.id, slug: s.slug, title: s.title, category: 'stems', cover: s.cover, trim: s.trim, price,
+          arenaOnly: s.tier === 'custom',
+          description: s.artist || '',
+          bundle: s.tier === 'custom' ? '' : window.pjzBundleName(s.tier),
         })),
       ];
+      // ?add=song:<id> (from a song page) picks that song straight away
+      const add = new URLSearchParams(location.search).get('add');
+      if (add && state.items.some((i) => i.key === add)) { state.picked.add(add); saveCart(); state.focus = add; }
       // forget picks that are no longer on sale
       const live = new Set(state.items.map((i) => i.key));
       [...state.picked].forEach((k) => { if (!live.has(k)) state.picked.delete(k); });
@@ -71,9 +77,10 @@
       <li class="piece${state.picked.has(i.key) ? ' is-picked' : ''}" style="--n:${n}" data-key="${esc(i.key)}">
         <div class="piece__art">${i.cover ? `<img src="${esc(cover(i, 640))}" alt="" loading="lazy">` : `<span class="piece__swatch" aria-hidden="true">${esc(CAT_ONE[i.category] || 'Extra')}</span>`}</div>
         <div class="piece__body">
-          <p class="piece__cat">${esc(CAT_ONE[i.category] || 'Extra')}</p>
+          <p class="piece__cat">${esc(CAT_ONE[i.category] || 'Extra')}${i.arenaOnly ? ' · <b>Arena only</b>' : ''}</p>
           <h3 class="piece__title">${i.slug ? `<a href="/song?s=${esc(i.slug)}">${esc(i.title)}</a>` : esc(i.title)}</h3>
           ${i.description ? `<p class="piece__desc">${esc(i.description)}</p>` : ''}
+          ${i.bundle ? `<p class="piece__also">Also in the <a class="link" href="/#bundles">${esc(i.bundle)} bundle</a>, cheaper with every other song.</p>` : ''}
           ${i.preview ? `<audio class="piece__audio" controls preload="none" src="${esc(i.preview)}"></audio>` : ''}
           <div class="piece__foot">
             <b class="piece__price">${naira(i.price)}</b>
@@ -85,15 +92,23 @@
       </li>`).join('');
     renderAll();
     renderCart();
+    if (state.focus) {
+      const el = document.querySelector(`[data-key="${CSS.escape(state.focus)}"]`);
+      state.focus = null;
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), document.body.classList.contains('is-gated') ? 3400 : 300);
+    }
   }
 
+  // "the whole arena" covers arena items and arena-only songs; bundle songs are better value in a bundle
+  const wholeArena = () => state.items.filter((i) => i.type === 'item' || i.arenaOnly);
   function renderAll() {
     const box = $('[data-all]');
-    if (state.items.length < 2) { box.hidden = true; return; }
-    const sum = state.items.reduce((t, i) => t + i.price, 0);
+    const all = wholeArena();
+    if (all.length < 2) { box.hidden = true; return; }
+    const sum = all.reduce((t, i) => t + i.price, 0);
     const price = Number.isInteger(state.settings.custom_all_price) ? state.settings.custom_all_price : sum;
     box.hidden = false;
-    box.innerHTML = `<p>Want everything? <b>${state.items.length} pieces</b> for ${price < sum ? `<s>${naira(sum)}</s> ` : ''}<b>${naira(price)}</b></p><button class="btn btn--ghost" type="button" data-buy-all>Get the whole arena</button>`;
+    box.innerHTML = `<p>Want everything exclusive to the arena? <b>${all.length} pieces</b> for ${price < sum ? `<s>${naira(sum)}</s> ` : ''}<b>${naira(price)}</b></p><button class="btn btn--ghost" type="button" data-buy-all>Get the whole arena</button>`;
   }
 
   function total() { return state.items.filter((i) => state.picked.has(i.key)).reduce((t, i) => t + i.price, 0); }
@@ -137,9 +152,10 @@
       lines = [{ title: 'One-on-one installation help with Pjazz (WhatsApp)', price: amount }];
       title = 'Installation help';
     } else if (m === 'all') {
-      const sum = state.items.reduce((t, i) => t + i.price, 0);
+      const all = wholeArena();
+      const sum = all.reduce((t, i) => t + i.price, 0);
       amount = Number.isInteger(state.settings.custom_all_price) ? state.settings.custom_all_price : sum;
-      lines = state.items.map((i) => ({ title: i.title, price: i.price }));
+      lines = all.map((i) => ({ title: i.title, price: i.price }));
       title = 'The whole arena';
     } else {
       lines = state.items.filter((i) => state.picked.has(i.key)).map((i) => ({ title: i.title, price: i.price }));

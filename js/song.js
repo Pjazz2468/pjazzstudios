@@ -26,7 +26,7 @@ window.pjzLoad()
     const want = new URLSearchParams(location.search).get('s') || location.pathname.split('/stems/')[1] || '';
     const song = songs.find((s) => s.slug === want);
     if (!song) return notFound(songs);
-    render(song, songs, bundles, site);
+    render(song, songs, bundles, site, settings);
   })
   .catch(() => notFound([]));
 
@@ -39,7 +39,7 @@ function notFound(songs) {
     </section>`;
 }
 
-function render(song, songs, bundles, site) {
+function render(song, songs, bundles, site, settings) {
   document.title = `${song.title}${song.artist ? ' · ' + song.artist : ''} stems · pjazzstudios`;
   const sale = bundles.sale && bundles.sale.active && (!bundles.sale.endsAt || new Date() < new Date(bundles.sale.endsAt));
   const price = (id) => { const b = bundles.bundles.find((x) => x.id === id); return b ? (sale && b.salePrice ? b.salePrice : b.price) : 0; };
@@ -64,11 +64,7 @@ function render(song, songs, bundles, site) {
         <div class="sp-head">
           <h1 class="sp-title">${esc(song.title)}</h1>
           ${song.artist || facts.length ? `<p class="sp-artist">${song.artist ? `<span>${esc(song.artist)}</span>` : ''}${facts.length ? `${song.artist ? '<span class="sp-sep" aria-hidden="true">·</span>' : ''}${facts.map((f) => `<span class="sp-pill">${esc(f)}</span>`).join('')}` : ''}</p>` : ''}
-          <div class="sp-buy">
-            ${inStandard ? `<a class="btn btn--big" href="/?buy=standard">Get it in Standard · ${naira(price('standard'))}</a>` : ''}
-            <a class="btn ${inStandard ? 'btn--ghost' : 'btn--big'}" href="/?buy=premium">${inStandard ? 'Or' : 'Get it in'} Premium · ${naira(price('premium'))}</a>
-          </div>
-          <p class="sp-buy__note">${inStandard ? 'Included in the Standard and Premium bundles.' : 'Included in the Premium bundle.'}</p>
+          ${buyBlock(song, price, window.pjzAlonePrice(song, settings))}
         </div>
       </div>
     </section>
@@ -161,6 +157,24 @@ async function unlockOwned(song, deck) {
     $('.sp-buy').innerHTML = `<a class="btn btn--big" href="/library?t=${esc(token)}">${icon('download')} In your library</a>`;
     $('.sp-buy__note').textContent = 'You own these stems.';
   } catch { /* stay on previews */ }
+}
+
+// Bundle buttons for bundle songs, plus "buy it alone" when the song has a single price.
+function buyBlock(song, price, alone) {
+  const aloneHref = `/custom?add=${encodeURIComponent(`song:${song.id}`)}`;
+  if (song.tier === 'custom') {
+    return alone != null
+      ? `<div class="sp-buy"><a class="btn btn--big" href="${aloneHref}">Buy these stems · ${naira(alone)}</a></div>
+         <p class="sp-buy__note">Sold on its own in the Custom Arena. Not part of a bundle.</p>`
+      : `<p class="sp-buy__note">Coming soon to the Custom Arena.</p>`;
+  }
+  const btns = [];
+  if (song.tier === 'free') btns.push(`<a class="btn btn--big" href="/?buy=free">Get it free</a>`);
+  if (song.tier === 'free' || song.tier === 'standard') btns.push(`<a class="btn ${btns.length ? 'btn--ghost' : 'btn--big'}" href="/?buy=standard">${btns.length ? 'Or' : 'Get it in'} Standard · ${naira(price('standard'))}</a>`);
+  btns.push(`<a class="btn ${btns.length ? 'btn--ghost' : 'btn--big'}" href="/?buy=premium">${btns.length ? 'Or' : 'Get it in'} Premium · ${naira(price('premium'))}</a>`);
+  const note = song.tier === 'premium' ? 'Included in the Premium bundle.' : song.tier === 'free' ? 'Free with your email, and in every bundle.' : 'Included in the Standard and Premium bundles.';
+  return `<div class="sp-buy">${btns.join('')}</div>
+    <p class="sp-buy__note">${note}${alone != null ? ` Just this song? <a class="link" href="${aloneHref}">Buy it alone · ${naira(alone)}</a>` : ''}</p>`;
 }
 
 function referenceBlock(song) {

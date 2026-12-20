@@ -20,8 +20,8 @@
   window.pjzLoad()
     .then(({ bundles, stems, site }) => {
       state.bundles = bundles;
-      // custom-arena songs are sold one by one in /custom, not in the bundles
-      state.songs = (stems.songs || []).filter((s) => s && s.title && s.tier !== 'custom');
+      // arena-only songs (tier 'custom') are listed too when they have a price
+      state.songs = (stems.songs || []).filter((s) => s && s.title && (s.tier !== 'custom' || Number.isInteger(s.price)));
       state.site = site;
       const sale = bundles.sale;
       state.saleLive = !!(sale && sale.active && (!sale.endsAt || new Date() < new Date(sale.endsAt)));
@@ -125,8 +125,8 @@
 
   const metaLine = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} stems`].filter(Boolean).join(' · ');
   // Tier tags and filters only matter once the catalogue mixes Standard and Premium songs.
-  const mixedTiers = () => new Set(state.songs.map((s) => s.tier === 'premium' ? 'premium' : 'standard')).size > 1;
-  const tierTag = (s) => !mixedTiers() ? '' : `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;
+  const mixedTiers = () => new Set(state.songs.filter((s) => s.tier !== 'custom').map((s) => s.tier === 'premium' ? 'premium' : 'standard')).size > 1;
+  const tierTag = (s) => s.tier === 'custom' ? '<span class="tier tier--arena">Arena only</span>' : !mixedTiers() ? '' : `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;
   const playBtn = (s, i) => (s.preview ? `<button class="play" type="button" aria-pressed="false" data-preview="${esc(s.preview)}" data-label="${esc(s.title)} · ${esc(s.artist)}" aria-label="Play preview of ${esc(s.title)}">${icon('play')}</button>` : '');
 
   /* ---------- hero playlist strip ---------- */

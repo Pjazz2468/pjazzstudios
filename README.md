@@ -18,10 +18,19 @@ Gospel stems, loops and sounds by Pjazz. A static site on Vercel with a Supabase
 
 Everything is managed here; no code changes needed.
 
-- **Songs:** add or edit songs, paste a cover link or upload one, paste the YouTube link (start times like `?t=965` are kept), set key, BPM, time signature, lineup and notes. Use **Tier** to choose where the song is sold: Free, Standard, Premium (in the bundles) or Custom arena (sold on its own at its own price). Toggle **Live** to hide or show it. Reorder with the arrows.
+- **Songs:** add or edit songs, paste a cover link or upload one, paste the YouTube link (start times like `?t=965` are kept), set key, BPM, time signature, lineup and notes. Two settings decide how a song is sold:
+  - **Bundle**: Standard, Premium, Free pack, or **None (arena only)** for songs sold only on their own.
+  - **Price on its own**: when set, the song is also sold alone in the Custom Arena at that price. Leave it empty to use the **Single-song price** from Bundles & sale (bundle songs only). Arena-only songs always need their own price.
+
+  | You want | Bundle | Price on its own |
+  |---|---|---|
+  | In Standard, also sold alone | Standard | e.g. ₦1,500, or empty for the default |
+  | In Premium, also sold alone | Premium | e.g. ₦2,500, or empty for the default |
+  | Only in the arena | None (arena only) | e.g. ₦3,000 |
+  | Only in bundles | Standard or Premium | empty, with no Single-song price set | Toggle **Live** to hide or show it. Reorder with the arrows.
   - **Stem tracks:** in a song, press **Add tracks** and pick one MP3 per track. For a multi-track song select all its files at once; name them `01 Keys.mp3`, `02 Bass.mp3` to set the order and names. Files go to **Cloudinary** as private files (under 100 MB each) when `CLOUDINARY_URL` is set, otherwise to the site's own storage (under 50 MB each). Visitors get an automatic low-bitrate preview; buyers stream and download the full tracks.
 - **Custom arena:** add items with a kind, price, cover, optional preview audio and the **download link** buyers receive.
-- **Bundles & sale:** turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
+- **Bundles & sale:** the **Single-song price** (what any bundle song costs on its own in the arena, unless it has its own price), turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
 - **Orders:** every payment, with totals for all time and the last 7 days.
 - **Requests:** Hire Pjazz requests, with WhatsApp and email buttons and a status (New → Contacted → Done).
 - **Settings:** WhatsApp, email and TikTok shown on the site, and your password.

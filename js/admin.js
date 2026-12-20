@@ -10,7 +10,7 @@ const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const when = (d) => (d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-const TIERS = [['free', 'Free'], ['standard', 'Standard'], ['premium', 'Premium'], ['custom', 'Custom arena']];
+const TIERS = [['standard', 'Standard'], ['premium', 'Premium'], ['free', 'Free pack'], ['custom', 'None (arena only)']];
 const CATS = [['vst', 'VST'], ['plugin', 'Plugin'], ['overture', 'Overture'], ['loops', 'Loops'], ['stems', 'Stems'], ['engine', 'Engine'], ['other', 'Other']];
 const view = $('[data-view]');
 let tab = 'songs';
@@ -175,16 +175,18 @@ function field(label, input, hint = '') {
 /* ---------- songs ---------- */
 async function songsSection() {
   const songs = must(await sb.from('songs').select('id,slug,title,artist,cover,tier,price,published,sort,tracks(count)').order('sort').order('created_at'));
+  const { data: st } = await sb.from('settings').select('default_song_price').maybeSingle();
+  const alone = (s) => Number.isInteger(s.price) ? naira(s.price) : (s.tier !== 'custom' && Number.isInteger(st?.default_song_price)) ? `${naira(st.default_song_price)} (default)` : '';
   view.innerHTML = `
     <div class="adm-head">
-      <div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. The tier decides which bundle carries a song; Custom arena songs are sold one by one at their own price.</p></div>
+      <div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. <b>Bundle</b> decides which bundle includes a song. Any song with a price on its own (or the default single-song price) is also sold alone in the Custom Arena.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a song</button>
     </div>
     <ul class="adm-list">${songs.map((s, i) => `
       <li class="adm-row" data-id="${s.id}">
         <span class="adm-row__thumb">${s.cover ? `<img src="${esc(thumbUrl(s.cover))}" alt="" loading="lazy">` : ''}</span>
-        <span class="adm-row__main"><b>${esc(s.title)}</b><small>${esc(s.artist || '—')} · ${s.tracks[0]?.count || 0} tracks${s.tier === 'custom' ? ` · ${naira(s.price)}` : ''}</small></span>
-        <select data-tier aria-label="Tier for ${esc(s.title)}">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <span class="adm-row__main"><b>${esc(s.title)}</b><small>${esc(s.artist || '—')} · ${s.tracks[0]?.count || 0} tracks · ${alone(s) ? `alone ${alone(s)}` : s.tier === 'custom' ? '<b class="adm-warn">needs a price</b>' : 'bundle only'}</small></span>
+        <select data-tier aria-label="Bundle for ${esc(s.title)}">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <label class="adm-switch"><input type="checkbox" data-published ${s.published ? 'checked' : ''}><span>Live</span></label>
         <span class="adm-row__order"><button type="button" class="adm-icon" data-move="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-move="1" aria-label="Move down" ${i === songs.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
         <a class="adm-icon" href="/song?s=${esc(s.slug)}" target="_blank" rel="noopener" aria-label="View ${esc(s.title)} on the site">${icon('eye')}</a>
@@ -208,9 +210,10 @@ async function songsSection() {
     try {
       if (e.target.matches('[data-tier]')) {
         const tier = e.target.value;
-        if (tier === 'custom' && !songs.find((s) => s.id === row.dataset.id).price) toast('Set a price for this song in its editor so it can sell in the arena.');
         must(await sb.from('songs').update({ tier }).eq('id', row.dataset.id));
-        toast('Tier saved.');
+        if (tier === 'custom' && !Number.isInteger(songs.find((s) => s.id === row.dataset.id).price)) toast('Saved. Give this song its own price in its editor so it can sell in the arena.');
+        else toast('Bundle saved.');
+        songsSection();
       }
       if (e.target.matches('[data-published]')) { must(await sb.from('songs').update({ published: e.target.checked }).eq('id', row.dataset.id)); toast(e.target.checked ? 'Song is live.' : 'Song hidden from the site.'); }
     } catch (ex) { toast(ex.message, true); }
@@ -238,12 +241,12 @@ async function songEditor(id) {
         ${field('Key', `<input name="song_key" maxlength="12" placeholder="e.g. Ab" value="${esc(s.song_key || '')}">`)}
         ${field('Tempo (BPM)', `<input name="bpm" type="number" min="20" max="300" value="${s.bpm ?? ''}">`)}
         ${field('Time signature', `<input name="time_signature" maxlength="8" placeholder="e.g. 6/8" value="${esc(s.time_signature || '')}">`)}
-        ${field('Tier', `<select name="tier">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
-        ${field('Price in the custom arena (₦)', `<input name="price" type="number" min="0" step="50" value="${s.price ?? ''}">`, '(Custom arena songs only)')}
+        ${field('Bundle', `<select name="tier">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
+        ${field('Price on its own (₦)', `<input name="price" type="number" min="0" step="50" placeholder="Default single-song price" value="${s.price ?? ''}">`, '(empty = the default; arena-only songs need one)')}
       </div>
       ${field('Song lineup', `<textarea name="lineup" rows="4" placeholder="One song per line, in order">${esc((s.lineup || []).join('\n'))}</textarea>`, '(for medleys)')}
       ${field('Notes', `<textarea name="notes" rows="3" maxlength="2000" placeholder="Anything buyers should know about these stems">${esc(s.notes || '')}</textarea>`)}
-      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(dl)}">`, '(Custom arena songs: buyers get this after paying)')}
+      ${field('Extra download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(dl)}">`, '(optional, e.g. a zip; buyers of this song see it in their library)')}
       <label class="adm-check"><input type="checkbox" name="published" ${s.published ? 'checked' : ''}> Live on the site</label>
       <div class="adm-actions">
         <button class="btn btn--big" type="submit">Save song</button>
@@ -272,7 +275,7 @@ async function songEditor(id) {
       tier: f.get('tier'), price: f.get('price') === '' ? null : Number(f.get('price')),
       lineup: String(f.get('lineup')).split('\n').map((x) => x.trim()).filter(Boolean), notes: String(f.get('notes')).trim(), published: f.get('published') === 'on',
     };
-    if (row.tier === 'custom' && !Number.isInteger(row.price)) return toast('Custom arena songs need a price.', true);
+    if (row.tier === 'custom' && !Number.isInteger(row.price)) return toast('Arena-only songs need their own price.', true);
     try {
       let saved;
       if (id) saved = must(await sb.from('songs').update(row).eq('id', id).select().single());
@@ -444,9 +447,10 @@ function encodeWav(samples, rate) {
 async function itemsSection() {
   const items = must(await sb.from('items').select('*').order('sort').order('created_at'));
   const customSongs = must(await sb.from('songs').select('title,price').eq('tier', 'custom'));
+  const { data: st2 } = await sb.from('settings').select('default_song_price').maybeSingle();
   view.innerHTML = `
     <div class="adm-head">
-      <div><h1 class="adm-h1">Custom arena</h1><p class="adm-muted">${items.length} items${customSongs.length ? ` and ${customSongs.length} songs set to the Custom arena tier` : ''}. Each piece has its own price; buyers get only what they paid for.</p></div>
+      <div><h1 class="adm-h1">Custom arena</h1><p class="adm-muted">${items.length} items here${customSongs.length ? `, plus ${customSongs.length} arena-only song${customSongs.length > 1 ? 's' : ''}` : ''}. ${Number.isInteger(st2?.default_song_price) ? `Bundle songs are also sold alone at ${naira(st2.default_song_price)} each unless a song has its own price.` : 'Set a single-song price in Bundles &amp; sale to also sell every bundle song on its own.'} Songs are managed in the Songs tab.</p></div>
       <button class="btn" type="button" data-new-item>${icon('plus')} Add an item</button>
     </div>
     <ul class="adm-list">${items.map((it) => `
@@ -535,7 +539,8 @@ async function bundlesSection() {
         <label class="adm-check"><input type="checkbox" name="sale_active" ${settings.sale_active ? 'checked' : ''}> Sale is on</label>
         ${field('Sale name', `<input name="sale_name" maxlength="60" value="${esc(settings.sale_name)}">`)}
         ${field('Sale ends', `<input name="sale_ends_at" type="datetime-local" value="${local(settings.sale_ends_at)}">`, '(optional; leave empty to end it yourself)')}
-        ${field('Whole custom arena price (₦)', `<input name="custom_all_price" type="number" min="0" step="50" value="${settings.custom_all_price ?? ''}">`, '(empty = sum of all items)')}
+        ${field('Single-song price (₦)', `<input name="default_song_price" type="number" min="0" step="50" value="${settings.default_song_price ?? ''}">`, '(every bundle song sold alone in the arena; empty = bundle only)')}
+        ${field('Whole custom arena price (₦)', `<input name="custom_all_price" type="number" min="0" step="50" value="${settings.custom_all_price ?? ''}">`, '(arena items + arena-only songs; empty = their sum)')}
         ${field('Installation help price (₦)', `<input name="install_price" type="number" min="0" step="50" value="${settings.install_price}">`)}
         ${field('Preview length (seconds)', `<input name="preview_seconds" type="number" min="10" max="120" value="${settings.preview_seconds}">`, '(for new uploads)')}
       </div>
@@ -563,7 +568,7 @@ async function bundlesSection() {
       must(await sb.from('settings').update({
         sale_active: f.get('sale_active') === 'on', sale_name: String(f.get('sale_name')).trim() || 'Sale',
         sale_ends_at: f.get('sale_ends_at') ? new Date(f.get('sale_ends_at')).toISOString() : null,
-        custom_all_price: num('custom_all_price'), install_price: num('install_price') ?? 1500, preview_seconds: num('preview_seconds') ?? 45,
+        custom_all_price: num('custom_all_price'), default_song_price: num('default_song_price'), install_price: num('install_price') ?? 1500, preview_seconds: num('preview_seconds') ?? 45,
       }).eq('id', true));
       if (Number(f.get('preview_seconds')) !== Number(settings.preview_seconds)) {
         const r = await api('repreview').catch(() => null);

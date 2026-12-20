@@ -51,6 +51,16 @@
     return { source: 'json', bundles, stems, site, settings: { preview_seconds: 45, install_price: 1500 } };
   }
 
+  // A song's price on its own in the custom arena: its own price, else the default single-song price
+  // for bundle songs. Arena-only songs (tier 'custom') need their own price. null = not sold alone.
+  window.pjzAlonePrice = (song, settings) => {
+    if (Number.isInteger(song.price)) return song.price;
+    if (song.tier !== 'custom' && Number.isInteger(settings && settings.default_song_price)) return settings.default_song_price;
+    return null;
+  };
+  const BUNDLE_NAME = { free: 'the Free Pack', standard: 'Standard', premium: 'Premium' };
+  window.pjzBundleName = (tier) => BUNDLE_NAME[tier] || '';
+
   let cached = null;
   window.pjzLoad = () => (cached ||= fromDb().catch((err) => { console.warn('Catalogue database unreachable, using snapshot.', err); return fromJson(); }));
   window.pjzRest = rest;

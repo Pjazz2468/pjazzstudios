@@ -34,3 +34,13 @@ test('email check', () => {
   assert.equal(isEmail('a@b.co'), true);
   assert.equal(isEmail('nope'), false);
 });
+
+import { songAlonePrice } from '../lib/store.js';
+test('single-song price: own price wins, bundle songs fall back to the default, arena-only needs its own', () => {
+  const st = { default_song_price: 1500 };
+  assert.equal(songAlonePrice({ tier: 'standard', price: 2500 }, st), 2500);
+  assert.equal(songAlonePrice({ tier: 'premium', price: null }, st), 1500);
+  assert.equal(songAlonePrice({ tier: 'custom', price: null }, st), null);
+  assert.equal(songAlonePrice({ tier: 'custom', price: 3000 }, st), 3000);
+  assert.equal(songAlonePrice({ tier: 'standard', price: null }, { default_song_price: null }), null);
+});

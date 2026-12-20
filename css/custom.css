@@ -123,3 +123,6 @@ body.has-cart { padding-bottom: 90px; }
   .gate { display: none; }
   .piece, .arena .arena-hero .wrap > * { animation: none; }
 }
+.piece__cat b { color: var(--resist); font-weight: 700; }
+.piece__also { margin: 0; font-size: .86rem; color: var(--resist-3); }
+.piece__also .link { color: var(--resist-2); font-weight: 600; }
