@@ -14,11 +14,9 @@
 .sp-cover { border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--vat-800); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -36px rgba(0,0,0,.85); rotate: -1.2deg; }
 .sp-cover img { width: 100%; height: 100%; object-fit: cover; }
 .sp-title { font-family: var(--f-display); font-weight: 880; font-stretch: 112%; font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: .96; letter-spacing: -.028em; }
-.sp-artist { font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--resist-2); margin: var(--space-3) 0 var(--space-5); }
-.sp-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
-.sp-facts div { padding: .5rem .9rem; border-radius: 12px; background: color-mix(in oklab, var(--vat-950) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.sp-facts dt { font-size: .78rem; color: var(--resist-3); }
-.sp-facts dd { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.sp-artist { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .5rem; font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--resist-2); margin: var(--space-3) 0 var(--space-6); }
+.sp-sep { color: var(--resist-3); }
+.sp-pill { display: inline-flex; align-items: center; padding: .22em .7em; border-radius: 999px; font-size: .78em; font-weight: 600; line-height: 1.3; color: var(--resist); background: color-mix(in oklab, var(--vat-950) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sp-buy { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .sp-buy__note { margin-top: var(--space-3); color: var(--resist-3); font-size: .92rem; }
 

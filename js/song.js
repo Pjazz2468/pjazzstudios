@@ -45,11 +45,13 @@ function render(song, songs, bundles, site) {
   const price = (id) => { const b = bundles.bundles.find((x) => x.id === id); return b ? (sale && b.salePrice ? b.salePrice : b.price) : 0; };
   const inStandard = song.tier !== 'premium';
   const tracks = (song.tracks || []).filter((t) => t && t.url);
+  // compact pills on the artist line: track count first, then key, tempo, time signature
+  const nTracks = song.stems || tracks.length;
   const facts = [
-    song.key && ['Key', song.key],
-    song.bpm && ['Tempo', `${song.bpm} BPM`],
-    song.timeSignature && ['Time', song.timeSignature],
-    (song.stems || tracks.length) && ['Tracks', String(song.stems || tracks.length)],
+    nTracks && `${nTracks} track${nTracks > 1 ? 's' : ''}`,
+    song.key && `Key ${song.key}`,
+    song.bpm && `${song.bpm} BPM`,
+    song.timeSignature && song.timeSignature,
   ].filter(Boolean);
   const lineup = (song.lineup || []).filter(Boolean);
   const wa = site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi Pjazz, a question about the "${song.title}" stems.`)}` : '';
@@ -61,8 +63,7 @@ function render(song, songs, bundles, site) {
         <div class="sp-cover"><img src="${esc(coverUrl(song, 960))}" alt="" width="960" height="540"></div>
         <div class="sp-head">
           <h1 class="sp-title">${esc(song.title)}</h1>
-          ${song.artist ? `<p class="sp-artist">${esc(song.artist)}</p>` : ''}
-          ${facts.length ? `<dl class="sp-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          ${song.artist || facts.length ? `<p class="sp-artist">${song.artist ? `<span>${esc(song.artist)}</span>` : ''}${facts.length ? `${song.artist ? '<span class="sp-sep" aria-hidden="true">·</span>' : ''}${facts.map((f) => `<span class="sp-pill">${esc(f)}</span>`).join('')}` : ''}</p>` : ''}
           <div class="sp-buy">
             ${inStandard ? `<a class="btn btn--big" href="/?buy=standard">Get it in Standard · ${naira(price('standard'))}</a>` : ''}
             <a class="btn ${inStandard ? 'btn--ghost' : 'btn--big'}" href="/?buy=premium">${inStandard ? 'Or' : 'Get it in'} Premium · ${naira(price('premium'))}</a>
