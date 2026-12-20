@@ -87,6 +87,10 @@
         <h2 class="sp-h">Your stems</h2>
         <p class="sp-notes">Download each track, or open a song to play the full stems with speed and key control. <b>Save for stage</b> keeps a song on this phone so it plays without internet.</p>
         <p class="lib-stage-sum" data-stage-sum hidden></p>
+        ${d.songs.some((s) => s.tracks && s.tracks.length) ? `<a class="lib-stagemode" href="/stage">
+          <span class="lib-stagemode__icon">${icon('list')}</span>
+          <span><b>Stage mode</b><small>Build set lists with each song’s key and speed, then play them with big controls. Works with a page-turner pedal.</small></span>
+          ${icon('arrow')}</a>` : ''}
         <ul class="lib-songs">${d.songs.map((s, i) => `
           <li class="lib-song" data-song="${i}">
             <a class="lib-song__art" href="/song?s=${esc(s.slug)}" aria-hidden="true" tabindex="-1">${s.cover ? `<img src="${esc(cover(s, 320))}" alt="" loading="lazy">` : ''}</a>
@@ -114,96 +118,49 @@
     refreshStage();
   }
 
-  /* ---------- Save for stage: keep a song's stems on this phone ---------- */
-  const STAGE = 'pjz-stage';
-  const stageKey = (u) => u.split('?')[0]; // same key the service worker uses
-  const mb = (n) => `${(n / 1048576).toFixed(n > 104857600 ? 0 : 1)} MB`;
+  /* ---------- Save for stage: keep a song's stems on this phone (js/stage-store.js) ---------- */
+  const st = window.pjzStage;
   let songs = [];
-  const readIndex = () => { try { return JSON.parse(localStorage.getItem('pjz-stage') || '{}'); } catch { return {}; } };
-  const writeIndex = (x) => { try { localStorage.setItem('pjz-stage', JSON.stringify(x)); } catch {} };
-
-  async function savedState(s) {
-    if (!('caches' in window) || !s.tracks || !s.tracks.length) return false;
-    const c = await caches.open(STAGE);
-    for (const t of s.tracks) if (!(await c.match(stageKey(t.url)))) return false;
-    return true;
-  }
 
   async function refreshStage() {
-    if (!('caches' in window)) return;
-    const index = readIndex();
+    if (!st.supported) return;
     let count = 0, bytes = 0;
     for (const [i, s] of songs.entries()) {
       const li = root.querySelector(`.lib-song[data-song="${i}"]`);
       const btn = li && li.querySelector('[data-stage-save]');
       const line = li && li.querySelector('[data-stage-line]');
       if (!btn) continue;
-      const saved = await savedState(s);
-      if (saved) { count++; bytes += index[s.slug]?.bytes || 0; }
+      const saved = await st.isSaved(s);
+      const size = st.savedBytes(s.slug);
+      if (saved) { count++; bytes += size; }
       btn.hidden = saved;
       line.hidden = !saved;
-      if (saved) line.innerHTML = `${icon('stitch')} Saved for stage${index[s.slug]?.bytes ? ` · ${mb(index[s.slug].bytes)}` : ''}. Plays without internet. <button type="button" class="link" data-stage-remove>Remove</button>`;
+      if (saved) line.innerHTML = `${icon('stitch')} Saved for stage${size ? ` · ${st.mb(size)}` : ''}. Plays without internet. <button type="button" class="link" data-stage-remove>Remove</button>`;
     }
     const sum = root.querySelector('[data-stage-sum]');
     if (sum) {
       sum.hidden = !count;
       if (count) {
-        let room = '';
-        try { const est = await navigator.storage.estimate(); if (est.quota) room = ` · ${mb(Math.max(0, est.quota - est.usage))} free on this phone`; } catch {}
-        sum.textContent = `${count} song${count > 1 ? 's' : ''} saved for stage (${mb(bytes)})${room}.`;
+        const free = await st.freeSpace();
+        sum.textContent = `${count} song${count > 1 ? 's' : ''} saved for stage (${st.mb(bytes)})${free != null ? ` · ${st.mb(free)} free on this phone` : ''}.`;
       }
     }
-  }
-
-  // read a response while reporting progress
-  async function readAll(res, onPart) {
-    const total = Number(res.headers.get('content-length')) || 0;
-    if (!res.body || !total) return res.blob();
-    const reader = res.body.getReader(), chunks = [];
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value); got += value.length; onPart(got / total);
-    }
-    return new Blob(chunks, { type: res.headers.get('content-type') || 'audio/mpeg' });
   }
 
   root.addEventListener('click', async (e) => {
     const save = e.target.closest('[data-stage-save]');
     const remove = e.target.closest('[data-stage-remove]');
     if (!save && !remove) return;
-    const li = e.target.closest('.lib-song');
-    const s = songs[Number(li.dataset.song)];
-    const c = await caches.open(STAGE);
-    const index = readIndex();
-    if (remove) {
-      for (const t of s.tracks) await c.delete(stageKey(t.url));
-      delete index[s.slug]; writeIndex(index);
-      return refreshStage();
-    }
-    if (!navigator.onLine) { save.textContent = 'Connect to the internet to save'; return; }
-    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
+    const s = songs[Number(e.target.closest('.lib-song').dataset.song)];
+    if (remove) { await st.remove(s); return refreshStage(); }
     save.disabled = true;
-    let bytes = 0;
     try {
-      for (const [n, t] of s.tracks.entries()) {
-        const res = await fetch(t.url, { mode: 'cors' });
-        if (!res.ok) throw new Error(`track ${n + 1} (${res.status})`);
-        const blob = await readAll(res, (f) => (save.textContent = `Saving… ${Math.round(((n + f) / s.tracks.length) * 100)}%`));
-        await c.put(stageKey(t.url), new Response(blob, { headers: { 'Content-Type': blob.type || res.headers.get('content-type') || 'audio/mpeg', 'Content-Length': String(blob.size) } }));
-        bytes += blob.size;
-      }
-      index[s.slug] = { title: s.title, tracks: s.tracks.length, bytes, at: Date.now() };
-      writeIndex(index);
+      await st.save(s, (f) => (save.textContent = `Saving… ${Math.round(f * 100)}%`));
+      save.textContent = 'Save for stage';
     } catch (err) {
-      for (const t of s.tracks) await c.delete(stageKey(t.url));
-      save.textContent = /quota|space/i.test(String(err && err.name) + err) ? 'Not enough space on this phone' : 'Couldn’t save. Try again';
-      save.disabled = false;
-      return;
+      save.textContent = st.errorText(err);
     }
     save.disabled = false;
-    save.textContent = 'Save for stage';
     refreshStage();
   });
 

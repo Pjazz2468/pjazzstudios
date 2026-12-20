@@ -56,6 +56,26 @@ How it works: `manifest.webmanifest` describes the app, and the icons live in `a
 
 Limits on iPhone: Safari may clear saved songs from a phone that hasn't opened the app for a few weeks. Audio also pauses when the phone locks, so musicians should keep the screen on during a set.
 
+### Stage mode (`/stage`)
+
+Buyers reach stage mode from the card in their library or from the app's home-screen shortcut.
+
+- **Set lists:** a buyer can make as many as they like and put their own songs in running order. The same song can appear in two sets in two different keys.
+- **Saving for offline:** **Save whole set for stage** downloads every song that isn't on the phone yet.
+- **Playing a set:** opens a full-screen view with:
+  - the song title, key and speed in large type
+  - big play, previous and next buttons
+  - key and speed controls
+  - a tile for each stem that mutes it with one tap
+  - an "Up next" bar
+- **Remembered settings:** changes made while playing are saved into the set for that song.
+- **End of a song:** the next song is cued and highlighted, but never starts on its own.
+- **Controls:**
+  - Bluetooth page-turner pedals and keyboards work: Space plays and pauses, and the arrow keys or Page Up/Down change songs.
+  - Headphone and lock-screen media buttons work too.
+
+Set lists are stored only on the buyer's phone, in the browser's storage. They don't follow the buyer to a new phone, and clearing the browser's data removes them. The code is in `js/stage.js` and `js/stage-store.js`; the second file also holds the Save for stage logic the library uses.
+
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.

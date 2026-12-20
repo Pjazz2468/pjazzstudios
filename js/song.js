@@ -1,5 +1,5 @@
 /* pjazzstudios: one song's page: details, lineup, reference, stem player */
-import { StemPlayer, transposeKey } from './player.js';
+import { StemPlayer, transposeKey, keepAwake } from './player.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -140,16 +140,6 @@ async function isSavedForStage(tracks) {
   const c = await caches.open('pjz-stage');
   for (const t of tracks) if (!(await c.match(t.url.split('?')[0]))) return false;
   return true;
-}
-
-// Keep the screen on while stems play, so the phone doesn't lock mid-song on stage.
-function keepAwake(player) {
-  if (!('wakeLock' in navigator)) return;
-  let lock = null;
-  const take = async () => { try { if (!lock && player.playing && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => (lock = null)); } } catch {} };
-  const drop = () => { if (lock) { lock.release().catch(() => {}); lock = null; } };
-  player.addEventListener('state', () => (player.playing ? take() : drop()));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') take(); });
 }
 
 // Buyers who own this song (their library link is saved on this device) get the full stems.

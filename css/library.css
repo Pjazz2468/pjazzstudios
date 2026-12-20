@@ -37,3 +37,10 @@
 .lib-stage { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; margin: var(--space-3) 0 0; color: var(--resist); font-size: .92rem; font-weight: 600; }
 .lib-stage svg { width: 18px; height: 18px; color: var(--resist); }
 .lib-stage .link { font-size: .88rem; font-weight: 600; color: var(--resist-2); }
+.lib-stagemode { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; margin-top: var(--space-5); padding: 1rem 1.2rem; border-radius: 18px; text-decoration: none; color: var(--resist); background: linear-gradient(120deg, var(--vat-700), var(--vat-800)); box-shadow: inset 0 0 0 1px var(--resist-3); transition: box-shadow .2s; }
+.lib-stagemode:hover { box-shadow: inset 0 0 0 1.5px var(--resist); }
+.lib-stagemode__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--resist); color: var(--vat-900); }
+.lib-stagemode__icon svg { width: 24px; height: 24px; }
+.lib-stagemode b { display: block; font-family: var(--f-display); font-weight: 840; font-size: 1.2rem; line-height: 1.2; }
+.lib-stagemode small { display: block; color: var(--resist-2); font-size: .92rem; }
+.lib-stagemode > svg { width: 22px; height: 22px; }

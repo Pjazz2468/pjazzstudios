@@ -30,16 +30,18 @@ export class StemPlayer extends EventTarget {
       const el = new Audio();
       el.preload = 'auto';
       if (!t.url.startsWith('blob:')) el.crossOrigin = 'anonymous';
-      el.preservesPitch = false; el.mozPreservesPitch = false; el.webkitPreservesPitch = false;
+      // with the key-shift engine the browser must not correct pitch itself; without it, it should
+      const keep = !!this.ctx && !this.keyShift;
+      el.preservesPitch = keep; el.mozPreservesPitch = keep; el.webkitPreservesPitch = keep;
       el.src = t.url;
       const track = { id: i, name: t.name, url: t.url, el, gain: null, volume: 1, muted: false, solo: false, ready: false, error: false };
       el.addEventListener('canplay', () => { track.ready = true; this._emit('tracks'); }, { once: true });
       el.addEventListener('error', () => { track.error = true; this._emit('tracks'); });
       el.addEventListener('loadedmetadata', () => this._emit('time'));
-      if (i === 0) el.addEventListener('ended', () => this.pause(true));
+      if (i === 0) el.addEventListener('ended', () => { this.pause(true); this._emit('ended'); });
       return track;
     });
-    if (this.ctx) this.tracks.forEach((t) => this._wire(t));
+    if (this.ctx) { this.tracks.forEach((t) => this._wire(t)); this._applyRate(); }
     this._emit('tracks'); this._emit('time');
   }
 
@@ -165,4 +167,14 @@ export function transposeKey(key, semitones) {
   const n = (((i + semitones) % 12) + 12) % 12;
   const useFlats = /b/.test(root) || ['F'].includes(root);
   return (useFlats ? FLATS : SHARPS)[n] + m[3];
+}
+
+/* Keep the screen on while stems play, so the phone doesn't lock mid-song on stage. */
+export function keepAwake(player) {
+  if (!('wakeLock' in navigator)) return;
+  let lock = null;
+  const take = async () => { try { if (!lock && player.playing && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => (lock = null)); } } catch {} };
+  const drop = () => { if (lock) { lock.release().catch(() => {}); lock = null; } };
+  player.addEventListener('state', () => (player.playing ? take() : drop()));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') take(); });
 }
