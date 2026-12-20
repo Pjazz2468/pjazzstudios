@@ -148,7 +148,7 @@ async function unlockOwned(song, deck) {
   if (!token) { try { token = new URL(localStorage.getItem('pjz-library') || '', location.origin).searchParams.get('t') || ''; } catch {} }
   if (!/^[a-f0-9]{24,64}$/.test(token)) return;
   try {
-    const r = await fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store' });
+    const r = await window.pjzLibraryFetch(token);
     if (!r.ok) return;
     const lib = await r.json();
     const owned = (lib.songs || []).find((x) => x.slug === song.slug);

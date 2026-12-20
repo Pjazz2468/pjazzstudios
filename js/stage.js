@@ -37,24 +37,38 @@ const speedLabel = (song, tempo) => {
 };
 
 /* ---------- boot ---------- */
-(function boot() {
+let routing = false, libData = null, libProblem = null;
+const startRouting = () => { if (!routing) { routing = true; addEventListener('hashchange', route); } };
+(async function boot() {
   token = new URLSearchParams(location.search).get('t') || '';
   if (!token) { try { token = new URL(localStorage.getItem('pjz-library') || '', location.origin).searchParams.get('t') || ''; } catch {} }
-  if (!/^[a-f0-9]{24,64}$/.test(token)) {
+  const joining = location.hash.startsWith('#join=');
+  const plan = joining ? st.decodePlan(location.hash.slice(6)) : null;
+  if (joining && !plan) return message('This set list link is incomplete', 'Ask your bandmate to share it again, and open the whole link.', '/', 'Back to pjazzstudios');
+
+  let lib = null, problem = null;
+  if (/^[a-f0-9]{24,64}$/.test(token)) {
+    try {
+      const r = await window.pjzLibraryFetch(token);
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) { lib = data; offline = r.headers.get('x-pjz-offline') === '1' || !navigator.onLine; } else problem = data.code === 'device_limit' ? data : { error: data.error || 'Check your library link and try again.' };
+    } catch { problem = { network: true }; }
+  }
+  libData = lib; libProblem = problem;
+  if (lib) {
+    songs = (lib.songs || []).filter((s) => st.playable(s).length);
+    bySlug = new Map(songs.map((s) => [s.slug, s]));
+  }
+  if (plan) return joinView(plan, lib, problem);
+  if (!token || !/^[a-f0-9]{24,64}$/.test(token)) {
     return message('Stage mode plays the songs you own', `Open your library with the link from your purchase once on this ${window.pjzDevice}, then come back here.`, '/', 'Back to pjazzstudios');
   }
-  fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store' })
-    .then(async (r) => {
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) return message('We couldn’t open your library', data.error || 'Check your library link and try again.', '/library', 'Open my library');
-      offline = r.headers.get('x-pjz-offline') === '1' || !navigator.onLine;
-      songs = (data.songs || []).filter((s) => st.playable(s).length);
-      bySlug = new Map(songs.map((s) => [s.slug, s]));
-      addEventListener('hashchange', route);
-      route();
-    })
-    .catch(() => message(navigator.onLine ? 'We couldn’t reach the server' : 'You’re offline',
-      navigator.onLine ? 'Check your connection and refresh this page.' : `Open stage mode once while online on this ${window.pjzDevice}; after that it opens offline too.`, '/library', 'Open my library'));
+  if (problem && problem.code === 'device_limit') return message(`This library is already open on ${problem.limit || 2} devices`, 'Open your library to see which devices use it and how to free one.', '/library', 'See my devices');
+  if (problem && problem.network) return message(navigator.onLine ? 'We couldn’t reach the server' : 'You’re offline',
+    navigator.onLine ? 'Check your connection and refresh this page.' : `Open stage mode once while online on this ${window.pjzDevice}; after that it opens offline too.`, '/library', 'Open my library');
+  if (problem) return message('We couldn’t open your library', problem.error, '/library', 'Open my library');
+  startRouting();
+  route();
 })();
 
 function message(title, msg, href, label) {
@@ -62,6 +76,12 @@ function message(title, msg, href, label) {
 }
 
 function route() {
+  // a shared set list opened while stage mode is already open
+  if (location.hash.startsWith('#join=')) {
+    closeLive();
+    const plan = st.decodePlan(location.hash.slice(6));
+    return plan ? joinView(plan, libData, libProblem) : message('This set list link is incomplete', 'Ask your bandmate to share it again, and open the whole link.', '/', 'Back to pjazzstudios');
+  }
   const [view, id, n] = location.hash.replace(/^#/, '').replace(/\?.*$/, '').split('/');
   if (view !== 'play' && view !== 'song') closeLive();
   if (view === 'set' && st.getSet(id)) return editView(st.getSet(id));
@@ -108,7 +128,7 @@ async function homeView() {
         return `<li class="stg-set">
           <a class="stg-set__main" href="#set/${esc(s.id)}">
             <b>${esc(s.name)}</b>
-            <small>${known.length} song${known.length === 1 ? '' : 's'}${known.length ? ` · ${need ? `${need} need${need === 1 ? 's' : ''} internet` : 'all saved for stage'}` : ''}</small>
+            <small>${s.from ? `From ${esc(s.from)} · ` : ''}${s.songs.length} song${s.songs.length === 1 ? '' : 's'}${s.songs.length > known.length ? ` · ${s.songs.length - known.length} not in your library` : ''}${known.length ? ` · ${need ? `${need} need${need === 1 ? 's' : ''} internet` : 'all saved for stage'}` : ''}</small>
             ${known.length ? `<span class="stg-set__songs">${known.slice(0, 4).map((e) => esc(bySlug.get(e.slug).title)).join(' · ')}${known.length > 4 ? ' …' : ''}</span>` : ''}
           </a>
           <div class="stg-set__acts">
@@ -146,6 +166,10 @@ async function editView(set) {
           <input type="text" value="${esc(set.name)}" maxlength="60" autocomplete="off" data-name></label>
         ${known.length ? `<a class="btn btn--big" href="#play/${esc(set.id)}/0">${icon('play')} Play set</a>` : ''}
       </div>
+      ${set.songs.length ? `<div class="stg-share">
+        <button type="button" class="btn btn--ghost" data-share>${icon('share')} Share with the band</button>
+        <p>Bandmates get the running order, keys and speeds. The stems play only for people who own them; the others see where to get them.</p>
+      </div>` : ''}
       ${known.length ? `<div class="stg-offline">
         ${need.length
           ? `<p>${icon('cloud')} <span>${need.length} song${need.length === 1 ? '' : 's'} in this set need${need.length === 1 ? 's' : ''} internet to play.</span></p>
@@ -156,7 +180,7 @@ async function editView(set) {
       <h2 class="sp-h stg-h">Running order</h2>
       ${set.songs.length ? `<ol class="stg-order">${set.songs.map((e, i) => {
         const s = bySlug.get(e.slug);
-        if (!s) return `<li class="stg-row is-missing" data-i="${i}"><span class="stg-row__n">${i + 1}</span><div class="stg-row__main"><b>Song no longer in your library</b></div>
+        if (!s) return `<li class="stg-row is-missing" data-i="${i}"><span class="stg-row__n">${i + 1}</span><div class="stg-row__main"><b>${esc(e.title || 'A song you don’t own yet')}</b><small>${e.artist ? `${esc(e.artist)} · ` : ''}Not in your library yet · <a class="link" href="/song?s=${encodeURIComponent(e.slug)}">Get it</a></small></div>
           <div class="stg-row__acts"><button type="button" class="stg-ibtn" data-remove aria-label="Remove from set">${icon('trash')}</button></div></li>`;
         const tweaks = [e.semitones ? keyLabel(s, e.semitones) : '', Math.round(e.tempo * 100) !== 100 ? speedLabel(s, e.tempo) : '', e.muted.length ? `${e.muted.length} muted` : ''].filter(Boolean);
         return `<li class="stg-row" data-i="${i}">
@@ -232,6 +256,19 @@ async function editView(set) {
     }
   });
 
+  $('[data-share]', root)?.addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    let me = {};
+    try { me = JSON.parse(localStorage.getItem('pjz-me') || '{}'); } catch {}
+    const url = `${location.origin}/stage#join=${st.encodePlan(set, (me.name || '').split(' ')[0])}`;
+    const text = `${set.name}: ${set.songs.length} song${set.songs.length === 1 ? '' : 's'} with keys and speeds. Open it in pjazzstudios stage mode.`;
+    if (navigator.share) {
+      try { await navigator.share({ title: set.name, text, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); b.lastChild.textContent = ' Link copied'; }
+    catch { prompt('Copy this link and send it to your band:', url); }
+  });
+
   $('[data-delete]', root).addEventListener('click', () => {
     const box = $('[data-danger]', root);
     box.innerHTML = `<p>Delete “${esc(set.name)}”? The songs stay in your library and on this ${window.pjzDevice}.</p>
@@ -241,6 +278,69 @@ async function editView(set) {
     $('[data-keep]', box).addEventListener('click', () => editView(set));
     $('[data-confirm]', box).addEventListener('click', () => { st.deleteSet(set.id); go(''); });
   });
+}
+
+/* ---------- a set list shared by a bandmate ---------- */
+async function joinView(plan, lib, problem) {
+  document.title = `${plan.name} · shared set list · pjazzstudios`;
+  root.innerHTML = `<div class="songpage__loading wrap"><span class="done__spinner" aria-hidden="true"></span><p>Opening the set list…</p></div>`;
+  // the public catalogue tells us titles, prices and bundles for songs this person doesn't own
+  let cat = [], settings = {};
+  try { const d = await window.pjzLoad(); cat = (d.stems.songs || []); settings = d.settings || {}; } catch {}
+  const bySlugCat = new Map(cat.map((c) => [c.slug, c]));
+  const naira = (n) => `₦${Number(n).toLocaleString('en-NG')}`;
+  const rows = plan.songs.map((x) => {
+    const own = bySlug.get(x.slug), c = bySlugCat.get(x.slug);
+    const info = own || (c ? { title: c.title, artist: c.artist, song_key: c.key, bpm: c.bpm } : null);
+    const price = c ? window.pjzAlonePrice(c, settings) : null;
+    const bundle = c && c.tier !== 'custom' ? window.pjzBundleName(c.tier) : '';
+    return { x, own: !!own, info, c, price, bundle };
+  });
+  const owned = rows.filter((r) => r.own).length;
+  const buyable = rows.filter((r) => !r.own && r.c && r.price != null);
+  const total = buyable.reduce((t, r) => t + r.price, 0);
+  const own = st.getSet(plan.origin);      // this device made the set
+  const copy = st.fromOrigin(plan.origin);  // a copy saved from the same shared set
+  const tweaks = (r) => [r.x.semitones ? keyLabel(r.info, r.x.semitones) : (r.info && r.info.song_key ? `Key ${r.info.song_key}` : ''),
+    Math.round(r.x.tempo * 100) !== 100 ? speedLabel(r.info, r.x.tempo) : '', r.x.muted.length ? `${r.x.muted.length} muted` : ''].filter(Boolean).join(' · ');
+
+  root.innerHTML = `
+    <section class="wrap stg-edit stg-join">
+      <p class="stg-join__from">${icon('share')} ${plan.from ? `${esc(plan.from)} shared a set list` : 'A shared set list'}</p>
+      <h1 class="sp-title stg-join__name">${esc(plan.name)}</h1>
+      <p class="stg-join__sum">${plan.songs.length} song${plan.songs.length === 1 ? '' : 's'}${lib ? ` · ${owned ? `${owned} in your library` : 'none in your library yet'}` : ''}</p>
+
+      ${own ? `<div class="stg-offline"><p class="is-ok">${icon('stitch')} <span>This is your own set list.</span></p><a class="btn btn--small" href="#set/${esc(own.id)}">Open it</a></div>` : ''}
+      ${problem && problem.code === 'device_limit' ? `<div class="stg-offline"><p>${icon('lock')} <span>Your library is open on ${problem.limit || 2} other devices, so this one can’t play your songs.</span></p><a class="btn btn--small" href="/library">See my devices</a></div>` : ''}
+
+      <ol class="stg-order">${rows.map((r, i) => `
+        <li class="stg-row${r.own ? '' : ' is-missing'}">
+          <span class="stg-row__n">${i + 1}</span>
+          <div class="stg-row__main">
+            <b>${esc(r.info ? r.info.title : 'A song no longer on sale')}</b>
+            <small>${esc(r.info && r.info.artist || '')}${tweaks(r) ? ` · <span class="stg-tweak">${esc(tweaks(r))}</span>` : ''}</small>
+            <small class="stg-row__saved${r.own ? ' is-ok' : ''}">${r.own ? `${icon('stitch')} In your library` : r.c ? (r.price != null ? `Not in your library · ${naira(r.price)} on its own${r.bundle ? ` or in the ${esc(r.bundle)} bundle` : ''}` : `In the ${esc(r.bundle)} bundle`) : 'Not available any more'}</small>
+          </div>
+          ${!r.own && r.c ? `<div class="stg-row__acts"><a class="btn btn--small btn--ghost" href="/song?s=${encodeURIComponent(r.x.slug)}">See it</a></div>` : ''}
+        </li>`).join('')}</ol>
+
+      <div class="stg-join__acts">
+        ${!own && lib && owned ? `<button type="button" class="btn btn--big" data-save-join>${icon('plus')} ${copy ? 'Update my copy' : 'Save to my set lists'}</button>` : ''}
+        ${buyable.length ? `<a class="btn ${!own && lib && owned ? 'btn--ghost' : 'btn--big'}" href="/custom?add=${encodeURIComponent(buyable.map((r) => `song:${r.c.id}`).join(','))}">Get the ${buyable.length === 1 ? 'missing song' : `${buyable.length} missing songs`} · ${naira(total)}</a>` : ''}
+      </div>
+      <p class="stg-hint">${lib
+        ? (owned < plan.songs.length ? 'Songs you don’t own stay in the set, ready to play once you get them.' : copy ? 'Updating replaces your copy with this version of the set.' : 'Every song is in your library. Save the set and play it in stage mode.')
+        : `The stems play only for people who own them. Already bought from pjazzstudios? Open your library link on this ${window.pjzDevice} first, then open this set list again.`}</p>
+    </section>`;
+
+  $('[data-save-join]', root)?.addEventListener('click', () => {
+    const info = {};
+    rows.forEach((r) => { if (r.info) info[r.x.slug] = { title: r.info.title, artist: r.info.artist || '' }; });
+    const set = st.importPlan(plan, info);
+    startRouting();
+    location.hash = `set/${set.id}`;
+  });
+  startRouting();
 }
 
 /* ---------- perform ---------- */

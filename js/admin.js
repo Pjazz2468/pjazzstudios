@@ -592,6 +592,10 @@ async function bundlesSection() {
 /* ---------- orders ---------- */
 async function ordersSection() {
   const orders = must(await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300));
+  // devices each buyer's library is open on (each library link works on two)
+  const devRows = await sb.from('library_devices').select('email,label,last_seen').then((x) => x.data || []).catch(() => []);
+  const devices = {};
+  devRows.forEach((d) => { (devices[d.email] = devices[d.email] || []).push(d); });
   const paid = orders.filter((o) => o.status === 'paid');
   const revenue = paid.reduce((t, o) => t + o.amount, 0);
   const since = new Date(Date.now() - 7 * 864e5);
@@ -606,12 +610,18 @@ async function ordersSection() {
     const rows = orders.filter((o) => filter === 'all' || o.status === filter || (filter === 'pending' && o.status === 'failed'));
     $('[data-orows]').innerHTML = rows.map((o) => `
       <tr><td>${when(o.paid_at || o.created_at)}</td>
-      <td><b>${esc(o.name || '—')}</b><small>${esc(o.email)}${o.phone ? ` · ${esc(o.phone)}` : ''}</small></td>
+      <td><b>${esc(o.name || '—')}</b><small>${esc(o.email)}${o.phone ? ` · ${esc(o.phone)}` : ''}</small>${o.status === 'paid' && devices[o.email] ? `<small class="adm-dev">Library open on ${devices[o.email].length} of 2 devices: ${devices[o.email].map((d) => esc(d.label)).join(', ')} <button type="button" class="adm-linkbtn" data-reset-dev="${esc(o.email)}">Reset devices</button></small>` : ''}</td>
       <td>${(o.lines || []).map((l) => esc(l.title)).join(', ')}<small>${esc(o.reference)}</small></td>
       <td class="num">${o.amount ? naira(o.amount) : 'Free'}</td>
       <td><span class="adm-pill${o.status === 'paid' ? '' : ' is-off'}">${o.status === 'paid' ? 'Paid' : o.status === 'failed' ? 'Failed' : 'Not paid'}</span></td></tr>`).join('') || `<tr><td colspan="5" class="adm-muted">No orders here yet.</td></tr>`;
   };
   draw();
+  $('[data-orows]').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-reset-dev]'); if (!b) return;
+    const email = b.dataset.resetDev;
+    if (!confirm(`Reset devices for ${email}? Their library link will open on the next two devices that use it. Songs they saved for stage stay on their phone.`)) return;
+    try { must(await sb.from('library_devices').delete().eq('email', email)); delete devices[email]; draw(); toast('Devices reset. Their next two devices can open the library.'); } catch (ex) { toast(ex.message, true); }
+  });
   $$('[data-of]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.of; $$('[data-of]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); draw(); }));
 }
 

@@ -199,8 +199,11 @@
         ${lib && navigator.clipboard ? `<button type="button" data-copy>${icon('link')} <span>Copy my private library link</span></button>` : ''}
         ${help ? `<a href="${esc(help)}" target="_blank" rel="noopener">${icon('whatsapp')} Message Pjazz on WhatsApp</a>` : ''}
       </div>
+      ${(d.devices || []).length ? `<p class="al-sheet__h">Devices</p><div class="al-devices" data-devices>${window.pjzDevices.list(d)}</div>` : ''}
       <p class="al-sheet__note">Your library link is private. Anyone with it can open your stems, so share it only with your own devices.</p>
       <button type="button" class="btn btn--ghost al-sheet__done" data-close>Done</button>`, (dlg) => {
+      const box = dlg.querySelector('[data-devices]');
+      if (box) window.pjzDevices.wire(box, ctx.token, (id) => { d.devices = d.devices.filter((x) => x.id !== id); box.innerHTML = window.pjzDevices.list(d); });
       dlg.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
         try { await navigator.clipboard.writeText(lib); e.currentTarget.querySelector('span').textContent = 'Copied'; } catch {}
       });

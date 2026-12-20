@@ -19,10 +19,11 @@
 
   let site = {};
   Promise.all([
-    fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(async (r) => ({ ok: r.ok, cached: r.headers.get('x-pjz-offline') === '1', data: await r.json().catch(() => ({})) })),
+    window.pjzLibraryFetch(token).then(async (r) => ({ ok: r.ok, cached: r.headers.get('x-pjz-offline') === '1', data: await r.json().catch(() => ({})) })),
     window.pjzLoad().then((d) => (site = d.site || {})).catch(() => {}),
   ]).then(([{ ok, cached, data }]) => {
     if (cached) data.offline = true;
+    if (!ok && data.code === 'device_limit') { root.innerHTML = window.pjzDevices.blocked(data, wa); return; }
     if (!ok) return empty('We couldn’t open this library', data.error || 'Check the link and try again.');
     try { localStorage.setItem('pjz-library', `${location.origin}/library?t=${token}`); } catch {}
     render(data);
@@ -49,7 +50,7 @@
 
   function render(d) {
     // inside the installed app the library has its own app layout (js/library-app.js)
-    if (window.pjzApp && window.pjzApp.on && window.pjzLibApp) return window.pjzLibApp.render(root, d, { cover, wa });
+    if (window.pjzApp && window.pjzApp.on && window.pjzLibApp) return window.pjzLibApp.render(root, d, { cover, wa, token });
     const first = (d.name || '').split(' ')[0];
     const downloads = [
       ...d.bundles.map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),
@@ -114,8 +115,11 @@
           </li>`).join('')}
         </ul>
       </div></section>` : ''}
+      ${(d.devices || []).length ? `<section class="lib-sec lib-devices"><div class="wrap"><h2 class="sp-h">Devices</h2><div data-devices>${window.pjzDevices.list(d)}</div></div></section>` : ''}
       ${help ? `<p class="wrap lib-help">Something missing? <a class="link" href="${esc(help)}" target="_blank" rel="noopener">Message Pjazz on WhatsApp</a>.</p>` : ''}`;
     songs = d.songs;
+    const devBox = root.querySelector('[data-devices]');
+    if (devBox) window.pjzDevices.wire(devBox, token, (id) => { d.devices = d.devices.filter((x) => x.id !== id); devBox.innerHTML = window.pjzDevices.list(d); });
     if (window.pjzInstall) window.pjzInstall.render();
     refreshStage();
   }

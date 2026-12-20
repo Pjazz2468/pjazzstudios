@@ -58,7 +58,8 @@
       ];
       // ?add=song:<id> (from a song page) picks that song straight away
       const add = new URLSearchParams(location.search).get('add');
-      if (add && state.items.some((i) => i.key === add)) { state.picked.add(add); saveCart(); state.focus = add; }
+      const adds = (add || '').split(',').filter((k) => state.items.some((i) => i.key === k));
+      if (adds.length) { adds.forEach((k) => state.picked.add(k)); saveCart(); state.focus = adds[0]; }
       // forget picks that are no longer on sale
       const live = new Set(state.items.map((i) => i.key));
       [...state.picked].forEach((k) => { if (!live.has(k)) state.picked.delete(k); });

@@ -124,3 +124,6 @@
 .adm .field input[type="file"]::file-selector-button { margin-right: 10px; padding: .55rem .9rem; border: 0; border-radius: 999px; background: var(--vat-700); color: var(--resist); font: 600 .88rem var(--f-body); cursor: pointer; }
 
 .adm-warn { color: var(--osun-hi); font-weight: 700; }
+
+.adm-dev { display: block; margin-top: 4px; }
+.adm-linkbtn { margin-left: .4em; padding: 0; border: 0; background: none; color: var(--resist); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

@@ -1,19 +1,33 @@
 // GET /api/library?t=<token> -> the buyer's purchases, download links, and full stems
 // (a play link and an expiring download link for every track of every song they own).
+// Each library link opens on at most two devices (lib/devices.js); a third gets 403 { code: 'device_limit' }.
+// POST /api/library?t=<token> { action: 'remove-device', id } -> frees a slot (only from an admitted device).
 import { db, dbReady, eq, inList, signUrls } from '../lib/db.js';
-import { libraryFor, send, fail } from '../lib/store.js';
+import { libraryFor, send, fail, readJson } from '../lib/store.js';
+import { readDevice, admitDevice, removeDevice, DEVICE_LIMIT } from '../lib/devices.js';
 import { cldReady, playUrl, downloadUrl } from '../lib/cloudinary.js';
 
 const fileName = (song, track, format) => `${song.title} - ${track.name}.${format}`.replace(/[\\/:*?"<>|]+/g, ' ').trim();
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
+  if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'Use GET.' });
   const token = new URL(req.url, 'http://local').searchParams.get('t') || '';
   if (!/^[a-f0-9]{24,64}$/.test(token)) return send(res, 400, { error: 'This library link is incomplete. Open the full link from your purchase.' });
   if (!dbReady()) return send(res, 503, { error: 'Libraries are not switched on yet.' });
   try {
     const customer = await db.one('customers', `select=email,name&library_token=${eq(token)}`);
     if (!customer) return send(res, 404, { error: 'We could not find this library. Check the link, or message us with your payment reference.' });
+    res.setHeader('Cache-Control', 'no-store');
+    const device = readDevice(req);
+    if (!device) return send(res, 400, { code: 'device_required', error: 'Refresh this page to open your library.' });
+    const seat = await admitDevice(customer.email, device);
+    if (!seat.ok) return send(res, 403, { code: 'device_limit', limit: DEVICE_LIMIT, devices: seat.devices, error: `This library is already open on ${DEVICE_LIMIT} devices.` });
+    if (req.method === 'POST') {
+      const b = await readJson(req);
+      if (b.action !== 'remove-device' || typeof b.id !== 'string') return send(res, 400, { error: 'Unknown action.' });
+      const done = await removeDevice(customer.email, seat.device.id, b.id);
+      return send(res, done ? 200 : 404, done ? { ok: true } : { error: 'That device is already gone.' });
+    }
     const lib = await libraryFor(customer.email);
     const songIds = lib.songs.map((s) => s.id);
     const tracks = songIds.length
@@ -35,6 +49,6 @@ export default async function handler(req, res) {
       }).filter(Boolean);
     }
     res.setHeader('X-Robots-Tag', 'noindex');
-    return send(res, 200, { name: customer.name, email: customer.email, ...lib });
+    return send(res, 200, { name: customer.name, email: customer.email, devices: seat.devices, deviceLimit: DEVICE_LIMIT, ...lib });
   } catch (err) { return fail(res, err); }
 }

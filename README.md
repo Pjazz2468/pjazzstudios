@@ -94,6 +94,26 @@ When the site is opened from the home screen or dock, it switches to an app layo
   - a song screen with Play stems, Save for stage, Add to a set list, and every track's download
 - **Practice:** "Play stems" opens stage mode's big player for that one song (`/stage#song/<slug>`). The key, speed and mutes chosen there are remembered for that song.
 
+### Two devices per library link
+
+Each buyer's library link opens on at most **two devices**, so a link passed around can't become free stems for everyone.
+
+- **How it works:** the library remembers which devices opened it (`library_devices` table, `lib/devices.js`). Safari and the installed app on the same iPhone count as one device.
+- **A third device** sees "This library is already open on 2 devices", the two devices, and what to do.
+- **Switching phones:** on a device that already has access, the buyer opens **Devices** (at the bottom of the library, or under the account button in the app) and removes the old one.
+- **Lost phone:** in the admin portal, **Orders** shows how many devices each buyer uses. **Reset devices** lets their next two devices in.
+
+### Sharing set lists with the band
+
+In a set list, **Share with the band** sends a link (by the phone's share menu, or copied). The link holds only the plan: the set's name, song order, keys, speeds and muted stems, plus the sharer's first name. It holds no audio and no library link.
+
+When a bandmate opens it:
+
+- **Songs they own:** they play from the bandmate's own library, in the leader's key and speed.
+- **Songs they don't own:** they're listed with their price and a **Get the missing songs** button. That button opens the Custom Arena with those songs already picked.
+- **Saving:** **Save to my set lists** keeps a copy. If the leader shares an updated set, the same link becomes **Update my copy**.
+- **Someone with no library:** they only see the plan and the buy button. No stem files are ever requested.
+
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.

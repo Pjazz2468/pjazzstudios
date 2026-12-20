@@ -116,5 +116,40 @@
   const practice = (slug) => Object.assign({ semitones: 0, tempo: 1, muted: [] }, read(PRACTICE, {})[slug] || {});
   const setPractice = (slug, x) => { const all = read(PRACTICE, {}); all[slug] = { semitones: x.semitones, tempo: x.tempo, muted: x.muted }; write(PRACTICE, all); };
 
-  window.pjzStage = { supported, isSaved, save, remove, savedBytes, freeSpace, mb, errorText, playable, sets, getSet, saveSet, newSet, deleteSet, entry, practice, setPractice };
+  /* ---------- band sharing: a set list travels as a link that holds only the plan ----------
+   * { v, n: name, f: sender's first name, o: the sender's set id, s: [[slug, semitones, tempo %, [muted stems]]] }
+   * No audio and no library link: each bandmate plays only the songs they own. */
+  const b64 = { enc: (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+    dec: (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))) };
+  const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+  function encodePlan(set, from = '') {
+    return b64.enc(JSON.stringify({ v: 1, n: set.name, f: from, o: set.id,
+      s: set.songs.map((e) => [e.slug, e.semitones || 0, Math.round((e.tempo || 1) * 100), e.muted || []]) }));
+  }
+  function decodePlan(str) {
+    try {
+      const p = JSON.parse(b64.dec(decodeURIComponent(str)));
+      if (!p || p.v !== 1 || !Array.isArray(p.s) || !p.s.length || p.s.length > 60) return null;
+      const songs = p.s.map((x) => Array.isArray(x) && SLUG.test(x[0]) ? {
+        slug: x[0],
+        semitones: Math.max(-12, Math.min(12, Math.round(Number(x[1]) || 0))),
+        tempo: Math.max(50, Math.min(150, Math.round(Number(x[2]) || 100))) / 100,
+        muted: (Array.isArray(x[3]) ? x[3] : []).filter((m) => typeof m === 'string').slice(0, 24).map((m) => m.slice(0, 80)),
+      } : null);
+      if (songs.some((x) => !x)) return null;
+      return { name: String(p.n || 'Shared set list').slice(0, 60), from: String(p.f || '').slice(0, 40), origin: /^[a-z0-9]{4,20}$/.test(p.o) ? p.o : '', songs };
+    } catch { return null; }
+  }
+  const fromOrigin = (origin) => (origin ? sets().find((x) => x.origin === origin) || null : null);
+  /** Save a shared plan as a set list here, or update the copy saved from the same shared set. */
+  function importPlan(plan, info = {}) {
+    const old = fromOrigin(plan.origin);
+    const set = old || { id: uid(), origin: plan.origin, songs: [] };
+    set.name = plan.name; set.from = plan.from;
+    set.songs = plan.songs.map((x) => ({ ...entry(x.slug), semitones: x.semitones, tempo: x.tempo, muted: x.muted, title: (info[x.slug] || {}).title || '', artist: (info[x.slug] || {}).artist || '' }));
+    saveSet(set);
+    return set;
+  }
+
+  window.pjzStage = { supported, isSaved, save, remove, savedBytes, freeSpace, mb, errorText, playable, sets, getSet, saveSet, newSet, deleteSet, entry, practice, setPractice, encodePlan, decodePlan, importPlan, fromOrigin };
 })();

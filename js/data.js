@@ -10,6 +10,26 @@ window.pjzDevice = (() => {
   return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
 })();
 
+/* Library requests carry this device's id, so each library link opens on at most two devices.
+ * kind uses only the browser's own report of an installed app (not the ?source=app hint). */
+window.pjzLibraryFetch = (token, init = {}) => {
+  let key = '';
+  try { key = localStorage.getItem('pjz-device') || ''; } catch {}
+  if (!/^[a-z0-9-]{16,64}$/.test(key)) {
+    key = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')).toLowerCase();
+    try { localStorage.setItem('pjz-device', key); } catch {}
+  }
+  // rough signature: same phone through Safari and through the installed app looks the same
+  const os = (navigator.userAgent.match(/\(([^)]*)\)/) || [])[1] || '';
+  const dims = [screen.width, screen.height].sort((a, b) => a - b).join('x');
+  const raw = `${os}|${dims}|${devicePixelRatio}|${Intl.DateTimeFormat().resolvedOptions().timeZone || ''}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const kind = (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) ? 'app' : 'browser';
+  const headers = { ...(init.headers || {}), 'X-Pjz-Device': key, 'X-Pjz-Sig': (h >>> 0).toString(36), 'X-Pjz-Kind': kind };
+  return fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store', ...init, headers });
+};
+
 (() => {
   'use strict';
   const URL_ = 'https://loomjymonmulrxueaqkk.supabase.co';
