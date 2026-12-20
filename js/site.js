@@ -311,8 +311,6 @@
       </li>`).join('');
     const total = state.songs.length;
     $('[data-count]').textContent = `${total} songs and counting`;
-    $('[data-all-stems]').textContent = `See all ${total} stems`;
-    $('[data-all-stems-big]').textContent = `Browse all ${total} stems`;
     limitRows();
   }
   function limitRows() {
