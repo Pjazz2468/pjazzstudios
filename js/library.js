@@ -26,7 +26,7 @@
     if (!ok) return empty('We couldn’t open this library', data.error || 'Check the link and try again.');
     try { localStorage.setItem('pjz-library', `${location.origin}/library?t=${token}`); } catch {}
     render(data);
-  }).catch(() => empty(navigator.onLine ? 'We couldn’t reach the server' : 'You’re offline', navigator.onLine ? 'Check your connection and refresh this page.' : 'Open your library once while online on this phone; after that it opens offline too, with every song you saved for stage.'));
+  }).catch(() => empty(navigator.onLine ? 'We couldn’t reach the server' : 'You’re offline', navigator.onLine ? 'Check your connection and refresh this page.' : `Open your library once while online on this ${window.pjzDevice}; after that it opens offline too, with every song you saved for stage.`));
 
   // Download every track of one song, one after another (the browser may ask to allow several downloads)
   root.addEventListener('click', async (e) => {
@@ -85,7 +85,7 @@
       ${d.songs.length ? `
       <section class="lib-sec"><div class="wrap">
         <h2 class="sp-h">Your stems</h2>
-        <p class="sp-notes">Download each track, or open a song to play the full stems with speed and key control. <b>Save for stage</b> keeps a song on this phone so it plays without internet.</p>
+        <p class="sp-notes">Download each track, or open a song to play the full stems with speed and key control. <b>Save for stage</b> keeps a song on this ${window.pjzDevice} so it plays without internet.</p>
         <p class="lib-stage-sum" data-stage-sum hidden></p>
         ${d.songs.some((s) => s.tracks && s.tracks.length) ? `<a class="lib-stagemode" href="/stage">
           <span class="lib-stagemode__icon">${icon('list')}</span>
@@ -142,7 +142,7 @@
       sum.hidden = !count;
       if (count) {
         const free = await st.freeSpace();
-        sum.textContent = `${count} song${count > 1 ? 's' : ''} saved for stage (${st.mb(bytes)})${free != null ? ` · ${st.mb(free)} free on this phone` : ''}.`;
+        sum.textContent = `${count} song${count > 1 ? 's' : ''} saved for stage (${st.mb(bytes)})${free != null ? ` · ${st.mb(free)} free on this ${window.pjzDevice}` : ''}.`;
       }
     }
   }

@@ -30,6 +30,12 @@
   font-stretch: 150%; letter-spacing: .32em; opacity: 0; filter: blur(10px);
   animation: settle 2.4s cubic-bezier(.16, 1, .3, 1) .35s forwards;
 }
+/* each half stays on its own line, so the title never re-wraps while its spacing tightens */
+.gate__word span { white-space: nowrap; }
+@media (max-width: 640px) {
+  .gate__word { font-size: clamp(1.9rem, 10.5vw, 3rem); }
+  .gate__word span { display: block; }
+}
 @keyframes settle { to { opacity: 1; filter: blur(0); letter-spacing: -.01em; font-stretch: 112%; } }
 .gate__skip {
   position: absolute; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 2;

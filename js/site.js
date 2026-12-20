@@ -153,20 +153,26 @@
     rows.forEach((r, k) => { if (k < list.length || k >= list.length * 2) { r.setAttribute('aria-hidden', 'true'); $$('button', r).forEach((b) => (b.tabIndex = -1)); } });
 
     const mq = matchMedia('(max-width: 900px)');
-    let axis, setSize, frameSize, centers, offset = 0, vel = 0, last = performance.now(), running = true, dragging = false, moved = 0;
+    let axis, setSize = 0, frameSize, centers, offset = 0, vel = 0, nudge = 0, last = performance.now(), running = true, dragging = false, moved = 0;
     const auto = reduced ? 0 : -24;
 
+    // Loop length = distance from a row to its copy one set later (gaps included), so the wrap is seamless.
+    let measuredW = 0;
     function measure() {
-      axis = mq.matches ? 'x' : 'y';
-      track.style.transform = '';
-      const total = axis === 'y' ? track.scrollHeight : track.scrollWidth;
-      setSize = total / 3;
+      const newAxis = mq.matches ? 'x' : 'y';
+      const pos = (r) => (newAxis === 'y' ? r.offsetTop : r.offsetLeft);
+      const next = pos(rows[list.length]) - pos(rows[0]);
+      // keep the strip where it is (same phase in the loop) instead of jumping back to the start
+      const phase = setSize && newAxis === axis ? (((-offset - setSize) % setSize) + setSize) % setSize / setSize : 0;
+      axis = newAxis; setSize = next;
       frameSize = axis === 'y' ? frame.clientHeight : frame.clientWidth;
       centers = rows.map((r) => (axis === 'y' ? r.offsetTop + r.offsetHeight / 2 : r.offsetLeft + r.offsetWidth / 2));
-      offset = -setSize - (axis === 'y' ? 0 : 0);
+      offset = -setSize - phase * setSize;
+      measuredW = innerWidth;
     }
     measure();
-    let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(measure, 120); });
+    // Phones fire resize when the address bar hides or shows; only a width change needs a new measure.
+    let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (innerWidth !== measuredW) measure(); else frameSize = axis === 'y' ? frame.clientHeight : frame.clientWidth; }, 120); });
     mq.addEventListener('change', measure);
 
     let liveIdx = -1;
@@ -176,6 +182,9 @@
         offset += (auto + vel) * dt;
         vel *= Math.pow(0.06, dt);
         if (Math.abs(vel) < 1) vel = 0;
+        // ease page-scroll nudges in over a few frames, so wheel steps and phone flicks glide instead of jump
+        const take = nudge * (1 - Math.exp(-dt * 7));
+        offset -= take; nudge -= take;
       }
       if (offset > -setSize * 0.5) offset -= setSize;
       if (offset < -setSize * 2.5) offset += setSize;
@@ -202,9 +211,9 @@
       vel = Math.max(-2600, Math.min(2600, vel - e.deltaY * 9));
     }, { passive: false });
 
-    // page scroll nudges it
+    // page scroll nudges it (down the page moves it along; on phones the strip runs sideways)
     let lastY = scrollY;
-    addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (axis === 'y' && !reduced) offset -= d * 0.35; }, { passive: true });
+    addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (!reduced && running) nudge += Math.max(-120, Math.min(120, d)) * 0.35; }, { passive: true });
 
     // drag / swipe
     let p0 = 0, pPrev = 0, tPrev = 0;

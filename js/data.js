@@ -3,6 +3,13 @@
  * falls back to the JSON snapshot in /data so the shop never shows an empty page.
  * window.pjzLoad() -> Promise<{ bundles, stems, site, settings, source }>
  */
+/* What to call the buyer's device in copy: phone, tablet or computer */
+window.pjzDevice = (() => {
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if (!coarse) return 'computer';
+  return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+})();
+
 (() => {
   'use strict';
   const URL_ = 'https://loomjymonmulrxueaqkk.supabase.co';

@@ -16,18 +16,20 @@
 .lib-song { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-4); padding: 12px; border-radius: 18px; background: var(--vat-800); box-shadow: inset 0 0 0 1px var(--line); }
 .lib-song__art { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--vat-700); align-self: start; }
 .lib-song__art img { width: 100%; height: 100%; object-fit: cover; }
-.lib-song__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.lib-song__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.lib-song__head > div:first-child { min-width: 0; }
 .lib-song__head b { display: block; font-family: var(--f-display); font-weight: 820; font-size: 1.15rem; line-height: 1.15; }
 .lib-song__head small { color: var(--resist-3); font-size: .88rem; }
 .lib-song__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .lib-tracks { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: 4px; }
-.lib-tracks li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--vat-900); }
-.lib-tracks span { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-tracks li { min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--vat-900); }
+.lib-tracks span { font-weight: 600; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.lib-tracks .btn { flex: none; }
 .lib-tracks small { color: var(--resist-3); font-weight: 400; }
 .lib-song__note { margin: var(--space-3) 0 0; color: var(--resist-3); font-size: .92rem; }
 .btn--small svg { width: 1em; height: 1em; }
 @media (max-width: 640px) {
-  .lib-song { grid-template-columns: 1fr; }
+  .lib-song { grid-template-columns: minmax(0, 1fr); }
   .lib-song__art { max-width: 220px; }
 }
 

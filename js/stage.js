@@ -41,7 +41,7 @@ const speedLabel = (song, tempo) => {
   token = new URLSearchParams(location.search).get('t') || '';
   if (!token) { try { token = new URL(localStorage.getItem('pjz-library') || '', location.origin).searchParams.get('t') || ''; } catch {} }
   if (!/^[a-f0-9]{24,64}$/.test(token)) {
-    return message('Stage mode plays the songs you own', 'Open your library with the link from your purchase once on this phone, then come back here.', '/', 'Back to pjazzstudios');
+    return message('Stage mode plays the songs you own', `Open your library with the link from your purchase once on this ${window.pjzDevice}, then come back here.`, '/', 'Back to pjazzstudios');
   }
   fetch(`/api/library?t=${encodeURIComponent(token)}`, { cache: 'no-store' })
     .then(async (r) => {
@@ -54,7 +54,7 @@ const speedLabel = (song, tempo) => {
       route();
     })
     .catch(() => message(navigator.onLine ? 'We couldn’t reach the server' : 'You’re offline',
-      navigator.onLine ? 'Check your connection and refresh this page.' : 'Open stage mode once while online on this phone; after that it opens offline too.', '/library', 'Open my library'));
+      navigator.onLine ? 'Check your connection and refresh this page.' : `Open stage mode once while online on this ${window.pjzDevice}; after that it opens offline too.`, '/library', 'Open my library'));
 })();
 
 function message(title, msg, href, label) {
@@ -89,7 +89,7 @@ async function homeView() {
       <div class="wrap">
         <a class="sp-back" href="/library">${icon('back')} My library</a>
         <h1 class="sp-title">Stage mode</h1>
-        <p class="stg-lede">Line up your songs in the order you’ll play them, each in its own key and speed. Set lists stay on this phone, and songs saved for stage play without internet.</p>
+        <p class="stg-lede">Line up your songs in the order you’ll play them, each in its own key and speed. Set lists stay on this ${window.pjzDevice}, and songs saved for stage play without internet.</p>
         <button type="button" class="btn btn--big" data-new>${icon('plus')} New set list</button>
       </div>
     </section>
@@ -145,7 +145,7 @@ async function editView(set) {
         ${need.length
           ? `<p>${icon('cloud')} <span>${need.length} song${need.length === 1 ? '' : 's'} in this set need${need.length === 1 ? 's' : ''} internet to play.</span></p>
              <button type="button" class="btn btn--small" data-save-set ${st.supported ? '' : 'disabled'}>${icon('download')} Save whole set for stage</button>`
-          : `<p class="is-ok">${icon('stitch')} <span>Every song is saved on this phone. This set plays without internet.</span></p>`}
+          : `<p class="is-ok">${icon('stitch')} <span>Every song is saved on this ${window.pjzDevice}. This set plays without internet.</span></p>`}
       </div>` : ''}
 
       <h2 class="sp-h stg-h">Running order</h2>
@@ -229,7 +229,7 @@ async function editView(set) {
 
   $('[data-delete]', root).addEventListener('click', () => {
     const box = $('[data-danger]', root);
-    box.innerHTML = `<p>Delete “${esc(set.name)}”? The songs stay in your library and on this phone.</p>
+    box.innerHTML = `<p>Delete “${esc(set.name)}”? The songs stay in your library and on this ${window.pjzDevice}.</p>
       <div class="stg-danger__acts"><button type="button" class="btn btn--small stg-btn-danger" data-confirm>${icon('trash')} Delete set list</button>
       <button type="button" class="btn btn--small btn--ghost" data-keep>Keep it</button></div>`;
     $('[data-keep]', box).focus();
@@ -255,7 +255,10 @@ function openLive(set, start) {
     <header class="live__top">
       <a class="live__exit" href="#set/${esc(set.id)}" aria-label="Leave stage mode">${icon('close')}</a>
       <div class="live__set"><b>${esc(set.name)}</b><span data-pos></span></div>
-      <span class="live__clock" data-clock aria-hidden="true"></span>
+      <div class="live__right">
+        <span class="live__clock" data-clock aria-hidden="true"></span>
+        ${document.fullscreenEnabled ? `<button type="button" class="live__fs" data-fs aria-label="Full screen" title="Full screen (F)">${icon('expand')}</button>` : ''}
+      </div>
     </header>
     <div class="live__body">
       <div class="live__now">
@@ -269,6 +272,7 @@ function openLive(set, start) {
           <button type="button" class="live__skip" data-next aria-label="Next song">${icon('next')}</button>
         </div>
         <div class="live__time"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" step="1" data-seek aria-label="Position in song"><span data-dur>0:00</span></div>
+        ${window.pjzDevice === 'computer' ? `<p class="live__keys" aria-hidden="true"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd><kbd>→</kbd> songs</span><span><kbd>1</kbd>–<kbd>9</kbd> mute a stem</span>${document.fullscreenEnabled ? '<span><kbd>F</kbd> full screen</span>' : ''}</p>` : ''}
       </div>
       <div class="live__tools">
         <div class="live__dials">
@@ -287,7 +291,7 @@ function openLive(set, start) {
           <button type="button" class="live__reset" data-reset>${icon('reset')} Original key and speed</button>
           <p class="live__note" data-key-note hidden>Key change isn’t supported in this browser. Speed still works.</p>
         </div>
-        <div class="live__stems-h"><span>Stems</span><small>Tap to mute</small></div>
+        <div class="live__stems-h"><span>Stems</span><small>${window.pjzDevice === 'computer' ? 'Click or press its number to mute' : 'Tap to mute'}</small></div>
         <ul class="live__stems" data-stems></ul>
       </div>
     </div>
@@ -318,7 +322,7 @@ function openLive(set, start) {
   function drawStems() {
     ui('[data-stems]').innerHTML = player.tracks.map((t, n) => `
       <li><button type="button" class="live__stem${t.muted ? ' is-muted' : ''}${t.error ? ' is-error' : ''}" data-stem="${n}" aria-pressed="${!t.muted}">
-        <b>${esc(t.name)}</b><small>${t.error ? 'Couldn’t load' : t.muted ? 'Muted' : 'On'}</small></button></li>`).join('');
+        ${window.pjzDevice === 'computer' && n < 9 ? `<kbd class="live__stem-n">${n + 1}</kbd>` : ''}<b>${esc(t.name)}</b><small>${t.error ? 'Couldn’t load' : t.muted ? 'Muted' : 'On'}</small></button></li>`).join('');
   }
   function drawSettings() {
     const s = song();
@@ -425,6 +429,17 @@ function openLive(set, start) {
   });
 
   // Bluetooth page turners and keyboards: Space plays/pauses, arrows or Page Up/Down change songs
+  // laptops: hide the browser's tabs and address bar during the set
+  const fullscreen = () => {
+    if (!document.fullscreenEnabled) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  };
+  const fsBtn = ui('[data-fs]');
+  const fsState = () => { if (fsBtn) { const on = !!document.fullscreenElement; fsBtn.innerHTML = icon(on ? 'shrink' : 'expand'); fsBtn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); } };
+  fsBtn?.addEventListener('click', fullscreen);
+  document.addEventListener('fullscreenchange', fsState);
+
   const onKey = (e) => {
     if (e.target.closest('input[type="text"], textarea, [contenteditable]')) return;
     const onRange = e.target.matches('input[type="range"]');
@@ -433,6 +448,10 @@ function openLive(set, start) {
     if (['PageDown', 'MediaTrackNext'].includes(e.key) || (!onRange && e.key === 'ArrowRight') || (!onRange && e.key === 'ArrowDown')) { e.preventDefault(); next(); }
     else if (['PageUp', 'MediaTrackPrevious'].includes(e.key) || (!onRange && e.key === 'ArrowLeft') || (!onRange && e.key === 'ArrowUp')) { e.preventDefault(); prev(); }
     else if (e.key === 'MediaPlayPause') { e.preventDefault(); toggle(); }
+    else if (/^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const n = Number(e.key) - 1;
+      if (player.tracks[n]) { e.preventDefault(); player.setMuted(n, !player.tracks[n].muted); remember(); }
+    } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); fullscreen(); }
   };
   document.addEventListener('keydown', onKey);
   document.addEventListener('keyup', onKey);
@@ -457,6 +476,8 @@ function openLive(set, start) {
     close() {
       flush();
       player.load([]); clearInterval(clockTimer);
+      document.removeEventListener('fullscreenchange', fsState);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey);
       removeEventListener('online', net); removeEventListener('offline', net); removeEventListener('pagehide', flush);
       if ('mediaSession' in navigator) { try { ['play', 'pause', 'nexttrack', 'previoustrack'].forEach((a) => navigator.mediaSession.setActionHandler(a, null)); navigator.mediaSession.metadata = null; } catch {} }

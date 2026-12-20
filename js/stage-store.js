@@ -82,7 +82,7 @@
 
   const mb = (n) => `${(n / 1048576).toFixed(n > 104857600 ? 0 : 1)} MB`;
   const errorText = (err) => (err && err.reason === 'offline' ? 'Connect to the internet to save'
-    : err && err.reason === 'space' ? 'Not enough space on this phone' : 'Couldn’t save. Try again');
+    : err && err.reason === 'space' ? `Not enough space on this ${window.pjzDevice || 'device'}` : 'Couldn’t save. Try again');
 
   /* ---------- set lists ---------- */
   const uid = () => Math.random().toString(36).slice(2, 10);

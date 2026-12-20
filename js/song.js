@@ -159,7 +159,7 @@ async function unlockOwned(song, deck) {
       deck.setTracks(full, true);
       const saved = await isSavedForStage(full);
       lede.innerHTML = saved
-        ? `<b>Saved for stage:</b> these stems play from this phone, even without internet. Change the speed or the key, mute or solo any track.`
+        ? `<b>Saved for stage:</b> these stems play from this ${window.pjzDevice}, even without internet. Change the speed or the key, mute or solo any track.`
         : `<b>From your library:</b> the full stems. Change the speed or the key, mute or solo any track. <a class="link" href="/library?t=${esc(token)}">Save for stage</a> to play it without internet.`;
     } else {
       lede.innerHTML = `<b>You own this song.</b> Full stems for the player are being uploaded; download the pack from <a class="link" href="/library?t=${esc(token)}">your library</a> and open the files below meanwhile.`;
