@@ -19,3 +19,4 @@
 .done__lines li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1.5px dashed rgba(33,61,140,.18); font-size: .95rem; color: var(--vat-700); }
 .done__lines li:last-child { border-bottom: 0; }
 .done__lines b { font-family: var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--vat-900); }
+.done__install { width: min(100%, 520px); }

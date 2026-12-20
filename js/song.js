@@ -135,6 +135,23 @@ function render(song, songs, bundles, site, settings) {
   unlockOwned(song, deck);
 }
 
+async function isSavedForStage(tracks) {
+  if (!('caches' in window)) return false;
+  const c = await caches.open('pjz-stage');
+  for (const t of tracks) if (!(await c.match(t.url.split('?')[0]))) return false;
+  return true;
+}
+
+// Keep the screen on while stems play, so the phone doesn't lock mid-song on stage.
+function keepAwake(player) {
+  if (!('wakeLock' in navigator)) return;
+  let lock = null;
+  const take = async () => { try { if (!lock && player.playing && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => (lock = null)); } } catch {} };
+  const drop = () => { if (lock) { lock.release().catch(() => {}); lock = null; } };
+  player.addEventListener('state', () => (player.playing ? take() : drop()));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') take(); });
+}
+
 // Buyers who own this song (their library link is saved on this device) get the full stems.
 async function unlockOwned(song, deck) {
   let token = new URLSearchParams(location.search).get('lib') || '';
@@ -150,7 +167,10 @@ async function unlockOwned(song, deck) {
     const lede = $('.sp-player__lede');
     if (full.length) {
       deck.setTracks(full, true);
-      lede.innerHTML = `<b>From your library:</b> the full stems. Change the speed or the key, mute or solo any track.`;
+      const saved = await isSavedForStage(full);
+      lede.innerHTML = saved
+        ? `<b>Saved for stage:</b> these stems play from this phone, even without internet. Change the speed or the key, mute or solo any track.`
+        : `<b>From your library:</b> the full stems. Change the speed or the key, mute or solo any track. <a class="link" href="/library?t=${esc(token)}">Save for stage</a> to play it without internet.`;
     } else {
       lede.innerHTML = `<b>You own this song.</b> Full stems for the player are being uploaded; download the pack from <a class="link" href="/library?t=${esc(token)}">your library</a> and open the files below meanwhile.`;
     }
@@ -220,6 +240,7 @@ function moreSongs(song, songs) {
 function wirePlayer(song, tracks) {
   const deck = $('[data-deck]');
   const player = new StemPlayer({ previewSeconds: PREVIEW });
+  keepAwake(player);
   const playBtn = $('[data-play]', deck), seek = $('[data-seek]', deck);
   const mixer = $('[data-mixer]', deck);
   let local = false, scrubbing = false;

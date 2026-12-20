@@ -43,6 +43,19 @@ Everything is managed here; no code changes needed.
 
 Before this, set your site address in Supabase so the confirmation and reset links come back to your site: **Supabase dashboard → Authentication → URL Configuration → Site URL** = your Vercel address (e.g. `https://pjazzstudios.vercel.app`), and add `https://your-site/admin` under **Redirect URLs**.
 
+## The app and Save for stage
+
+Buyers can install the site as an app, with the pjazzstudios mark as its icon. The app opens straight to their library.
+
+- **Android (Chrome):** the library and the payment page show an **Install** button.
+- **iPhone/iPad:** the card shows the steps: Share, then **Add to Home Screen**. Apple doesn't allow a one-tap install button.
+
+Each song in a library has a **Save for stage** button. It downloads that song's stems onto the phone. After that, the library and the song player open and play with no internet, with speed and key control still working. The screen stays awake while a song plays. A buyer can remove a saved song at any time to free space.
+
+How it works: `manifest.webmanifest` describes the app, and the icons live in `assets/app/`. The service worker is `sw.js`. It keeps the site's pages so they open offline, and serves saved stems from the phone. The admin portal is never cached. If you change `sw.js` in a way that should force every phone to refresh its copy of the site, raise `VERSION` at the top of the file. Saved stems are kept through updates.
+
+Limits on iPhone: Safari may clear saved songs from a phone that hasn't opened the app for a few weeks. Audio also pauses when the phone locks, so musicians should keep the screen on during a set.
+
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.

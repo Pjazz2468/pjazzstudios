@@ -73,3 +73,8 @@ document.addEventListener('click', (e) => {
     if (!d.contains(e.target) || e.target.closest('a')) d.removeAttribute('open');
   });
 });
+
+/* app install + offline: register the service worker (it keeps pages and saved stems on the phone) */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

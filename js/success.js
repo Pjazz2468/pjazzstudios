@@ -46,6 +46,9 @@
       const btn = $('[data-install-wa]');
       if (link) { btn.href = link; btn.hidden = false; btn.classList.replace('btn--ghost', 'btn--big'); lib.classList.replace('btn--big', 'btn--ghost'); }
     }
+    const slot = document.querySelector('[data-install-slot]');
+    if (slot) slot.dataset.ready = '1';
+    if (window.pjzInstall) window.pjzInstall.render();
     try {
       localStorage.setItem('pjz-library', d.library);
       localStorage.setItem('pjz-last-purchase', JSON.stringify({ ref: d.reference, kind: d.kind, at: Date.now() }));

@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Your download · pjazzstudios</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0d1236">
+  <meta name="theme-color" content="#11225a">
   <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="pjazzstudios">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/success.css">
   <script src="/js/data.js" defer></script>
   <script src="/js/success.js" defer></script>
+  <script src="/js/install.js" defer></script>
 </head>
 <body class="done cloth cloth--oniko">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -61,6 +68,7 @@
       <p class="done__tip">Charged already? Don’t pay again. Send us the reference from your Paystack receipt and we’ll sort it out.</p>
     </div>
   </section>
+  <div class="done__install" data-install-slot data-install-always hidden></div>
   <p class="done__back"><a class="link" href="/">Back to pjazzstudios</a></p>
 </main>
 </body>
