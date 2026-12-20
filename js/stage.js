@@ -345,12 +345,11 @@ function openLive(set, start) {
     const s = song(), box = ui('[data-status]');
     const saved = await st.isSaved(s);
     if (s !== song()) return;
-    const down = !navigator.onLine;
-    box.hidden = saved;
-    box.classList.toggle('is-warn', down);
-    box.innerHTML = saved ? '' : down
-      ? `${icon('cloud')} Not saved for stage. This song needs internet.`
-      : `${icon('cloud')} Streaming. Save this set for stage to play it without internet.`;
+    // only speak up when it matters: offline and this song isn't on the device, so it can't play
+    const blocked = !saved && !navigator.onLine;
+    box.hidden = !blocked;
+    box.classList.toggle('is-warn', blocked);
+    box.innerHTML = blocked ? `${icon('cloud')} Not saved for stage. This song needs internet.` : '';
   }
 
   function cue(n) {
