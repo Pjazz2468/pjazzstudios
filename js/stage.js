@@ -63,8 +63,13 @@ function message(title, msg, href, label) {
 
 function route() {
   const [view, id, n] = location.hash.replace(/^#/, '').replace(/\?.*$/, '').split('/');
-  if (view !== 'play') closeLive();
+  if (view !== 'play' && view !== 'song') closeLive();
   if (view === 'set' && st.getSet(id)) return editView(st.getSet(id));
+  // one song on its own (from the app's song screen): practice mode, remembers its own settings
+  if (view === 'song' && bySlug.has(decodeURIComponent(id || ''))) {
+    const slug = decodeURIComponent(id);
+    return openLive({ id: `_practice-${slug}`, temp: true, slug, name: 'Practice', songs: [{ id: 'p', slug, ...st.practice(slug) }] }, 0);
+  }
   if (view === 'play' && st.getSet(id)) return openLive(st.getSet(id), Number(n) || 0);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   homeView();
@@ -253,7 +258,7 @@ function openLive(set, start) {
   el.setAttribute('aria-label', `Stage mode: ${set.name}`);
   el.innerHTML = `
     <header class="live__top">
-      <a class="live__exit" href="#set/${esc(set.id)}" aria-label="Leave stage mode">${icon('close')}</a>
+      <a class="live__exit" href="${set.temp ? `/library#song/${encodeURIComponent(set.slug)}` : `#set/${esc(set.id)}`}" aria-label="${set.temp ? 'Back to the song' : 'Leave stage mode'}">${icon('close')}</a>
       <div class="live__set"><b>${esc(set.name)}</b><span data-pos></span></div>
       <div class="live__right">
         <span class="live__clock" data-clock aria-hidden="true"></span>
@@ -314,7 +319,7 @@ function openLive(set, start) {
     const e = entry();
     e.semitones = player.semitones; e.tempo = player.tempo;
     e.muted = player.tracks.filter((t) => t.muted).map((t) => t.name);
-    st.saveSet(set);
+    if (set.temp) st.setPractice(set.slug, e); else st.saveSet(set);
   };
   const remember = () => { if (cueing) return; clearTimeout(saveTimer); saveTimer = setTimeout(commit, 250); };
   const flush = () => { if (saveTimer) commit(); };
@@ -335,6 +340,7 @@ function openLive(set, start) {
   function drawNext() {
     const nx = list[i + 1] && bySlug.get(list[i + 1].slug);
     const b = ui('[data-upnext]');
+    b.hidden = !!set.temp;
     b.disabled = !nx;
     b.classList.toggle('is-cued', ended && !!nx);
     b.innerHTML = nx
@@ -359,7 +365,7 @@ function openLive(set, start) {
     i = Math.min(Math.max(0, n), list.length - 1);
     ended = false;
     const e = entry(), s = song();
-    history.replaceState(null, '', `#play/${set.id}/${i}`);
+    if (!set.temp) history.replaceState(null, '', `#play/${set.id}/${i}`);
     document.title = `${s.title} · ${set.name}`;
     player.load(st.playable(s).map((t) => ({ name: t.name, url: t.url })));
     player.setTempo(e.tempo || 1);
@@ -368,7 +374,7 @@ function openLive(set, start) {
     cueing = false;
     ui('[data-title]').textContent = s.title;
     ui('[data-artist]').textContent = s.artist || '';
-    ui('[data-pos]').textContent = `Song ${i + 1} of ${list.length}`;
+    ui('[data-pos]').textContent = set.temp ? s.artist || 'On its own' : `Song ${i + 1} of ${list.length}`;
     ui('[data-next]').disabled = i === list.length - 1;
     seek.value = 0;
     drawStems(); drawSettings(); drawNext(); status();

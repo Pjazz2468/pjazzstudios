@@ -1,0 +1,64 @@
+/* pjazzstudios · installed-app shell. Everything here is scoped to .is-app,
+ * which js/app-shell.js only sets when the site runs as an installed app. */
+
+.apptabs, .appside, .appback { display: none; }
+
+.is-app { --tabs-h: calc(62px + env(safe-area-inset-bottom)); --side-w: 248px; }
+.is-app body { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- phones and tablets: bottom tabs on every page ---------- */
+@media (max-width: 899px) {
+  .is-app .apptabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: flex; justify-content: space-around;
+    height: var(--tabs-h); padding: 6px max(12px, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-right));
+    background: color-mix(in oklab, var(--vat-950) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -1px 0 var(--line);
+  }
+  .is-app .apptabs a { display: grid; justify-items: center; align-content: center; gap: 2px; width: 88px; text-decoration: none; color: var(--resist-3); font-size: .72rem; font-weight: 650; }
+  .is-app .apptabs svg { width: 24px; height: 28px; padding: 2px 0; transition: background-color .2s; }
+  .is-app .apptabs a[aria-current="page"] { color: var(--resist); }
+  .is-app .apptabs a[aria-current="page"] svg { width: 56px; border-radius: 999px; background: var(--vat-700); padding: 2px 16px; }
+  .is-app body { padding-bottom: var(--tabs-h); }
+  /* fixed bars on shop pages sit above the tabs */
+  .is-app .player, .is-app .cartbar { bottom: calc(var(--tabs-h) + 12px); }
+  .is-app .foot { padding-bottom: var(--space-5); }
+}
+
+/* ---------- laptops: sidebar on app pages, a way back on shop pages ---------- */
+@media (min-width: 900px) {
+  .is-app body[data-app-page] { padding-left: var(--side-w); }
+  .is-app .appside {
+    position: fixed; inset: 0 auto 0 0; z-index: 50; width: var(--side-w); display: flex; flex-direction: column; gap: 2px;
+    padding: 18px 12px 16px; overflow-y: auto; background: var(--vat-950); box-shadow: 1px 0 0 var(--line);
+  }
+  .is-app .appback {
+    position: fixed; left: 20px; bottom: 20px; z-index: 46; display: inline-flex; align-items: center; gap: .5em; min-height: 46px; padding: 0 1.1rem 0 .9rem;
+    border-radius: 999px; background: var(--resist); color: var(--vat-900); font-weight: 750; text-decoration: none; box-shadow: 0 18px 40px -14px rgba(0,0,0,.8);
+  }
+  .is-app .appback svg { width: 20px; height: 20px; }
+}
+.appside__brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; text-decoration: none; }
+.appside__brand img { width: 32px; height: 32px; border-radius: 9px; }
+.appside__brand b { font-family: var(--f-display); font-weight: 820; font-size: 1.1rem; }
+.appside__link { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 11px; text-decoration: none; color: var(--resist-2); font-weight: 600; font-size: .97rem; }
+.appside__link svg { width: 20px; height: 20px; }
+.appside__link:hover { background: var(--vat-800); color: var(--resist); }
+.appside__link[aria-current="page"] { background: var(--vat-700); color: var(--resist); }
+.appside__h { margin: var(--space-4) 12px 4px; font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--resist-3); }
+.appside__sub { display: block; padding: 7px 12px 7px 43px; border-radius: 10px; text-decoration: none; color: var(--resist-3); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appside__sub:hover { color: var(--resist); background: var(--vat-800); }
+.appside__sub[aria-current="page"] { color: var(--resist); background: var(--vat-800); }
+.appside__foot { margin-top: auto; display: grid; gap: 2px; padding-top: 12px; border-top: 1.5px dashed var(--line); }
+.appside__ext { width: 14px !important; height: 14px !important; margin-left: auto; opacity: .7; }
+.appside__me { display: flex; align-items: center; gap: 10px; padding: 12px 10px 0; min-width: 0; }
+.appside__me > div { min-width: 0; }
+.appside__me b { display: block; font-size: .92rem; }
+.appside__me small { display: block; color: var(--resist-3); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appavatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--resist); color: var(--vat-900); font-weight: 800; }
+
+/* ---------- app pages: no website header or footer ---------- */
+.is-app body[data-app-page] > .nav, .is-app body[data-app-page] > .foot, .is-app body[data-app-page] > .skip { display: none; }
+.is-app body[data-app-page] .songpage { padding-top: env(safe-area-inset-top); }
+/* the stage live view covers the tabs and sidebar */
+.is-app body.is-live .apptabs, .is-app body.is-live .appside { display: none; }
+.is-app body.is-live[data-app-page] { padding-left: 0; }

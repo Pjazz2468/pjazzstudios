@@ -76,6 +76,24 @@ Buyers reach stage mode from the card in their library or from the app's home-sc
 
 Set lists are stored only on the buyer's phone, in the browser's storage. They don't follow the buyer to a new phone, and clearing the browser's data removes them. The code is in `js/stage.js` and `js/stage-store.js`; the second file also holds the Save for stage logic the library uses.
 
+### Inside the installed app
+
+When the site is opened from the home screen or dock, it switches to an app layout. In a normal browser tab, on phone or laptop, it looks exactly like the website.
+
+- **Detection:** `js/app-shell.js` sets `.is-app` on the page. It does this when the browser reports an installed app, or when the page is opened through the app's start link (`?source=app`, which the manifest uses).
+- **Phones:**
+  - Bottom tabs on every page: **Library**, **Stage** and **Shop**. Shop opens the normal site, with the tabs still there to get back.
+  - The library and stage pages drop the website header and footer.
+- **Laptops:**
+  - The library and stage pages get a sidebar with Library, Stage mode, the buyer's set lists, Shop stems and WhatsApp help.
+  - Shop pages get a "My library" button in the corner.
+- **The app library (`js/library-app.js`, `css/library-app.css`):**
+  - a greeting and an account sheet (copy private link, shop, WhatsApp)
+  - search, and filters for All, Saved for stage and Downloads
+  - a card for the next set list
+  - a song screen with Play stems, Save for stage, Add to a set list, and every track's download
+- **Practice:** "Play stems" opens stage mode's big player for that one song (`/stage#song/<slug>`). The key, speed and mutes chosen there are remembered for that song.
+
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.

@@ -3,7 +3,7 @@
  * - keeps the latest catalogue and each buyer's library (network first, saved copy when offline)
  * - plays stems saved with "Save for stage" straight from the phone, with byte-range support
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `pjz-shell-${VERSION}`;
 const DATA = 'pjz-data';
 const IMAGES = 'pjz-img';
@@ -11,8 +11,8 @@ const STAGE = 'pjz-stage'; // saved stems; never cleared on update, only by the 
 
 const SHELL_FILES = [
   '/library', '/stage', '/song', '/stems', '/',
-  '/css/site.css', '/css/song.css', '/css/library.css', '/css/stage.css', '/css/stems.css',
-  '/js/data.js', '/js/install.js', '/js/library.js', '/js/stage.js', '/js/stage-store.js', '/js/song.js', '/js/player.js', '/js/stems.js', '/js/site.js',
+  '/css/site.css', '/css/app.css', '/css/library-app.css', '/css/song.css', '/css/library.css', '/css/stage.css', '/css/stems.css',
+  '/js/data.js', '/js/app-shell.js', '/js/library-app.js', '/js/install.js', '/js/library.js', '/js/stage.js', '/js/stage-store.js', '/js/song.js', '/js/player.js', '/js/stems.js', '/js/site.js',
   '/js/vendor/soundtouch-node.js', '/js/vendor/soundtouch-processor.js',
   '/assets/fonts/anybody-latin.woff2', '/assets/fonts/albert-sans-latin.woff2',
   '/assets/brand/favicon.svg', '/assets/brand/mark.svg',

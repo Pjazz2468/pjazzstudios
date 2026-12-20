@@ -233,3 +233,11 @@ body.is-live > .nav, body.is-live > .foot, body.is-live > .skip { display: none;
   .live__stems-h { display: none; }
   .live__next { padding-block: .55rem; }
 }
+
+/* ---------- inside the installed app ---------- */
+.is-app .stg-hero .sp-back { display: none; }
+.is-app .stage .stg-hero { padding-block: calc(env(safe-area-inset-top) + 1.4rem) 1.6rem; }
+.is-app .stg-hero .sp-title { font-size: clamp(2rem, 9vw, 3.2rem); margin-top: 0; }
+.is-app .stg-lede { font-size: .98rem; margin-bottom: var(--space-4); }
+.is-app .stage section.stg-edit { padding-top: calc(env(safe-area-inset-top) + var(--space-4)); }
+.is-app .stage section.stg-sec { padding-bottom: var(--space-6); }

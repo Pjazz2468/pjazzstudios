@@ -48,6 +48,8 @@
   }
 
   function render(d) {
+    // inside the installed app the library has its own app layout (js/library-app.js)
+    if (window.pjzApp && window.pjzApp.on && window.pjzLibApp) return window.pjzLibApp.render(root, d, { cover, wa });
     const first = (d.name || '').split(' ')[0];
     const downloads = [
       ...d.bundles.map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),

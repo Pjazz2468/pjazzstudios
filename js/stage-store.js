@@ -87,7 +87,13 @@
   /* ---------- set lists ---------- */
   const uid = () => Math.random().toString(36).slice(2, 10);
   const sets = () => read(SETS, []).filter((s) => s && s.id && Array.isArray(s.songs));
-  const putSets = (list) => write(SETS, list);
+  let sideT = 0;
+  const putSets = (list) => {
+    const ok = write(SETS, list);
+    // the app sidebar lists set lists: keep it in step (debounced, typing a name calls this often)
+    clearTimeout(sideT); sideT = setTimeout(() => window.pjzApp && window.pjzApp.refresh && window.pjzApp.refresh(), 300);
+    return ok;
+  };
   const getSet = (id) => sets().find((s) => s.id === id) || null;
   function saveSet(set) {
     const list = sets();
@@ -105,5 +111,10 @@
   // one song in a set: its own key, speed and muted stems, so the same song can sit in two sets in two keys
   const entry = (slug) => ({ id: uid(), slug, semitones: 0, tempo: 1, muted: [] });
 
-  window.pjzStage = { supported, isSaved, save, remove, savedBytes, freeSpace, mb, errorText, playable, sets, getSet, saveSet, newSet, deleteSet, entry };
+  /* ---------- practice: one song played on its own remembers its own key, speed and mutes ---------- */
+  const PRACTICE = 'pjz-practice';
+  const practice = (slug) => Object.assign({ semitones: 0, tempo: 1, muted: [] }, read(PRACTICE, {})[slug] || {});
+  const setPractice = (slug, x) => { const all = read(PRACTICE, {}); all[slug] = { semitones: x.semitones, tempo: x.tempo, muted: x.muted }; write(PRACTICE, all); };
+
+  window.pjzStage = { supported, isSaved, save, remove, savedBytes, freeSpace, mb, errorText, playable, sets, getSet, saveSet, newSet, deleteSet, entry, practice, setPractice };
 })();
