@@ -127,6 +127,16 @@ board('10-standard-bundle-square', 1080, 1080, f"""
   </div>
 """, 'ab--std')
 
+
+# ---------- 10b. STANDARD BUNDLE: "Every Standard Stem. One Price." with a subtext ----------
+SUB = 'Get amazing stems and loops, and play them all in one place.'
+for size in ('feed', 'story', 'square'):
+    base = next(b for b in boards if f'id="10-standard-bundle-{size}"' in b)
+    v = base.replace(f'id="10-standard-bundle-{size}"', f'id="10b-standard-stem-{size}"')
+    v = v.replace('Every Standard song.<br>One price.', 'Every Standard Stem.<br>One Price.').replace('Every Standard song. One price.', 'Every Standard Stem. One Price.')
+    v = v.replace('</h1>', f'</h1><p class="std__sub std__sub--{size}">{SUB}</p>', 1)
+    v = v.replace('class="ab ', 'class="ab ab--stem ', 1)
+    boards.append(v)
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -236,7 +246,7 @@ board('09-hire-pjazz', 1080, 1350, f'''
   </div>
 ''', 'ab--hire')
 
-CSS_FIX = '.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
+CSS_FIX = '.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
 .shelf{position:absolute;left:-260px;right:-260px;display:grid;gap:26px;rotate:-6deg}
