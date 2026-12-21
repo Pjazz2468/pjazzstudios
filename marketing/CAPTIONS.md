@@ -30,14 +30,14 @@ Files: `10-standard-bundle-feed.png`, `10-standard-bundle-story.png`, `10-standa
 
 No design states a song count, so they stay accurate as you add or hide songs. Other headlines that work the same way: "The whole Standard catalogue. ₦2,000.", "A full Sunday's worth of stems.", "Your Sunday set, sorted. One price."
 
-### Standard bundle ad, "Every Standard Stem" version
+### Standard bundle ad, "Stems for Your Favourite Songs" version
 
 Files: `10b-standard-stem-feed.png`, `10b-standard-stem-story.png`, `10b-standard-stem-square.png`.
 
-- **Headline on the design:** Every Standard Stem. One Price.
+- **Headline on the design:** Stems for Your Favourite Songs.
 - **Subtext:** Get amazing stems and loops, and play them all in one place.
-- **Primary text:** Every Standard stem for one price: ₦2,000 (was ₦15,000). Get amazing stems and loops, and play them all in one place, with key and speed control and stage mode.
-- **Headline:** Every Standard Stem. One Price.
+- **Primary text:** Stems for your favourite gospel songs, all in the Standard bundle for ₦2,000 (was ₦15,000). Get amazing stems and loops, and play them all in one place, with key and speed control and stage mode.
+- **Headline:** Stems for Your Favourite Songs
 - **Button:** Shop now
 - **Link:** https://pjazzstudios.vercel.app/?buy=standard
 
