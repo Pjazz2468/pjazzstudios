@@ -1,0 +1,45 @@
+# pjazzstudios: social posts and ads
+
+Every price, feature and screen in these posts is real. The screens are captures of the live site.
+Swap `pjazzstudios.vercel.app` for your own domain if you add one later.
+
+## The main ad (run this one)
+
+Files: `01-main-ad-feed.png` (4:5, Instagram and Facebook feed), `01-main-ad-story.png` (9:16, Stories, Reels, TikTok), `01-main-ad-square.png` (1:1).
+Video version: `video1-main-promo.mp4`.
+
+- **Primary text:** Stems for the songs you play on Sunday. Gospel multitrack stems by Pjazz: change the key, change the speed, and run your whole set from your phone. Christmas sale: Standard bundle ₦2,000 (was ₦15,000), Premium ₦5,000 (was ₦40,000).
+- **Headline:** Gospel stems, up to 87% off
+- **Description:** Pay with Paystack. Download in minutes.
+- **Button:** Shop now
+- **Link:** https://pjazzstudios.vercel.app
+
+## Posts
+
+1. **02-christmas-sale.png**
+   Christmas sale is on 🎄 Standard bundle ₦2,000 (was ₦15,000). Premium, with everything, ₦5,000 (was ₦40,000). Link in bio.
+2. **03-change-the-key.png**
+   MD says "take it up one"? One tap. Move any song up or down and change the speed without changing the key. Right there on the stage.
+3. **04-stage-mode.png**
+   Your whole Sunday set on one screen. Line up the songs, each in its own key and speed. Big buttons, and the screen stays awake.
+4. **05-no-network.png**
+   No network in the church? It still plays. Save your songs to your phone once and they play without data.
+5. **06-share-with-the-band.png**
+   Send the set to the band. One link with the running order, keys and speeds. Everyone opens it on their own phone.
+6. **07-just-one-song.png**
+   Need just one song? Pick only what you need in the Custom Arena, from ₦1,500 a song.
+7. **08-laptop.png**
+   Playing from a laptop? Full screen, big controls, and keyboard shortcuts: Space to play, arrows to change songs.
+8. **09-hire-pjazz.png**
+   Song not in the catalogue? Hire Pjazz. Send the song, the key and the tempo, and get stems built for your team.
+
+## Videos (1080×1920, 30 fps, H.264, no sound)
+
+- **video1-main-promo.mp4 (23 s):** the brand promo. Stems for Sunday, the library, a one-tap key change, the set list and offline play, sale prices, then the call to action.
+- **video2-stage-mode.mp4 (21 s):** a musician's moment. "Take it up one" leads into the key change, the set list, no network, and sharing with the band.
+
+The videos are silent on purpose. Add a sound inside Instagram or TikTok when you post: one of Pjazz's own instrumentals, or a sound from the app's library. Don't use a gospel recording you don't own the rights to.
+
+## Hashtags to rotate
+
+#gospelmusic #worshipteam #churchmusician #musicdirector #multitracks #stems #praiseandworship #nigeriangospel #keysplayer #churchkeys

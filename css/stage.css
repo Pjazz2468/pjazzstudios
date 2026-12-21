@@ -261,3 +261,6 @@ body.is-live > .nav, body.is-live > .foot, body.is-live > .skip { display: none;
 .stg-join .stg-row.is-missing .stg-row__saved { color: var(--resist-2); }
 .stg-join__acts { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 .stg-row.is-missing .link { font-weight: 700; }
+
+/* key and speed values: the display font draws "+" very small, and up vs down must read at a glance on stage */
+.live__dval, .live__fact { font-family: var(--f-body); font-weight: 800; letter-spacing: -.01em; }

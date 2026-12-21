@@ -1,0 +1,319 @@
+"""Builds designs.html: every social post as an artboard, rendered to PNG by render.cjs."""
+import pathlib
+
+HERE = pathlib.Path(__file__).parent
+WM = (HERE / 'wordmark.svg.html').read_text().strip()
+
+STATUS = '''<div class="sb"><b>9:41</b><span class="sb__ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 10.6 8.4a3.6 3.6 0 0 0-5.2 0zM3.7 6.6a6.1 6.1 0 0 1 8.6 0l1.5-1.6a8.3 8.3 0 0 0-11.6 0zM.6 3.4a10.6 10.6 0 0 1 14.8 0L16 2.6a11.6 11.6 0 0 0-16 0z"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5"/><rect x="23.5" y="4" width="1.5" height="4" rx=".7" opacity=".5"/></svg></span></div>'''
+
+
+def phone(img, w=420, cls='', style=''):
+    return f'''<div class="phone {cls}" style="--w:{w}px;{style}"><div class="phone__scr">{STATUS}<img src="cap/{img}.png" alt=""></div><i class="phone__island"></i><i class="phone__home"></i></div>'''
+
+
+def laptop(img, w=900, cls='', style=''):
+    return f'''<div class="laptop {cls}" style="--w:{w}px;{style}"><div class="laptop__lid"><div class="laptop__scr"><img src="cap/{img}.png" alt=""></div></div><div class="laptop__base"></div></div>'''
+
+
+def logo(cls=''):
+    return f'<div class="logo {cls}">{WM}</div>'
+
+
+def url(cls=''):
+    return f'<p class="url {cls}">pjazzstudios.vercel.app</p>'
+
+
+STAMP = '''<div class="stamp"><svg viewBox="0 0 200 200"><defs><path id="c" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><text><textPath href="#c" startOffset="0">CHRISTMAS SALE · CHRISTMAS SALE ·</textPath></text></svg><b>87%</b><span>OFF</span></div>'''
+
+PRICES = '''<div class="prices">
+  <div class="price"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b></div>
+  <div class="price price--hi"><small>Premium · everything</small><s>₦40,000</s><b>₦5,000</b></div>
+</div>'''
+
+boards = []
+
+
+def board(name, w, h, inner, cls=''):
+    boards.append(f'<section class="ab {cls}" id="{name}" style="width:{w}px;height:{h}px">{inner}</section>')
+
+
+# ---------- 1. MAIN AD (feed 4:5, story 9:16, square 1:1) ----------
+board('01-main-ad-feed', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="main__copy">
+    <h1 class="h-xl">Stems for the songs you play on Sunday.</h1>
+    <p class="lede">Gospel multitrack stems by Pjazz. Change the key, change the speed, and run your whole set from your phone.</p>
+    {PRICES}
+    <div class="cta"><span>Get the stems</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    {url()}
+  </div>
+  {phone('live-up', 400, 'phone--main')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--main"')}
+''', 'ab--main')
+
+board('01-main-ad-story', 1080, 1920, f'''
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <h1 class="h-xl story__h">Stems for the songs you play on Sunday.</h1>
+  <p class="lede story__lede">Change the key. Change the speed. Run your whole set from your phone.</p>
+  {phone('live-up', 560, 'phone--story')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--story"')}
+  <div class="story__bottom">
+    {PRICES}
+    <div class="cta cta--wide"><span>Get the stems</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    {url('url--c')}
+  </div>
+''', 'ab--story')
+
+board('01-main-ad-square', 1080, 1080, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="sq__copy">
+    <h1 class="h-xl sq__h">Stems for the songs you play on Sunday.</h1>
+    {PRICES}
+    <div class="cta"><span>Get the stems</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    {url()}
+  </div>
+  {phone('live-up', 360, 'phone--sq')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--sq"')}
+''', 'ab--sq')
+
+# ---------- 2. Christmas sale ----------
+board('02-christmas-sale', 1080, 1350, f'''
+  <div class="cloth cloth--strong"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c">Christmas sale</p>
+  <h1 class="h-xxl sale__h">Up to<br>87% off.</h1>
+  <div class="sale__cards">
+    <div class="sc"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b><p>The Standard catalogue of gospel stems.</p></div>
+    <div class="sc sc--hi"><small>Premium bundle</small><s>₦40,000</s><b>₦5,000</b><p>Everything, including every Premium song.</p></div>
+  </div>
+  <div class="covers">COVERS</div><p class="sale__note">16 gospel songs and counting. Pay with Paystack, download in minutes.</p>
+  {url('url--c')}
+''', 'ab--sale')
+
+# ---------- 3. Key change ----------
+board('03-change-the-key', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="key__copy">
+    <p class="kicker">Change the key</p>
+    <h1 class="h-xl">“Take it up one.”<br>One tap.</h1>
+    <p class="lede">Move any song up or down, and speed it up or slow it down, without changing the other. Right there on the stage.</p>
+  </div>
+  <div class="keyflip"><span class="kchip">Key Ab</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="kchip kchip--on">Key A</span></div>
+  {phone('live-up', 440, 'phone--key')}
+  {url('url--bl')}
+''', 'ab--key')
+
+# ---------- 4. Stage mode / set lists ----------
+board('04-stage-mode', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c">Stage mode</p>
+  <h1 class="h-xl c">Your whole Sunday set.<br>One screen.</h1>
+  <p class="lede c narrow">Line up the songs, each in its own key and speed. Big buttons, screen stays awake, next song one tap away.</p>
+  <div class="duo">{phone('setlist', 360, 'phone--l')}{phone('live-orig', 360, 'phone--r')}</div>
+''', 'ab--stage')
+
+# ---------- 5. Offline ----------
+board('05-no-network', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="off__copy">
+    <p class="kicker">Save for stage</p>
+    <h1 class="h-xl">No network in the church? It still plays.</h1>
+    <p class="lede">Save your songs to your phone once. After that they play without data or Wi‑Fi.</p>
+    <div class="ticks"><p><i></i>Works with no internet</p><p><i></i>Install it like an app</p><p><i></i>Screen stays on while you play</p></div>
+  </div>
+  <div class="off__badge"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg>Airplane mode</div>
+  {phone('song', 430, 'phone--off')}
+  {url('url--bl')}
+''', 'ab--off')
+
+# ---------- 6. Band sharing ----------
+board('06-share-with-the-band', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="band__copy">
+    <p class="kicker">Band sharing</p>
+    <h1 class="h-xl">Send the set to the band.</h1>
+    <p class="lede">One link with the running order, keys and speeds. Everyone opens it on their own phone.</p>
+  </div>
+  <div class="chat">
+    <div class="bubble"><b>Tolu</b>Sunday set is ready. Keys are in there 🙏</div>
+    <div class="bubble bubble--link"><span class="bl__ic"><img src="icon-512.png" alt=""></span><span><b>Sunday service</b><small>4 songs with keys and speeds · pjazzstudios</small></span></div>
+  </div>
+  {phone('shared', 420, 'phone--band')}
+  {url('url--bl')}
+''', 'ab--band')
+
+# ---------- 7. One song ----------
+board('07-just-one-song', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <div class="one__copy">
+    <p class="kicker">The Custom Arena</p>
+    <h1 class="h-xl">Need just one song?</h1>
+    <p class="big-price">from <b>₦1,500</b></p>
+    <p class="lede">Pick only the songs you need and pay for those. No bundle required.</p>
+  </div>
+  {phone('arena', 440, 'phone--one')}
+  {url('url--bl')}
+''', 'ab--one')
+
+# ---------- 8. Laptop ----------
+board('08-laptop', 1080, 1350, f'''
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c">On a laptop too</p>
+  <h1 class="h-xl c">Run the set from your keyboard stand.</h1>
+  <p class="lede c narrow">Full screen, big controls, and shortcuts: Space to play, arrows to change songs, numbers to mute a track.</p>
+  {laptop('laptop-live', 780, 'laptop--main')}
+  <div class="keys"><kbd>Space</kbd><span>play</span><kbd>←</kbd><kbd>→</kbd><span>songs</span><kbd>F</kbd><span>full screen</span></div>
+''', 'ab--lap')
+
+# ---------- 9. Hire Pjazz ----------
+board('09-hire-pjazz', 1080, 1350, f'''
+  <div class="cloth cloth--strong"></div>
+  {logo('logo--tc')}
+  <div class="hire">
+    <p class="kicker kicker--c">Not in the catalogue?</p>
+    <h1 class="h-xxl c">Hire Pjazz<br>for your song.</h1>
+    <p class="lede c narrow">Send the song, the key and the tempo. Get stems built for your team, or a full production.</p>
+    <div class="hire__steps"><div><b>1</b><span>Tell us the song</span></div><div><b>2</b><span>Agree the key, tempo and price</span></div><div><b>3</b><span>Get your stems</span></div></div>
+    <div class="cta cta--c"><span>Hire Pjazz</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <p class="url url--c">pjazzstudios.vercel.app/hire</p>
+  </div>
+''', 'ab--hire')
+
+CSS = r'''
+@font-face{font-family:Anybody;src:url(anybody-latin.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:Albert;src:url(albert-sans-latin.woff2) format("woff2");font-weight:100 900}
+:root{--v950:#0b173f;--v900:#11225a;--v800:#182e72;--v700:#213d8c;--v600:#2d4ea6;--r:#e9eefa;--r2:#c8d1f2;--r3:#a3b1e4;--osun:#c9372b;--line:rgba(174,189,240,.26)}
+*{box-sizing:border-box;margin:0}
+body{background:#222;padding:40px;display:flex;flex-wrap:wrap;gap:40px;font-family:Albert,sans-serif;color:var(--r)}
+.ab{position:relative;overflow:hidden;flex:none;background:radial-gradient(120% 80% at 30% 0%,#1d3a92 0%,var(--v900) 55%,var(--v950) 100%)}
+.cloth{position:absolute;inset:0;background:url(oniko.svg) 0 0/300px;opacity:.38;pointer-events:none}
+.cloth::after{content:"";position:absolute;inset:0;background:url(mottle-soft.svg) 0 0/420px;opacity:.9;mix-blend-mode:soft-light}
+.cloth--strong{opacity:.6}
+.logo{position:absolute;color:var(--r);z-index:3}.logo .wm{width:250px;height:auto;display:block}
+.logo--tl{left:72px;top:64px}.logo--tc{left:50%;top:64px;translate:-50% 0}
+.kicker{display:inline-flex;font-weight:750;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--r3);margin-bottom:18px}
+.kicker--c{position:relative;display:block;text-align:center}
+.h-xl{font-family:Anybody;font-weight:880;font-stretch:112%;font-size:86px;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+.h-xxl{font-family:Anybody;font-weight:900;font-stretch:118%;font-size:118px;line-height:.92;letter-spacing:-.035em}
+.c{text-align:center}.narrow{max-width:820px;margin-left:auto;margin-right:auto}
+.lede{font-size:31px;line-height:1.38;color:var(--r2);margin-top:26px;max-width:600px;text-wrap:pretty}
+.url{font-weight:650;font-size:25px;color:var(--r3);letter-spacing:.01em;margin-top:22px}
+.url--c{text-align:center}.url--bl{position:absolute;left:72px;bottom:60px;margin:0}
+.cta{display:inline-flex;align-items:center;gap:16px;margin-top:34px;padding:22px 36px 22px 40px;border-radius:999px;background:var(--r);color:var(--v900);font-weight:850;font-size:32px;box-shadow:0 24px 50px -18px rgba(0,0,0,.8)}
+.cta svg{width:34px;height:34px}.cta--wide{display:flex;justify-content:center}.cta--c{display:flex;width:max-content;margin-left:auto;margin-right:auto}
+/* prices */
+.prices{display:flex;gap:16px;margin-top:38px}
+.price{display:grid;padding:20px 26px;border-radius:22px;background:rgba(11,23,63,.6);box-shadow:inset 0 0 0 2px var(--line);min-width:236px}
+.price small{font-size:21px;font-weight:650;color:var(--r3)}.price s{font-size:24px;color:var(--r3);margin-top:6px}.price b{font-family:Anybody;font-weight:880;font-size:58px;line-height:1;letter-spacing:-.02em}
+.price--hi{background:var(--r);color:var(--v900)}.price--hi small,.price--hi s{color:var(--v600)}
+/* phone */
+.phone{--w:420px;position:absolute;width:var(--w);aspect-ratio:390/844;border-radius:calc(var(--w)*.14);padding:calc(var(--w)*.03);background:linear-gradient(145deg,#3a4466,#0d1124 40%,#262d48);box-shadow:0 0 0 2px #5a6488,0 60px 120px -30px rgba(0,0,0,.85),0 0 0 calc(var(--w)*.012) #0a0d18 inset}
+.phone__scr{position:relative;width:100%;height:100%;border-radius:calc(var(--w)*.115);overflow:hidden;background:var(--v950);display:flex;flex-direction:column}
+.phone__scr img{width:100%;display:block;flex:1;object-fit:cover;object-position:top}
+.sb{flex:none;display:flex;align-items:center;justify-content:space-between;height:calc(var(--w)*.1115);padding:calc(var(--w)*.03) calc(var(--w)*.085) 0;font-size:calc(var(--w)*.04);color:#fff;background:#0f1f55}
+.sb b{font-weight:700}.sb__ic{display:flex;gap:calc(var(--w)*.014);align-items:center}.sb__ic svg{height:calc(var(--w)*.028);fill:#fff;color:#fff}
+.phone__island{position:absolute;left:50%;top:calc(var(--w)*.055);translate:-50% 0;width:calc(var(--w)*.3);height:calc(var(--w)*.085);border-radius:999px;background:#000}
+.phone__home{position:absolute;left:50%;bottom:calc(var(--w)*.045);translate:-50% 0;width:calc(var(--w)*.34);height:calc(var(--w)*.012);border-radius:9px;background:rgba(233,238,250,.85)}
+/* laptop */
+.laptop{position:absolute;width:var(--w)}
+.laptop__lid{border-radius:22px 22px 6px 6px;padding:18px 18px 22px;background:linear-gradient(#2c3352,#0e1226);box-shadow:0 0 0 2px #4b5578,0 50px 100px -30px rgba(0,0,0,.85)}
+.laptop__scr{border-radius:6px;overflow:hidden;aspect-ratio:16/10;background:#000}.laptop__scr img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.laptop__base{height:24px;margin:0 -60px;border-radius:0 0 26px 26px;background:linear-gradient(#a8b0c8,#5d6684);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+/* stamp */
+.stamp{position:absolute;z-index:4;width:210px;height:210px;border-radius:50%;background:var(--osun);color:#fff;display:grid;place-items:center;align-content:center;box-shadow:0 20px 50px -14px rgba(0,0,0,.7);rotate:12deg}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%;fill:#fff;font:800 14.5px Albert;letter-spacing:.12em;animation:none}
+.stamp b{font-family:Anybody;font-weight:900;font-size:62px;line-height:.9;letter-spacing:-.03em}.stamp span{font-weight:850;font-size:24px;letter-spacing:.2em}
+/* 1 main */
+.ab--main .main__copy{position:absolute;left:72px;top:250px;width:600px}
+.ab--main .h-xl{font-size:82px;max-width:540px}
+.ab--main .lede{font-size:29px;max-width:560px}
+.ab--main .prices{width:600px}.ab--main .price{flex:1;min-width:0}.ab--main .price b{font-size:52px}
+.phone--main{right:-6px;top:330px;rotate:6deg}
+.stamp--main{right:34px;top:150px;width:190px;height:190px}.stamp--main b{font-size:56px}.stamp--main span{font-size:22px}
+.ab--story .logo .wm{width:320px}
+.ab--story .story__h{position:absolute;left:72px;right:72px;top:200px;text-align:center;font-size:96px}
+.story__lede{position:absolute;left:110px;right:110px;top:530px;text-align:center;max-width:none;font-size:38px}
+.phone--story{left:50%;top:700px;translate:-50% 0;rotate:-3deg}
+.stamp--story{right:90px;top:690px}
+.story__bottom{position:absolute;left:72px;right:72px;bottom:80px;padding:34px;border-radius:36px;background:rgba(11,23,63,.88);box-shadow:inset 0 0 0 2px var(--line),0 -30px 80px rgba(0,0,0,.5)}
+.story__bottom .prices{margin-top:0;justify-content:center}.story__bottom .price{flex:1}
+.ab--sq .sq__copy{position:absolute;left:72px;top:170px;width:560px}.sq__h{font-size:74px}
+.ab--sq .prices{flex-direction:column;width:320px;margin-top:30px}.ab--sq .price b{font-size:50px}
+.ab--sq .cta{margin-top:26px;font-size:28px;padding:18px 30px}
+.phone--sq{right:40px;top:150px;rotate:6deg}.stamp--sq{right:330px;top:100px;width:170px;height:170px}.stamp--sq b{font-size:50px}.stamp--sq span{font-size:20px}
+/* 2 sale */
+.ab--sale .kicker{position:absolute;left:0;right:0;top:220px}
+.sale__h{position:absolute;left:0;right:0;top:280px;text-align:center;font-size:124px}
+.sale__cards{position:absolute;left:72px;right:72px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.sc{display:grid;align-content:start;gap:6px;padding:40px 38px;border-radius:34px;background:rgba(11,23,63,.75);box-shadow:inset 0 0 0 2px var(--line)}
+.sc small{font-size:26px;font-weight:700;color:var(--r3)}.sc s{font-size:32px;color:var(--r3);margin-top:16px}.sc b{font-family:Anybody;font-weight:900;font-size:110px;line-height:.95;letter-spacing:-.03em}
+.sc p{font-size:25px;line-height:1.35;color:var(--r2);margin-top:16px}
+.sc--hi{background:var(--r);color:var(--v900);box-shadow:0 30px 70px -20px rgba(0,0,0,.7)}.sc--hi small,.sc--hi s,.sc--hi p{color:var(--v600)}
+.covers{position:absolute;left:72px;right:72px;bottom:190px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.covers img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)}
+.sale__note{position:absolute;left:0;right:0;bottom:128px;font-size:27px!important;text-align:center;font-size:30px;color:var(--r2)}.ab--sale .url{position:absolute;left:0;right:0;bottom:70px}
+/* 3 key */
+.key__copy{position:absolute;left:72px;top:200px;width:560px}.ab--key .h-xl{font-size:90px}
+.phone--key{right:-30px;top:300px;rotate:-5deg}
+.keyflip{position:absolute;left:72px;top:900px;display:flex;align-items:center;gap:20px;z-index:3}
+.keyflip svg{width:54px;height:54px;color:var(--r3)}
+.kchip{padding:18px 32px;border-radius:999px;font-weight:850;font-size:44px;box-shadow:inset 0 0 0 3px var(--r3)}
+.kchip--on{background:var(--r);color:var(--v900);box-shadow:0 20px 40px -14px rgba(0,0,0,.7)}
+/* 4 stage */
+.ab--stage .kicker{position:absolute;left:0;right:0;top:200px}
+.ab--stage .h-xl{position:absolute;left:60px;right:60px;top:255px;font-size:84px}
+.ab--stage .lede{position:absolute;left:0;right:0;top:530px;font-size:29px}
+.duo .phone--l{left:110px;top:720px;rotate:-6deg;z-index:1}.duo .phone--r{right:110px;top:680px;rotate:5deg;z-index:2}
+/* 5 offline */
+.off__copy{position:absolute;left:72px;top:200px;width:560px}.ab--off .h-xl{font-size:84px}
+.ticks{display:grid;gap:16px;margin-top:34px}.ticks p{display:flex;align-items:center;gap:16px;font-size:29px;font-weight:650}
+.ticks i{width:40px;height:40px;border-radius:50%;background:var(--r);flex:none;position:relative}.ticks i::after{content:"";position:absolute;left:12px;top:9px;width:11px;height:18px;border:solid var(--v900);border-width:0 4px 4px 0;rotate:40deg}
+.phone--off{right:-20px;top:290px;rotate:5deg}
+.off__badge{position:absolute;right:300px;top:200px;z-index:4;display:flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;background:#f5a524;color:#241500;font-weight:850;font-size:26px;rotate:-6deg;box-shadow:0 20px 40px -14px rgba(0,0,0,.7)}
+.off__badge svg{width:30px;height:30px}
+/* 6 band */
+.band__copy{position:absolute;left:72px;top:200px;width:540px}.ab--band .h-xl{font-size:88px}
+.phone--band{right:-10px;top:300px;rotate:5deg}
+.chat{position:absolute;left:72px;top:820px;width:520px;display:grid;gap:14px;z-index:4}
+.bubble{justify-self:start;max-width:470px;padding:20px 24px;border-radius:28px 28px 28px 8px;background:#f2f4fb;color:#13204c;font-size:26px;line-height:1.35;box-shadow:0 20px 40px -16px rgba(0,0,0,.7)}
+.bubble b{display:block;font-size:20px;color:#2d4ea6;margin-bottom:2px}
+.bubble--link{display:flex;gap:16px;align-items:center}.bl__ic img{width:72px;height:72px;border-radius:18px;display:block}.bubble--link b{font-size:26px;color:#13204c}.bubble--link small{display:block;font-size:20px;color:#4a5683}
+/* 7 one song */
+.one__copy{position:absolute;left:72px;top:200px;width:540px}
+.big-price{font-size:36px;color:var(--r2);margin-top:20px}.big-price b{display:block;font-family:Anybody;font-weight:900;font-size:150px;line-height:.95;letter-spacing:-.04em;color:var(--r)}
+.phone--one{right:-24px;top:280px;rotate:5deg}
+/* 8 laptop */
+.ab--lap .kicker{position:absolute;left:0;right:0;top:200px}
+.ab--lap .h-xl{position:absolute;left:80px;right:80px;top:255px;font-size:80px}
+.ab--lap .lede{position:absolute;left:0;right:0;top:520px;font-size:29px}
+.laptop--main{left:150px;top:690px}
+.keys{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;align-items:center;gap:12px;font-size:26px;color:var(--r2)}
+.keys kbd{display:inline-grid;place-items:center;min-width:56px;height:52px;padding:0 16px;border-radius:12px;font:800 24px Albert;color:var(--r);background:var(--v800);box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),inset 0 0 0 2px var(--line)}
+.keys span{margin-right:16px}
+/* 9 hire */
+.hire{position:absolute;left:72px;right:72px;top:230px}
+.hire .h-xxl{margin-top:6px}
+.hire__steps{display:grid;gap:16px;margin:56px auto 0;max-width:720px}
+.hire__steps div{display:flex;align-items:center;gap:22px;padding:22px 28px;border-radius:24px;background:rgba(11,23,63,.72);box-shadow:inset 0 0 0 2px var(--line);font-size:31px;font-weight:650}
+.hire__steps b{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;background:var(--r);color:var(--v900);font-family:Anybody;font-size:30px}
+'''
+
+import json
+songs = json.loads((HERE / 'cap' / 'songs.json').read_text())
+def cov(s):
+    import re
+    m = re.match(r'^(https://res\.cloudinary\.com/[^/]+/image/upload/)(.+)$', s.get('cover') or '')
+    return f"{m.group(1)}{'c_crop,w_1.0,h_0.88,g_north/' if s.get('trim') else ''}c_fill,g_center,ar_16:10,w_400/f_auto,q_auto/{m.group(2)}" if m else ''
+picks = [x for x in songs if x.get('cover')][:5]
+boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks)) for b in boards]
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{''.join(boards)}</body></html>'''
+(HERE / 'designs.html').write_text(html)
+print('boards:', len(boards))
