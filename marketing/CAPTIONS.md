@@ -14,6 +14,22 @@ Video version: `video1-main-promo.mp4`.
 - **Button:** Shop now
 - **Link:** https://pjazzstudios.vercel.app
 
+### Main ad, Stems page version
+
+Files: `01b-main-ad-stems-feed.png`, `01b-main-ad-stems-story.png`, `01b-main-ad-stems-square.png`.
+This is the same ad, with your catalogue page in the phone. Use the same ad text as above. It's worth running both versions side by side to see which one gets more clicks.
+
+## Standard bundle ad
+
+Files: `10-standard-bundle-feed.png`, `10-standard-bundle-story.png`, `10-standard-bundle-square.png`.
+
+- **Primary text:** 13 gospel stems for ₦2,000 (was ₦15,000). High Praise Medley, Praise Medley, Goodness of God (Reimagined), Alabaster Box, Your Great Name Medley and more, all in the Standard bundle. Songs added to Standard later land in your library too.
+- **Headline:** 13 gospel songs. One price: ₦2,000
+- **Button:** Shop now
+- **Link:** https://pjazzstudios.vercel.app/?buy=standard (opens the Standard bundle checkout)
+
+The song count matches the songs that are live on the site today. If you put Ariaria and Jeshurun back live, ask for these to be redone with the new count.
+
 ## Posts
 
 1. **02-christmas-sale.png**

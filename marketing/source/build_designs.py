@@ -79,6 +79,54 @@ board('01-main-ad-square', 1080, 1080, f'''
   {STAMP.replace('class="stamp"', 'class="stamp stamp--sq"')}
 ''', 'ab--sq')
 
+
+# ---------- 1b. MAIN AD with the Stems page in the phone ----------
+for size, w, h, src in [('feed', 1080, 1350, '01-main-ad-feed'), ('story', 1080, 1920, '01-main-ad-story'), ('square', 1080, 1080, '01-main-ad-square')]:
+    base = next(b for b in boards if f'id="{src}"' in b)
+    boards.append(base.replace(f'id="{src}"', f'id="01b-main-ad-stems-{size}"').replace('cap/live-up.png', 'cap/stems-grid.png'))
+
+# ---------- 10. STANDARD BUNDLE with a shelf of song cards ----------
+ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+board('10-standard-bundle-feed', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std"')}
+  <p class="kicker std__kick">Standard bundle · Christmas sale</p>
+  <h1 class="h-xl std__h">NSTD gospel songs.<br>One price.</h1>
+  <div class="shelf shelf--feed">SHELF2</div>
+  <div class="std__panel">
+    <div class="std__price"><s>₦15,000</s><b>₦2,000</b><small>for all NSTD songs</small></div>
+    <div class="std__right"><div class="cta"><span>Get the Standard bundle</span>{ARROW}</div><p class="std__note">Songs added to Standard later land in your library too.</p></div>
+  </div>
+""", 'ab--std')
+
+board('10-standard-bundle-story', 1080, 1920, f"""
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c std__kick--story">Standard bundle · Christmas sale</p>
+  <h1 class="h-xl c std__h--story">NSTD gospel songs.<br>One price.</h1>
+  <div class="shelf shelf--story">SHELF2</div>
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std-story"')}
+  <div class="std__panel std__panel--story">
+    <div class="std__price std__price--c"><s>₦15,000</s><b>₦2,000</b><small>for all NSTD songs</small></div>
+    <div class="cta cta--wide"><span>Get the Standard bundle</span>{ARROW}</div>
+    <p class="std__note c">Songs added to Standard later land in your library too.</p>
+    {url('url--c')}
+  </div>
+""", 'ab--std ab--std-story')
+
+board('10-standard-bundle-square', 1080, 1080, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std-sq"')}
+  <h1 class="h-xl std__h--sq">NSTD gospel songs. One price.</h1>
+  <div class="shelf shelf--sq">SHELF2</div>
+  <div class="std__panel std__panel--sq">
+    <div class="std__price"><s>₦15,000</s><b>₦2,000</b></div>
+    <div class="cta"><span>Get the Standard bundle</span>{ARROW}</div>
+  </div>
+""", 'ab--std')
+
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -89,7 +137,7 @@ board('02-christmas-sale', 1080, 1350, f'''
     <div class="sc"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b><p>The Standard catalogue of gospel stems.</p></div>
     <div class="sc sc--hi"><small>Premium bundle</small><s>₦40,000</s><b>₦5,000</b><p>Everything, including every Premium song.</p></div>
   </div>
-  <div class="covers">COVERS</div><p class="sale__note">16 gospel songs and counting. Pay with Paystack, download in minutes.</p>
+  <div class="covers">COVERS</div><p class="sale__note">NALL gospel songs and counting. Pay with Paystack, download in minutes.</p>
   {url('url--c')}
 ''', 'ab--sale')
 
@@ -188,7 +236,42 @@ board('09-hire-pjazz', 1080, 1350, f'''
   </div>
 ''', 'ab--hire')
 
+CSS_FIX = '.ab .std__h{font-size:90px}.ab .std__h--story{font-size:104px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
+/* 10 standard bundle: a shelf of song cards */
+.shelf{position:absolute;left:-260px;right:-260px;display:grid;gap:26px;rotate:-6deg}
+.shelf__row{display:flex;gap:22px;translate:calc(var(--i) * -170px + 40px) 0}
+.cc{flex:none;width:300px;padding:10px 10px 16px;border-radius:22px;background:var(--v800);box-shadow:0 0 0 1.5px var(--line),0 26px 50px -18px rgba(0,0,0,.85)}
+.cc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:13px;margin-bottom:12px}
+.cc b{display:block;padding:0 6px;font-family:Anybody;font-weight:820;font-size:23px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc small{display:block;padding:2px 6px 0;font-size:18px;color:var(--r3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf__row:nth-child(2) .cc:nth-child(3){background:var(--r);color:var(--v900)}.shelf__row:nth-child(2) .cc:nth-child(3) small{color:var(--v600)}
+.std__kick{position:absolute;left:72px;top:190px;margin:0}
+.std__h{position:absolute;left:72px;right:72px;top:240px;font-size:90px}
+.shelf--feed{top:520px}
+.stamp--std{right:60px;top:440px;width:190px;height:190px}.stamp--std b{font-size:56px}.stamp--std span{font-size:22px}
+.std__panel{position:absolute;left:72px;right:72px;bottom:70px;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:30px 34px;border-radius:34px;background:rgba(11,23,63,.9);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}
+.std__price{display:grid}
+.std__price s{font-size:28px;color:var(--r3)}.std__price b{font-family:Anybody;font-weight:900;font-size:112px;line-height:.95;letter-spacing:-.04em}
+.std__price small{font-size:23px;font-weight:650;color:var(--r2);margin-top:4px}
+.std__right{display:grid;justify-items:end;gap:14px;max-width:470px}
+.ab--std .cta{margin:0;font-size:29px;padding:20px 30px 20px 34px}.ab--std .cta svg{width:30px;height:30px}
+.std__note{font-size:22px;line-height:1.35;color:var(--r2);text-align:right}
+/* story */
+.std__kick--story{position:absolute;left:0;right:0;top:230px;margin:0}
+.std__h--story{position:absolute;left:60px;right:60px;top:290px;font-size:104px}
+.shelf--story{top:640px;gap:34px}.shelf--story .cc{width:400px}.shelf--story .cc b{font-size:27px}.shelf--story .cc small{font-size:21px}
+.stamp--std-story{right:56px;top:570px;width:200px;height:200px}.stamp--std-story b{font-size:58px}
+.std__panel--story{left:72px;right:72px;bottom:80px;display:grid;justify-items:center;gap:22px;padding:40px 40px 30px}
+.std__price--c{justify-items:center;text-align:center}.std__panel--story .std__price b{font-size:140px}
+.std__panel--story .cta{font-size:34px;padding:24px 40px;margin:0;width:100%}.std__panel--story .std__note{text-align:center;font-size:25px}
+.std__panel--story .url{margin-top:0}
+/* square */
+.std__h--sq{position:absolute;left:72px;right:280px;top:160px;font-size:62px}
+.shelf--sq{top:380px;gap:20px}.shelf--sq .cc{width:236px}.shelf--sq .cc small{font-size:16px}.shelf--sq .cc b{font-size:21px}
+.stamp--std-sq{right:64px;top:120px;width:170px;height:170px}.stamp--std-sq b{font-size:50px}.stamp--std-sq span{font-size:20px}
+.std__panel--sq{bottom:50px;padding:20px 28px}.std__panel--sq .std__price b{font-size:84px}
+
 @font-face{font-family:Anybody;src:url(anybody-latin.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%}
 @font-face{font-family:Albert;src:url(albert-sans-latin.woff2) format("woff2");font-weight:100 900}
 :root{--v950:#0b173f;--v900:#11225a;--v800:#182e72;--v700:#213d8c;--v600:#2d4ea6;--r:#e9eefa;--r2:#c8d1f2;--r3:#a3b1e4;--osun:#c9372b;--line:rgba(174,189,240,.26)}
@@ -246,7 +329,7 @@ body{background:#222;padding:40px;display:flex;flex-wrap:wrap;gap:40px;font-fami
 .stamp--story{right:90px;top:690px}
 .story__bottom{position:absolute;left:72px;right:72px;bottom:80px;padding:34px;border-radius:36px;background:rgba(11,23,63,.88);box-shadow:inset 0 0 0 2px var(--line),0 -30px 80px rgba(0,0,0,.5)}
 .story__bottom .prices{margin-top:0;justify-content:center}.story__bottom .price{flex:1}
-.ab--sq .sq__copy{position:absolute;left:72px;top:170px;width:560px}.sq__h{font-size:74px}
+.ab--sq .sq__copy{position:absolute;left:72px;top:170px;width:560px}.ab .sq__h{font-size:66px;max-width:520px}
 .ab--sq .prices{flex-direction:column;width:320px;margin-top:30px}.ab--sq .price b{font-size:50px}
 .ab--sq .cta{margin-top:26px;font-size:28px;padding:18px 30px}
 .phone--sq{right:40px;top:150px;rotate:6deg}.stamp--sq{right:330px;top:100px;width:170px;height:170px}.stamp--sq b{font-size:50px}.stamp--sq span{font-size:20px}
@@ -308,12 +391,24 @@ body{background:#222;padding:40px;display:flex;flex-wrap:wrap;gap:40px;font-fami
 
 import json
 songs = json.loads((HERE / 'cap' / 'songs.json').read_text())
-def cov(s):
+def cov(s, ar='16:10', w=400):
     import re
     m = re.match(r'^(https://res\.cloudinary\.com/[^/]+/image/upload/)(.+)$', s.get('cover') or '')
-    return f"{m.group(1)}{'c_crop,w_1.0,h_0.88,g_north/' if s.get('trim') else ''}c_fill,g_center,ar_16:10,w_400/f_auto,q_auto/{m.group(2)}" if m else ''
+    return f"{m.group(1)}{'c_crop,w_1.0,h_0.88,g_north/' if s.get('trim') else ''}c_fill,g_center,ar_{ar},w_{w}/f_auto,q_auto/{m.group(2)}" if m else ''
+# songs.json holds only the songs that are live on the site; The Name of Jesus is sold on its own (arena only)
+std = [x for x in songs if x['slug'] != 'the-name-of-jesus' and x.get('cover')]
 picks = [x for x in songs if x.get('cover')][:5]
-boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks)) for b in boards]
-html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{''.join(boards)}</body></html>'''
+def card(x):
+    return f'<div class="cc"><img src="{cov(x, "16:9", 480)}" alt=""><b>{x["title"]}</b><small>{x["artist"] or "&nbsp;"}</small></div>'
+def shelf(rows):
+    out, n, per = [], len(std), 7
+    for i in range(rows):
+        seq = [std[(i * 5 + k) % n] for k in range(per)]  # each row starts further along, so rows don't repeat each other
+        out.append(f'<div class="shelf__row" style="--i:{i}">{"".join(card(x) for x in seq)}</div>')
+    return ''.join(out)
+boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks))
+             .replace('SHELF2', shelf(2)).replace('SHELF3', shelf(3))
+             .replace('NSTD', str(len(std))).replace('NALL', str(len(songs))) for b in boards]
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}</style></head><body>{''.join(boards)}</body></html>'''
 (HERE / 'designs.html').write_text(html)
 print('boards:', len(boards))

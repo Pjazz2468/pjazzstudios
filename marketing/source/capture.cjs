@@ -13,7 +13,7 @@ const FWD = ['authorization','content-type','prefer','range','accept','accept-pr
   const songs = await probe.evaluate(async () => (await window.pjzLoad()).stems.songs.map((s) => ({ slug: s.slug, title: s.title, artist: s.artist, cover: s.cover, trim: s.trim, key: s.key, bpm: s.bpm, tracks: (s.tracks || []).map((t) => t.name) })));
   await probe.close();
   const by = (slug) => songs.find((s) => s.slug === slug);
-  const order = ['high-praise-medley', 'the-name-of-jesus', 'goodness-of-god-reimagined', 'praise-medley', 'i-know-he-loves-me-i-know-he-cares', 'ariaria', 'jeshurun', 'alabaster-box'];
+  const order = ['high-praise-medley', 'the-name-of-jesus', 'goodness-of-god-reimagined', 'praise-medley', 'i-know-he-loves-me-i-know-he-cares', 'alabaster-box', 'your-great-name-medley', 'praise'];
   const lib = { name: 'Tolu Adebayo', email: 'tolu@example.com', items: [], install: null, devices: [], deviceLimit: 2,
     bundles: [{ name: 'Standard Bundle', includes: ['Jeshurun', 'Ariaria', 'Praise Medley'], download: 'https://example.com/x' }],
     songs: order.map(by).filter(Boolean).map((s) => ({ slug: s.slug, title: s.title, artist: s.artist, cover: s.cover, cover_trim: s.trim, song_key: s.key || '', bpm: s.bpm, download: '',
@@ -63,6 +63,11 @@ const FWD = ['authorization','content-type','prefer','range','accept','accept-pr
   await p.goto('http://localhost:4173/', { waitUntil: 'load' }); await p.waitForTimeout(3500); await shot(p, 'home');
   await p.goto('http://localhost:4173/custom', { waitUntil: 'load' }); await p.waitForTimeout(1800);
   await p.evaluate(() => scrollTo(0, 520)); await p.locator('.pick-toggle').nth(0).click(); await p.waitForTimeout(300); await p.locator('.pick-toggle').nth(1).click(); await shot(p, 'arena');
+  await ctx.close();
+  ctx = await ctxFor(phone); p = await ctx.newPage();
+  await p.goto('http://localhost:4173/stems', { waitUntil: 'load' }); await p.waitForTimeout(2500);
+  await p.evaluate(() => scrollTo(0, 300)); await shot(p, 'stems-grid');
+  await p.evaluate(() => scrollTo(0, 0)); await shot(p, 'stems-top');
   await ctx.close();
   // laptop: stage mode
   ctx = await ctxFor({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); p = await ctx.newPage();
