@@ -172,6 +172,50 @@ board('11-both-bundles-square', 1080, 1080, f"""
   <div class="shelf shelf--sq bb__shelf--sq">SHELF2</div>
   <div class="bb__panel bb__panel--sq">{DUO}<div class="cta"><span>Choose your bundle</span>{ARROW}</div></div>
 """, 'ab--std ab--bb')
+
+# ---------- 12. VST SETUP HELP (ESP for Montage M, Synthage) with both bundles ----------
+CHECK = '<svg viewBox="0 0 24 24"><path d="M4.5 12.5l4.5 4.5 10.5-10.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+WA = '<svg viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-3.9A8.2 8.2 0 1 1 8.4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.4 1.9 2.5 2.5.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.4-1.5.6-2.6.2a8.7 8.7 0 0 1-4.6-4.6c-.4-1-.2-2 .1-2.6z" fill="currentColor"/></svg>'
+def rig(cls):
+    steps = [('Plugin installed', 'ESP for Montage M'), ('Library loaded', 'Synthage in Kontakt'), ('Keyboard mapped', 'Your controller, every knob'), ('Ready for Sunday', 'Low latency, sounds saved')]
+    rows = ''.join(f'<li style="--k:{i}"><i>{CHECK}</i><span><b>{a}</b><small>{b}</small></span></li>' for i, (a, b) in enumerate(steps))
+    return f"""<div class="rig {cls}">
+      <div class="rig__screen"><div class="rig__bar"><i></i><i></i><i></i><span>Setup with Pjazz</span></div><ul>{rows}</ul></div>
+      <div class="rig__synth"><div class="rig__panel"><span class="rig__knob"></span><span class="rig__knob"></span><span class="rig__knob"></span><span class="rig__knob"></span><span class="rig__lcd">READY</span><span class="rig__knob rig__knob--big"></span></div><div class="rig__keys"></div></div>
+    </div>"""
+VSTDUO = """<div class="vst__bundles"><p>Also on sale: gospel stem bundles</p><div class="duo2">
+  <div class="dp"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b></div>
+  <div class="dp dp--hi"><small>Premium bundle</small><s>₦40,000</s><b>₦5,000</b></div></div></div>"""
+FINE = '<p class="vst__fine">You need your own licence for each plugin. pjazzstudios is not affiliated with Yamaha or the Synthage developer.</p>'
+board('12-vst-setup-feed', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <p class="kicker std__kick">Install and setup help</p>
+  <h1 class="h-xl vst__h">Advanced VST instruments,<br>set up right.</h1>
+  <p class="std__sub vst__sub">ESP for Montage M, Synthage and more. Pjazz installs and sets them up on your computer, so they just work on Sunday.</p>
+  {rig('rig--feed')}
+  <div class="vst__panel">{VSTDUO}<div class="cta vst__cta">{WA}<span>Book setup on WhatsApp</span></div></div>
+  {FINE}
+""", 'ab--vst')
+board('12-vst-setup-story', 1080, 1920, f"""
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c std__kick--story">Install and setup help</p>
+  <h1 class="h-xl c vst__h--story">Advanced VST<br>instruments,<br>set up right.</h1>
+  <p class="std__sub vst__sub--story">ESP for Montage M, Synthage and more. Pjazz installs and sets them up on your computer, so they just work on Sunday.</p>
+  {rig('rig--story')}
+  <div class="vst__panel vst__panel--story">{VSTDUO}<div class="cta cta--wide vst__cta">{WA}<span>Book setup on WhatsApp</span></div><p class="vst__wa">WhatsApp 0810 334 7802</p></div>
+  {FINE.replace('vst__fine', 'vst__fine vst__fine--story')}
+""", 'ab--vst')
+board('12-vst-setup-square', 1080, 1080, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <h1 class="h-xl vst__h--sq">Advanced VST instruments,<br>set up right.</h1>
+  <p class="std__sub vst__sub--sq">ESP for Montage M, Synthage and more, installed and ready for Sunday.</p>
+  {rig('rig--sq')}
+  <div class="vst__panel vst__panel--sq">{VSTDUO}<div class="cta vst__cta">{WA}<span>Book setup</span></div></div>
+  {FINE.replace('vst__fine', 'vst__fine vst__fine--sq')}
+""", 'ab--vst')
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -281,6 +325,51 @@ board('09-hire-pjazz', 1080, 1350, f'''
   </div>
 ''', 'ab--hire')
 
+CSS_VST = r"""
+/* 12 VST setup */
+.ab .vst__h{position:absolute;left:72px;right:72px;top:240px;font-size:56px;white-space:nowrap}
+.ab .vst__h--story{position:absolute;left:60px;right:60px;top:290px;font-size:92px}
+.ab .vst__h--sq{position:absolute;left:72px;right:72px;top:150px;font-size:50px;white-space:nowrap}
+.vst__sub{position:absolute;left:72px;top:400px;max-width:860px;margin:0;font-size:29px;line-height:1.38;color:var(--r2)}
+.vst__sub--story{position:absolute;left:100px;right:100px;top:640px;margin:0;text-align:center;font-size:36px;line-height:1.38;color:var(--r2)}
+.vst__sub--sq{position:absolute;left:72px;top:282px;max-width:800px;margin:0;font-size:26px;color:var(--r2)}
+.rig{position:absolute;left:50%;translate:-50% 0;width:900px}
+.rig--feed{top:500px;scale:.7;transform-origin:top center}
+.rig--story{top:790px;scale:.76;transform-origin:top center}
+.rig--sq{top:372px;scale:.52;transform-origin:top center}
+.rig__screen{position:relative;z-index:2;width:620px;margin:0 auto -34px;border-radius:24px;overflow:hidden;background:#0a1438;box-shadow:0 0 0 3px #3b4878,0 40px 80px -30px rgba(0,0,0,.9)}
+.rig__bar{display:flex;align-items:center;gap:9px;padding:16px 22px;background:#121f52;color:var(--r3);font-weight:700;font-size:21px}
+.rig__bar i{width:13px;height:13px;border-radius:50%;background:#3b4878}.rig__bar span{margin-left:10px}
+.rig__screen ul{list-style:none;margin:0;padding:18px 22px 26px;display:grid;gap:12px}
+.rig__screen li{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:16px;background:var(--v800)}
+.rig__screen li i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--r);color:var(--v900)}
+.rig__screen li i svg{width:26px;height:26px}
+.rig__screen li b{display:block;font-size:26px;font-weight:800}.rig__screen li small{display:block;font-size:20px;color:var(--r3)}
+.rig__synth{position:relative;z-index:1;border-radius:22px 22px 14px 14px;padding:56px 26px 22px;background:linear-gradient(#272c3f,#0c0f1b);box-shadow:0 0 0 3px #3d4560,0 50px 90px -30px rgba(0,0,0,.95)}
+.rig__panel{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding:0 10px}
+.rig__knob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#59607a,#161a28);box-shadow:0 0 0 3px #0a0c14}
+.rig__knob--big{width:70px;height:70px;margin-left:auto}
+.rig__lcd{flex:1;margin:0 14px;padding:10px 16px;border-radius:8px;background:#0b2a5e;color:#8fd0ff;font:800 22px/1 monospace;letter-spacing:.2em;box-shadow:inset 0 0 0 2px #163f86}
+.rig__keys{height:150px;border-radius:6px;background:
+  linear-gradient(#0d0f18 0 0) 0 0/100% 62% no-repeat,
+  repeating-linear-gradient(90deg,#f3f4f8 0 40px,#c9ccd8 40px 42px);
+  -webkit-mask:none;position:relative;overflow:hidden}
+.rig__keys::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#f3f4f8 0 40px,#c9ccd8 40px 42px)}
+.rig__keys::after{content:"";position:absolute;left:0;right:0;top:0;height:62%;background:
+  repeating-linear-gradient(90deg,transparent 0 28px,#111 28px 54px,transparent 54px 70px,#111 70px 96px,transparent 96px 126px,transparent 126px 154px,#111 154px 180px,transparent 180px 196px,#111 196px 222px,transparent 222px 238px,#111 238px 264px,transparent 264px 294px)}
+.vst__panel{position:absolute;left:56px;right:56px;bottom:96px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:24px;border-radius:32px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}
+.vst__bundles p{margin:0 0 10px 4px;font-size:21px;font-weight:700;color:var(--r3);letter-spacing:.04em}
+.vst__bundles .dp{padding:14px 18px}.vst__bundles .dp b{font-size:50px}.vst__bundles .dp small{font-size:19px}.vst__bundles .dp s{font-size:19px}
+.ab--vst .cta{margin:0;font-size:28px;padding:22px 30px}.ab--vst .cta svg{width:34px;height:34px}
+.vst__cta{background:#25d366;color:#05301a}
+.vst__fine{position:absolute;left:72px;right:72px;bottom:40px;margin:0;font-size:19px;color:var(--r3);text-align:center}
+.vst__panel--story{left:64px;right:64px;bottom:140px;grid-template-columns:1fr;gap:22px;padding:32px}
+.vst__panel--story .vst__bundles .dp b{font-size:70px}.vst__panel--story .cta{width:100%;font-size:34px;padding:26px}
+.vst__wa{margin:0;text-align:center;font-size:30px;font-weight:700;color:var(--r2)}
+.vst__fine--story{bottom:64px;font-size:22px;left:100px;right:100px}
+.vst__panel--sq{bottom:78px;padding:18px}.vst__panel--sq .vst__bundles p{display:none}.vst__panel--sq .dp b{font-size:42px}.vst__panel--sq .cta{font-size:24px;padding:18px 24px}
+.vst__fine--sq{bottom:28px;font-size:16px}
+"""
 CSS_FIX = '.ab .bb__h{position:absolute;left:72px;top:240px;font-size:66px;white-space:nowrap}.ab--bb .stamp--std-sq{top:300px;right:50px}.ab .bb__h--story{position:absolute;left:40px;right:40px;top:290px;font-size:72px;white-space:nowrap}.ab .bb__h--sq{position:absolute;left:72px;top:160px;font-size:58px;white-space:nowrap}.ab--bb .bb__shelf{top:520px}.ab--bb .bb__shelf--story{top:640px}.ab--bb .bb__shelf--sq{top:330px}.bb__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:22px;padding:26px;border-radius:34px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}.duo2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dp{display:grid;padding:20px 24px;border-radius:24px;background:rgba(24,46,114,.8);box-shadow:inset 0 0 0 2px var(--line)}.dp small{font-size:22px;font-weight:700;color:var(--r3)}.dp s{font-size:23px;color:var(--r3);margin-top:4px}.dp b{font-family:Anybody;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em}.dp span{font-size:20px;color:var(--r2);margin-top:6px}.dp--hi{background:var(--r);color:var(--v900)}.dp--hi small,.dp--hi s,.dp--hi span{color:var(--v600)}.bb__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.bb__foot .url{margin:0;font-size:23px}.bb__panel--story{left:64px;right:64px;bottom:76px;gap:26px;padding:34px}.bb__panel--story .dp b{font-size:92px}.bb__panel--story .dp small{font-size:25px}.bb__panel--story .dp span{font-size:22px}.bb__panel--story .cta{width:100%;font-size:34px;padding:24px 40px}.bb__panel--story .url{margin:0}.bb__panel--sq{bottom:44px;padding:20px;gap:16px;grid-template-columns:1fr auto;align-items:center}.bb__panel--sq .dp{padding:14px 18px}.bb__panel--sq .dp b{font-size:54px}.bb__panel--sq .dp span{display:none}.bb__panel--sq .dp small{font-size:18px}.bb__panel--sq .dp s{font-size:19px}.bb__panel--sq .cta{font-size:24px;padding:18px 24px}.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
@@ -454,6 +543,6 @@ def shelf(rows):
 boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks))
              .replace('SHELF2', shelf(2)).replace('SHELF3', shelf(3))
              .replace('NSTD', str(len(std))).replace('NALL', str(len(songs))) for b in boards]
-html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}</style></head><body>{''.join(boards)}</body></html>'''
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}</style></head><body>{''.join(boards)}</body></html>'''
 (HERE / 'designs.html').write_text(html)
 print('boards:', len(boards))

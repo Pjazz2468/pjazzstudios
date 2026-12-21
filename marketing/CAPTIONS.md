@@ -51,6 +51,16 @@ Files: `11-both-bundles-feed.png`, `11-both-bundles-story.png`, `11-both-bundles
 - **Button:** Shop now
 - **Link:** https://pjazzstudios.vercel.app/#bundles
 
+### VST setup help ad
+
+Files: `12-vst-setup-feed.png`, `12-vst-setup-story.png`, `12-vst-setup-square.png`.
+
+- **Primary text:** Bought ESP for Montage M, Synthage or another advanced VST instrument and can't get it working? Pjazz installs and sets it up on your computer: plugin installed, library loaded, keyboard mapped, ready for Sunday. Also on sale: Standard stem bundle ₦2,000, Premium ₦5,000.
+- **Headline:** Advanced VST instruments, set up right
+- **Button:** Send WhatsApp message
+- **Link:** https://wa.me/2348103347802
+- **Keep the small print on the design.** It says buyers need their own licence and that you're not affiliated with Yamaha or the Synthage developer. Ad platforms look for this when an ad names another company's product.
+
 ## Posts
 
 1. **02-christmas-sale.png**
