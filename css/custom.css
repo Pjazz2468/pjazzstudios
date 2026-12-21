@@ -132,3 +132,10 @@ body.has-cart { padding-bottom: 90px; }
 .piece__cat b { color: var(--resist); font-weight: 700; }
 .piece__also { margin: 0; font-size: .86rem; color: var(--resist-3); }
 .piece__also .link { color: var(--resist-2); font-weight: 600; }
+
+/* phones: the "whole arena" offer wraps to several lines, so it becomes a rounded card instead of a pill */
+@media (max-width: 640px) {
+  .arena-all { flex-direction: column; gap: var(--space-3); padding: 1.2rem 1.25rem 1.25rem; border-radius: 24px; text-align: center; }
+  .arena-all p { max-width: 26em; line-height: 1.45; text-wrap: balance; }
+  .arena-all .btn { width: 100%; justify-content: center; }
+}
