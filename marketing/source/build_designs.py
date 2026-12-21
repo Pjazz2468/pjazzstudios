@@ -92,10 +92,10 @@ board('10-standard-bundle-feed', 1080, 1350, f"""
   {logo('logo--tl')}
   {STAMP.replace('class="stamp"', 'class="stamp stamp--std"')}
   <p class="kicker std__kick">Standard bundle · Christmas sale</p>
-  <h1 class="h-xl std__h">NSTD gospel songs.<br>One price.</h1>
+  <h1 class="h-xl std__h">Every Standard song.<br>One price.</h1>
   <div class="shelf shelf--feed">SHELF2</div>
   <div class="std__panel">
-    <div class="std__price"><s>₦15,000</s><b>₦2,000</b><small>for all NSTD songs</small></div>
+    <div class="std__price"><s>₦15,000</s><b>₦2,000</b><small>for every song in the bundle</small></div>
     <div class="std__right"><div class="cta"><span>Get the Standard bundle</span>{ARROW}</div><p class="std__note">Songs added to Standard later land in your library too.</p></div>
   </div>
 """, 'ab--std')
@@ -104,11 +104,11 @@ board('10-standard-bundle-story', 1080, 1920, f"""
   <div class="cloth"></div>
   {logo('logo--tc')}
   <p class="kicker kicker--c std__kick--story">Standard bundle · Christmas sale</p>
-  <h1 class="h-xl c std__h--story">NSTD gospel songs.<br>One price.</h1>
+  <h1 class="h-xl c std__h--story">Every Standard song.<br>One price.</h1>
   <div class="shelf shelf--story">SHELF2</div>
   {STAMP.replace('class="stamp"', 'class="stamp stamp--std-story"')}
   <div class="std__panel std__panel--story">
-    <div class="std__price std__price--c"><s>₦15,000</s><b>₦2,000</b><small>for all NSTD songs</small></div>
+    <div class="std__price std__price--c"><s>₦15,000</s><b>₦2,000</b><small>for every song in the bundle</small></div>
     <div class="cta cta--wide"><span>Get the Standard bundle</span>{ARROW}</div>
     <p class="std__note c">Songs added to Standard later land in your library too.</p>
     {url('url--c')}
@@ -119,7 +119,7 @@ board('10-standard-bundle-square', 1080, 1080, f"""
   <div class="cloth"></div>
   {logo('logo--tl')}
   {STAMP.replace('class="stamp"', 'class="stamp stamp--std-sq"')}
-  <h1 class="h-xl std__h--sq">NSTD gospel songs. One price.</h1>
+  <h1 class="h-xl std__h--sq">Every Standard song. One price.</h1>
   <div class="shelf shelf--sq">SHELF2</div>
   <div class="std__panel std__panel--sq">
     <div class="std__price"><s>₦15,000</s><b>₦2,000</b></div>
@@ -137,7 +137,7 @@ board('02-christmas-sale', 1080, 1350, f'''
     <div class="sc"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b><p>The Standard catalogue of gospel stems.</p></div>
     <div class="sc sc--hi"><small>Premium bundle</small><s>₦40,000</s><b>₦5,000</b><p>Everything, including every Premium song.</p></div>
   </div>
-  <div class="covers">COVERS</div><p class="sale__note">NALL gospel songs and counting. Pay with Paystack, download in minutes.</p>
+  <div class="covers">COVERS</div><p class="sale__note">Gospel stems by Pjazz. Pay with Paystack, download in minutes.</p>
   {url('url--c')}
 ''', 'ab--sale')
 
@@ -236,7 +236,7 @@ board('09-hire-pjazz', 1080, 1350, f'''
   </div>
 ''', 'ab--hire')
 
-CSS_FIX = '.ab .std__h{font-size:90px}.ab .std__h--story{font-size:104px}.ab .std__h--sq{font-size:60px}'
+CSS_FIX = '.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
 .shelf{position:absolute;left:-260px;right:-260px;display:grid;gap:26px;rotate:-6deg}

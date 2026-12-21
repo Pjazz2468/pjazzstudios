@@ -23,12 +23,12 @@ This is the same ad, with your catalogue page in the phone. Use the same ad text
 
 Files: `10-standard-bundle-feed.png`, `10-standard-bundle-story.png`, `10-standard-bundle-square.png`.
 
-- **Primary text:** 13 gospel stems for ₦2,000 (was ₦15,000). High Praise Medley, Praise Medley, Goodness of God (Reimagined), Alabaster Box, Your Great Name Medley and more, all in the Standard bundle. Songs added to Standard later land in your library too.
-- **Headline:** 13 gospel songs. One price: ₦2,000
+- **Primary text:** Every song in the Standard bundle for ₦2,000 (was ₦15,000). High Praise Medley, Praise Medley, Goodness of God (Reimagined), Alabaster Box, Your Great Name Medley and more, all in the Standard bundle. Songs added to Standard later land in your library too.
+- **Headline:** Every Standard song. One price: ₦2,000
 - **Button:** Shop now
 - **Link:** https://pjazzstudios.vercel.app/?buy=standard (opens the Standard bundle checkout)
 
-The song count matches the songs that are live on the site today. If you put Ariaria and Jeshurun back live, ask for these to be redone with the new count.
+No design states a song count, so they stay accurate as you add or hide songs. Other headlines that work the same way: "The whole Standard catalogue. ₦2,000.", "A full Sunday's worth of stems.", "Your Sunday set, sorted. One price."
 
 ## Posts
 
