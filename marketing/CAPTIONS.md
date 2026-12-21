@@ -41,6 +41,16 @@ Files: `10b-standard-stem-feed.png`, `10b-standard-stem-story.png`, `10b-standar
 - **Button:** Shop now
 - **Link:** https://pjazzstudios.vercel.app/?buy=standard
 
+### Both bundles ad
+
+Files: `11-both-bundles-feed.png`, `11-both-bundles-story.png`, `11-both-bundles-square.png`.
+
+- **Headline on the design:** Standard or Premium. Both on sale.
+- **Primary text:** Two bundles, both on sale for Christmas. Standard: ₦2,000 (was ₦15,000). Premium, with everything: ₦5,000 (was ₦40,000). Get amazing stems and loops, and play them all in one place.
+- **Headline:** Standard or Premium. Both on sale.
+- **Button:** Shop now
+- **Link:** https://pjazzstudios.vercel.app/#bundles
+
 ## Posts
 
 1. **02-christmas-sale.png**

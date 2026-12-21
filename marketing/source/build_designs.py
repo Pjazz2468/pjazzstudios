@@ -137,6 +137,41 @@ for size in ('feed', 'story', 'square'):
     v = v.replace('</h1>', f'</h1><p class="std__sub std__sub--{size}">{SUB}</p>', 1)
     v = v.replace('class="ab ', 'class="ab ab--stem ', 1)
     boards.append(v)
+
+# ---------- 11. BOTH BUNDLES: Standard and Premium on one ad ----------
+SUB = 'Get amazing stems and loops, and play them all in one place.'
+DUO = """<div class="duo2">
+  <div class="dp"><small>Standard bundle</small><s>₦15,000</s><b>₦2,000</b><span>The Standard catalogue</span></div>
+  <div class="dp dp--hi"><small>Premium bundle</small><s>₦40,000</s><b>₦5,000</b><span>Everything, including Premium</span></div>
+</div>"""
+board('11-both-bundles-feed', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std"')}
+  <p class="kicker std__kick">Christmas sale · two bundles</p>
+  <h1 class="h-xl bb__h">Standard or Premium.<br>Both on sale.</h1>
+  <p class="std__sub std__sub--feed">{SUB}</p>
+  <div class="shelf shelf--feed bb__shelf">SHELF2</div>
+  <div class="bb__panel">{DUO}<div class="bb__foot"><div class="cta"><span>Choose your bundle</span>{ARROW}</div>{url()}</div></div>
+""", 'ab--std ab--bb')
+board('11-both-bundles-story', 1080, 1920, f"""
+  <div class="cloth"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c std__kick--story">Christmas sale · two bundles</p>
+  <h1 class="h-xl c bb__h--story">Standard or Premium.<br>Both on sale.</h1>
+  <p class="std__sub std__sub--story">{SUB}</p>
+  <div class="shelf shelf--story bb__shelf--story">SHELF2</div>
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std-story"')}
+  <div class="bb__panel bb__panel--story">{DUO}<div class="cta cta--wide"><span>Choose your bundle</span>{ARROW}</div>{url('url--c')}</div>
+""", 'ab--std ab--bb')
+board('11-both-bundles-square', 1080, 1080, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  {STAMP.replace('class="stamp"', 'class="stamp stamp--std-sq"')}
+  <h1 class="h-xl bb__h--sq">Standard or Premium.<br>Both on sale.</h1>
+  <div class="shelf shelf--sq bb__shelf--sq">SHELF2</div>
+  <div class="bb__panel bb__panel--sq">{DUO}<div class="cta"><span>Choose your bundle</span>{ARROW}</div></div>
+""", 'ab--std ab--bb')
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -246,7 +281,7 @@ board('09-hire-pjazz', 1080, 1350, f'''
   </div>
 ''', 'ab--hire')
 
-CSS_FIX = '.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
+CSS_FIX = '.ab .bb__h{position:absolute;left:72px;top:240px;font-size:66px;white-space:nowrap}.ab--bb .stamp--std-sq{top:300px;right:50px}.ab .bb__h--story{position:absolute;left:40px;right:40px;top:290px;font-size:72px;white-space:nowrap}.ab .bb__h--sq{position:absolute;left:72px;top:160px;font-size:58px;white-space:nowrap}.ab--bb .bb__shelf{top:520px}.ab--bb .bb__shelf--story{top:640px}.ab--bb .bb__shelf--sq{top:330px}.bb__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:22px;padding:26px;border-radius:34px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}.duo2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dp{display:grid;padding:20px 24px;border-radius:24px;background:rgba(24,46,114,.8);box-shadow:inset 0 0 0 2px var(--line)}.dp small{font-size:22px;font-weight:700;color:var(--r3)}.dp s{font-size:23px;color:var(--r3);margin-top:4px}.dp b{font-family:Anybody;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em}.dp span{font-size:20px;color:var(--r2);margin-top:6px}.dp--hi{background:var(--r);color:var(--v900)}.dp--hi small,.dp--hi s,.dp--hi span{color:var(--v600)}.bb__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.bb__foot .url{margin:0;font-size:23px}.bb__panel--story{left:64px;right:64px;bottom:76px;gap:26px;padding:34px}.bb__panel--story .dp b{font-size:92px}.bb__panel--story .dp small{font-size:25px}.bb__panel--story .dp span{font-size:22px}.bb__panel--story .cta{width:100%;font-size:34px;padding:24px 40px}.bb__panel--story .url{margin:0}.bb__panel--sq{bottom:44px;padding:20px;gap:16px;grid-template-columns:1fr auto;align-items:center}.bb__panel--sq .dp{padding:14px 18px}.bb__panel--sq .dp b{font-size:54px}.bb__panel--sq .dp span{display:none}.bb__panel--sq .dp small{font-size:18px}.bb__panel--sq .dp s{font-size:19px}.bb__panel--sq .cta{font-size:24px;padding:18px 24px}.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
 .shelf{position:absolute;left:-260px;right:-260px;display:grid;gap:26px;rotate:-6deg}
