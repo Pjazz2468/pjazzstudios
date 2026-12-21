@@ -80,19 +80,17 @@ Files: `12-vst-setup-feed.png`, `12-vst-setup-story.png`, `12-vst-setup-square.p
 8. **09-hire-pjazz.png**
    Song not in the catalogue? Hire Pjazz. Send the song, the key and the tempo, and get stems built for your team.
 
-## Main promo, final draft (with voice-over and music)
+## Main promo, final (with voice-over and music)
 
-`video3-main-promo-final.mp4`: 32 s, 1080×1920, H.264 and AAC, mixed to the loudness social platforms expect.
-Voice: ElevenLabs "Sulbyee – Nigerian Professional". Music: an original instrumental made with ElevenLabs Music.
-Both voice takes and the music bed are in `audio/`, in case you want to re-edit.
+`main-promo-final.mp4`: 28.5 s, 1080×1920, H.264 and AAC, mixed to the loudness social platforms expect.
+Voice: ElevenLabs "Chinedu – Warm Nigerian Ad Voice", in an upbeat advert read. Music: an original upbeat Afro-gospel instrumental made with ElevenLabs Music.
+Both voice takes and the music are in `audio/`.
 
-> Sunday is coming. The songs are ready… but are your stems?
-> No more jumping between platforms, or struggling to get your tracks ready.
-> With pjazzstudios, your music library is right in your pocket.
-> Change keys, adjust the speed, and run your entire set… even offline.
-> And this Christmas, enjoy our special offer!
-> The Standard Bundle for just two thousand naira, and the Premium Bundle for five thousand.
-> pjazzstudios. Everything you need, all in one place.
+> Stems for the songs you play on Sunday!
+> Get the stems for your favourite gospel songs, all on pjazzstudios.
+> Change the key in one tap. Adjust the speed. And run your whole set on stage, right from your phone… even offline!
+> And this Christmas, it's a special offer: the Standard Bundle for just two thousand naira, and the Premium Bundle for five thousand!
+> pjazzstudios. Your stems, your set, all in one place.
 
 ## Videos (1080×1920, 30 fps, H.264, no sound)
 
