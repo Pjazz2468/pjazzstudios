@@ -1,9 +1,12 @@
-/* pjazzstudios: loop cards and their player, shared by the /loops page and the buyer's library.
- * A loop is a drum or percussion groove: cover, title, description, BPM, time signature, package.
- * window.pjzLoops.card(loop, { tracks, buy, label }) -> html
- *   tracks: [{ name, url, download?, bytes? }]  (preview links on /loops, full files in the library)
- *   buy:    { href, text } button under the card (the /loops page), or nothing
- * window.pjzLoops.wire(root) -> play, pause and progress for every card inside root
+/* pjazzstudios: loop packs, shared by the /loops page and the buyer's library.
+ * A pack (Worship, Praise, Ariaria…) has one cover, a description and a package (Free, Standard, Premium).
+ * Each of its loops has its own name, BPM and time signature, and plays round and round until paused.
+ *
+ * window.pjzLoops.card(pack, loops, href)       -> a pack card for the grid
+ * window.pjzLoops.rows(loops, { download })      -> the list of loops in a pack (play, details, download)
+ * window.pjzLoops.libPack(pack)                  -> a whole pack for the library (header + rows + Download all)
+ * window.pjzLoops.wire(root, loopsFor)           -> play / pause / progress; loopsFor(packEl) returns that pack's loops
+ * loops: [{ name, bpm, timeSignature|time_signature, url, download?, bytes? }]
  */
 window.pjzLoops = (() => {
   'use strict';
@@ -14,45 +17,67 @@ window.pjzLoops = (() => {
   const SW_BG = ['#29388f', '#1d2768', '#34479f', '#22307a', '#2f3f96'];
 
   // covers keep a 3:2 frame so text printed on the artwork is not cut off
-  function cover(l, w) {
-    const m = String(l.cover || '').match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
-    return m ? `${m[1]}c_fill,g_center,ar_3:2,w_${w}/f_auto,q_auto/${m[2]}` : (l.cover || '');
+  function cover(p, w) {
+    const m = String(p.cover || '').match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
+    return m ? `${m[1]}c_fill,g_center,ar_3:2,w_${w}/f_auto,q_auto/${m[2]}` : (p.cover || '');
   }
-  const desc = (l) => String(l.notes || l.description || '').trim();
+  function art(p, w) {
+    const src = cover(p, w);
+    if (src) return `<img src="${esc(src)}" srcset="${esc(src)} 1x, ${esc(cover(p, w * 2))} 2x" alt="" loading="lazy" decoding="async">`;
+    const h = hash(p.title || '');
+    return `<div class="swatch" data-motif="${h % 4}" style="--sw-bg:${SW_BG[h % SW_BG.length]}" aria-hidden="true">${esc(p.title)}</div>`;
+  }
+  const desc = (p) => String(p.notes || p.description || '').trim();
   const sig = (l) => l.timeSignature || l.time_signature || '';
+  const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  function range(loops) {
+    const b = loops.map((l) => Number(l.bpm)).filter((n) => n > 0);
+    if (!b.length) return '';
+    const lo = Math.min(...b), hi = Math.max(...b);
+    return lo === hi ? `BPM - ${lo}` : `BPM - ${lo}–${hi}`;
+  }
+  const summary = (loops) => (loops.length ? [plural(loops.length, 'loop'), range(loops)].filter(Boolean).join(' · ') : 'Loops coming soon');
+  const tag = (p) => (PACK[p.tier] ? `<span class="lp-pack-tag lp-pack-tag--${esc(p.tier)}">${PACK[p.tier]}</span>` : '');
 
-  function card(l, { tracks = [], buy = null, label = 'preview' } = {}) {
-    const src = cover(l, 640);
-    const h = hash(l.title || '');
-    const art = src
-      ? `<img src="${esc(src)}" srcset="${esc(src)} 1x, ${esc(cover(l, 1200))} 2x" alt="" loading="lazy" decoding="async">`
-      : `<div class="swatch" data-motif="${h % 4}" style="--sw-bg:${SW_BG[h % SW_BG.length]}" aria-hidden="true">${esc(l.title)}</div>`;
-    const facts = [l.bpm && ['BPM', l.bpm], sig(l) && ['Time', sig(l)]].filter(Boolean);
-    const many = tracks.length > 1;
-    const what = label === 'preview' ? 'preview of ' : '';
+  function card(p, loops, href) {
     return `
-      <article class="loop" data-loop data-q="${esc(`${l.title} ${desc(l)}`.toLowerCase())}" data-tier="${esc(l.tier || '')}">
-        <div class="loop__art">
-          ${art}
-          ${tracks.length ? `<button type="button" class="loop__play" data-play="0" aria-label="Play ${what}${esc(l.title)}">${icon('play')}</button>` : ''}
-          <span class="loop__bar" aria-hidden="true"><i></i></span>
-        </div>
-        <div class="loop__body">
-          <div class="loop__top">
-            <h2 class="loop__title">${esc(l.title)}</h2>
-            ${PACK[l.tier] ? `<span class="loop__pack loop__pack--${esc(l.tier)}">${PACK[l.tier]}</span>` : ''}
-          </div>
-          ${facts.length ? `<dl class="loop__facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-          ${desc(l) ? `<p class="loop__desc">${esc(desc(l))}</p>` : ''}
-          ${many || tracks.some((t) => t.download) ? `<ol class="loop__parts">${tracks.map((t, i) => `
-            <li>
-              ${many ? `<button type="button" class="loop__part" data-play="${i}" aria-label="Play ${esc(t.name)}">${icon('play')}<span>${esc(t.name)}</span></button>` : `<span class="loop__file">${esc(t.name)}</span>`}
-              ${t.bytes ? `<small>${(t.bytes / 1048576).toFixed(1)} MB</small>` : ''}
-              ${t.download ? `<a class="btn btn--small" href="${esc(t.download)}" download>${icon('download')} Download</a>` : ''}
-            </li>`).join('')}</ol>` : ''}
-          ${!tracks.length ? `<p class="loop__wait">${label === 'preview' ? 'Preview coming soon.' : 'The audio for this loop is being uploaded. Check back soon.'}</p>` : ''}
-          ${buy ? `<a class="btn ${buy.ghost ? 'btn--ghost' : ''} loop__buy" href="${esc(buy.href)}">${esc(buy.text)}</a>` : ''}
-        </div>
+      <a class="lp-card" href="${esc(href)}" data-pack data-q="${esc(`${p.title} ${desc(p)} ${loops.map((l) => l.name).join(' ')}`.toLowerCase())}" data-tier="${esc(p.tier || '')}">
+        <span class="lp-card__art">${art(p, 640)}</span>
+        <span class="lp-card__body">
+          <span class="lp-card__top"><b class="lp-card__title">${esc(p.title)}</b>${tag(p)}</span>
+          <span class="lp-card__sum">${esc(summary(loops))}</span>
+          ${desc(p) ? `<span class="lp-card__desc">${esc(desc(p))}</span>` : ''}
+          <span class="lp-card__open">Open pack ${icon('arrow')}</span>
+        </span>
+      </a>`;
+  }
+
+  function rows(loops, { download = false, label = 'preview' } = {}) {
+    if (!loops.length) return `<p class="lp-wait">${label === 'preview' ? 'Loops are being added to this pack. Check back soon.' : 'The audio for this pack is being uploaded. Check back soon.'}</p>`;
+    return `<ol class="lp-rows">${loops.map((l, i) => {
+      const facts = [l.bpm && `BPM - ${l.bpm}`, sig(l)].filter(Boolean).join(' · ');
+      return `
+      <li class="lp-row" data-row="${i}">
+        ${l.url ? `<button type="button" class="lp-row__play" data-play="${i}" aria-label="Play ${label === 'preview' ? 'preview of ' : ''}${esc(l.name)}">${icon('play')}</button>` : `<span class="lp-row__play is-off" aria-hidden="true">${icon('play')}</span>`}
+        <span class="lp-row__t"><b>${esc(l.name)}</b>${facts ? `<small>${esc(facts)}</small>` : ''}</span>
+        ${download && l.download ? `<a class="btn btn--small lp-row__dl" href="${esc(l.download)}" download data-dl aria-label="Download ${esc(l.name)}">${icon('download')}<span>${l.bytes ? `${(l.bytes / 1048576).toFixed(1)} MB` : 'Download'}</span></a>` : ''}
+        <span class="lp-row__bar" aria-hidden="true"><i></i></span>
+      </li>`;
+    }).join('')}</ol>`;
+  }
+
+  function libPack(p) {
+    const loops = p.tracks || [];
+    const many = loops.filter((l) => l.download).length > 1;
+    return `
+      <article class="lp-lib" data-loop>
+        <header class="lp-lib__head">
+          <span class="lp-lib__art">${art(p, 320)}</span>
+          <span class="lp-lib__t"><b>${esc(p.title)}</b><small>${esc(summary(loops))}</small>${tag(p)}</span>
+          ${many ? `<button type="button" class="btn btn--small lp-lib__all" data-pack-dl>${icon('download')}<span>Download all</span></button>` : ''}
+        </header>
+        ${desc(p) ? `<p class="lp-lib__desc">${esc(desc(p))}</p>` : ''}
+        ${rows(loops, { download: true, label: 'full' })}
       </article>`;
   }
 
@@ -60,52 +85,61 @@ window.pjzLoops = (() => {
   const audio = new Audio();
   audio.loop = true;
   audio.preload = 'none';
-  let current = null; // { el, btn }
+  let current = null; // { row, btn, url }
   let raf = 0;
-
-  function paint() {
-    if (!current) return;
-    const bar = current.el.querySelector('.loop__bar i');
-    if (bar && audio.duration) bar.style.transform = `scaleX(${audio.currentTime / audio.duration})`;
-    raf = requestAnimationFrame(paint);
-  }
-  function setIcon(btn, playing) {
+  const setIcon = (btn, playing) => {
     const use = btn && btn.querySelector('use');
     if (use) use.setAttribute('href', `#i-${playing ? 'pause' : 'play'}`);
     if (btn) btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '').replace(/^(Play|Pause)/, playing ? 'Pause' : 'Play'));
+  };
+  function paint() {
+    if (!current) return;
+    const bar = current.row.querySelector('.lp-row__bar i');
+    if (bar && audio.duration) bar.style.transform = `scaleX(${audio.currentTime / audio.duration})`;
+    raf = requestAnimationFrame(paint);
   }
   function stop() {
     if (!current) return;
-    current.el.classList.remove('is-playing', 'is-loading');
-    current.el.querySelectorAll('[data-play]').forEach((b) => setIcon(b, false));
-    const bar = current.el.querySelector('.loop__bar i');
+    audio.pause();
+    current.row.classList.remove('is-playing', 'is-loading');
+    setIcon(current.btn, false);
+    const bar = current.row.querySelector('.lp-row__bar i');
     if (bar) bar.style.transform = 'scaleX(0)';
     cancelAnimationFrame(raf);
     current = null;
   }
-  audio.addEventListener('playing', () => { if (current) { current.el.classList.remove('is-loading'); current.el.classList.add('is-playing'); cancelAnimationFrame(raf); paint(); } });
-  audio.addEventListener('waiting', () => current && current.el.classList.add('is-loading'));
-  audio.addEventListener('error', () => { if (current) { current.el.classList.add('is-error'); stop(); } });
+  audio.addEventListener('playing', () => { if (current) { current.row.classList.remove('is-loading'); current.row.classList.add('is-playing'); cancelAnimationFrame(raf); paint(); } });
+  audio.addEventListener('waiting', () => current && current.row.classList.add('is-loading'));
+  audio.addEventListener('error', () => { if (current) { current.row.classList.add('is-error'); stop(); } });
 
-  function wire(root, tracksFor) {
-    root.addEventListener('click', (e) => {
+  function wire(root, loopsFor) {
+    root.addEventListener('click', async (e) => {
+      const dl = e.target.closest('[data-pack-dl]');
+      if (dl) {
+        // download every loop of the pack, one after another (the browser may ask to allow several downloads)
+        const links = [...dl.closest('[data-loop]').querySelectorAll('[data-dl]')];
+        const label = dl.querySelector('span');
+        dl.disabled = true;
+        for (const [i, a] of links.entries()) { label.textContent = `Downloading ${i + 1} of ${links.length}…`; a.click(); await new Promise((r) => setTimeout(r, 1200)); }
+        label.textContent = 'Download all'; dl.disabled = false;
+        return;
+      }
       const btn = e.target.closest('[data-play]');
       if (!btn) return;
-      const el = btn.closest('[data-loop]');
-      const t = tracksFor(el)[Number(btn.dataset.play)];
-      if (!t) return;
-      const same = current && current.el === el && current.url === t.url;
-      if (same && !audio.paused) { audio.pause(); el.classList.remove('is-playing'); el.querySelectorAll('[data-play]').forEach((b) => setIcon(b, false)); cancelAnimationFrame(raf); return; }
-      if (!same) { stop(); audio.src = t.url; }
-      current = { el, btn, url: t.url };
-      el.classList.remove('is-error');
-      el.classList.add('is-loading');
-      // the cover button and the part button both show the state
+      const pack = btn.closest('[data-loop]');
+      const row = btn.closest('.lp-row');
+      const l = (loopsFor(pack) || [])[Number(btn.dataset.play)];
+      if (!l || !l.url) return;
+      const same = current && current.row === row;
+      if (same && !audio.paused) { audio.pause(); row.classList.remove('is-playing'); setIcon(btn, false); cancelAnimationFrame(raf); return; }
+      if (!same) { stop(); audio.src = l.url; }
+      current = { row, btn, url: l.url };
+      row.classList.remove('is-error');
+      row.classList.add('is-loading');
       setIcon(btn, true);
-      if (btn.dataset.play === '0') el.querySelectorAll('[data-play="0"]').forEach((b) => setIcon(b, true));
       audio.play().catch(() => stop());
     });
   }
 
-  return { card, wire, cover, stop };
+  return { card, rows, libPack, wire, stop, art, cover, summary, range, tag, desc, PACK };
 })();

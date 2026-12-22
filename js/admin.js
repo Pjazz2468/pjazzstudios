@@ -179,14 +179,14 @@ const loopsSection = () => songsSection('loop');
 async function songsSection(kind = 'stem') {
   const loop = kind === 'loop';
   const tiers = loop ? LOOP_TIERS : TIERS;
-  const songs = must(await sb.from('songs').select('id,slug,title,artist,cover,tier,price,bpm,time_signature,published,sort,tracks(count)').eq('kind', kind).order('sort').order('created_at'));
+  const songs = must(await sb.from('songs').select(loop ? 'id,slug,title,cover,tier,published,sort,tracks(bpm)' : 'id,slug,title,artist,cover,tier,price,published,sort,tracks(count)').eq('kind', kind).order('sort').order('created_at'));
   const { data: st } = await sb.from('settings').select('default_song_price').maybeSingle();
   const alone = (s) => Number.isInteger(s.price) ? naira(s.price) : (s.tier !== 'custom' && Number.isInteger(st?.default_song_price)) ? `${naira(st.default_song_price)} (default)` : '';
   view.innerHTML = `
     <div class="adm-head">
       ${loop
-        ? `<div><h1 class="adm-h1">Loops</h1><p class="adm-muted">${songs.length} loop${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. <b>Package</b> decides which package includes a loop: Free pack loops are in every package, Standard loops are in Standard and Premium.</p></div>
-      <button class="btn" type="button" data-new-song>${icon('plus')} Add a loop</button>`
+        ? `<div><h1 class="adm-h1">Loop packs</h1><p class="adm-muted">${songs.length} pack${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. Each pack has one cover and holds its loops. <b>Package</b> decides which package includes a pack: Free pack loops are in every package, Standard loops are in Standard and Premium.</p></div>
+      <button class="btn" type="button" data-new-song>${icon('plus')} Add a loop pack</button>`
         : `<div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. <b>Bundle</b> decides which bundle includes a song. Any song with a price on its own (or the default single-song price) is also sold alone in the Custom Arena.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a song</button>`}
     </div>
@@ -194,12 +194,12 @@ async function songsSection(kind = 'stem') {
       <li class="adm-row" data-id="${s.id}">
         <span class="adm-row__thumb">${s.cover ? `<img src="${esc(thumbUrl(s.cover))}" alt="" loading="lazy">` : ''}</span>
         <span class="adm-row__main"><b>${esc(s.title)}</b><small>${loop
-          ? [s.bpm && `${s.bpm} BPM`, s.time_signature, `${s.tracks[0]?.count || 0} audio file${s.tracks[0]?.count === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+          ? (() => { const b = s.tracks.map((t) => t.bpm).filter(Boolean); const r = b.length ? (Math.min(...b) === Math.max(...b) ? `BPM - ${b[0]}` : `BPM - ${Math.min(...b)}–${Math.max(...b)}`) : ''; return [`${s.tracks.length} loop${s.tracks.length === 1 ? '' : 's'}`, r].filter(Boolean).join(' · '); })()
           : `${esc(s.artist || '—')} · ${s.tracks[0]?.count || 0} tracks · ${alone(s) ? `alone ${alone(s)}` : s.tier === 'custom' ? '<b class="adm-warn">needs a price</b>' : 'bundle only'}`}</small></span>
         <select data-tier aria-label="${loop ? 'Package' : 'Bundle'} for ${esc(s.title)}">${tiers.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <label class="adm-switch"><input type="checkbox" data-published ${s.published ? 'checked' : ''}><span>Live</span></label>
         <span class="adm-row__order"><button type="button" class="adm-icon" data-move="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-move="1" aria-label="Move down" ${i === songs.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
-        <a class="adm-icon" href="${loop ? `/loops?q=${encodeURIComponent(s.title)}` : `/song?s=${esc(s.slug)}`}" target="_blank" rel="noopener" aria-label="View ${esc(s.title)} on the site">${icon('eye')}</a>
+        <a class="adm-icon" href="${loop ? `/loops#pack/${esc(s.slug)}` : `/song?s=${esc(s.slug)}`}" target="_blank" rel="noopener" aria-label="View ${esc(s.title)} on the site">${icon('eye')}</a>
         <button type="button" class="btn btn--small" data-edit>${icon('edit')} Edit</button>
       </li>`).join('')}
     </ul>`;
@@ -312,45 +312,42 @@ async function songEditor(id, newKind = 'stem') {
   }
 }
 
-/* A loop is a drum or percussion groove: no artist, key or reference, just its details and audio. */
+/* A loop pack: one cover, description and package; each audio file in it is a loop with its own BPM and time signature. */
 function loopEditor(id, s, tracks) {
   view.innerHTML = `
     <div class="adm-head">
-      <div><button type="button" class="link adm-back" data-back>${icon('back')} All loops</button><h1 class="adm-h1">${id ? esc(s.title) : 'New loop'}</h1></div>
-      ${id ? `<a class="btn btn--ghost" href="/loops?q=${encodeURIComponent(s.title)}" target="_blank" rel="noopener">${icon('eye')} View on site</a>` : ''}
+      <div><button type="button" class="link adm-back" data-back>${icon('back')} All loop packs</button><h1 class="adm-h1">${id ? esc(s.title) : 'New loop pack'}</h1></div>
+      ${id ? `<a class="btn btn--ghost" href="/loops#pack/${esc(s.slug)}" target="_blank" rel="noopener">${icon('eye')} View on site</a>` : ''}
     </div>
     <form class="adm-card adm-form" data-song-form novalidate>
       <div class="adm-grid">
-        ${field('Title', `<input name="title" required maxlength="200" value="${esc(s.title)}">`)}
-        ${field('Package', `<select name="tier">${LOOP_TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`, '(which package includes it)')}
-        ${field('Tempo (BPM)', `<input name="bpm" type="number" min="20" max="300" value="${s.bpm ?? ''}">`)}
-        ${field('Time signature', `<input name="time_signature" maxlength="8" placeholder="e.g. 4/4 or 6/8" value="${esc(s.time_signature || '')}">`)}
+        ${field('Pack name', `<input name="title" required maxlength="200" placeholder="e.g. Worship Loop Pack" value="${esc(s.title)}">`)}
+        ${field('Package', `<select name="tier">${LOOP_TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`, '(which package includes this pack)')}
         ${field('Cover picture', `<input name="cover" type="url" placeholder="https://res.cloudinary.com/…" value="${esc(s.cover)}">`, '(link, or upload below)')}
         <div class="field"><span class="adm-label">Upload a cover</span><input type="file" accept="image/*" data-cover-file></div>
       </div>
-      ${field('Description', `<textarea name="notes" rows="4" maxlength="2000" placeholder="What the loop is and how to use it, e.g. a bright highlife groove for praise">${esc(s.notes || '')}</textarea>`)}
+      ${field('Description', `<textarea name="notes" rows="4" maxlength="2000" placeholder="What the pack is and how to use it, e.g. slow 6/8 grooves for worship">${esc(s.notes || '')}</textarea>`)}
       <label class="adm-check"><input type="checkbox" name="published" ${s.published ? 'checked' : ''}> Live on the site</label>
       <div class="adm-actions">
-        <button class="btn btn--big" type="submit">Save loop</button>
-        ${id ? `<button class="btn btn--ghost adm-danger" type="button" data-delete>${icon('trash')} Delete loop</button>` : ''}
+        <button class="btn btn--big" type="submit">Save pack</button>
+        ${id ? `<button class="btn btn--ghost adm-danger" type="button" data-delete>${icon('trash')} Delete pack</button>` : ''}
       </div>
     </form>
-    ${id ? tracksPanel(id, tracks, true) : `<p class="adm-muted">Save the loop first, then add its audio.</p>`}`;
+    ${id ? tracksPanel(id, tracks, true) : `<p class="adm-muted">Save the pack first, then add its loops.</p>`}`;
 
   $('[data-back]').addEventListener('click', () => show('loops'));
   $('[data-cover-file]').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { toast('Uploading cover…'); $('[name=cover]').value = await uploadPublic(f, 'covers'); toast('Cover uploaded. Save the loop to keep it.'); } catch (ex) { toast(ex.message, true); }
+    try { toast('Uploading cover…'); $('[name=cover]').value = await uploadPublic(f, 'covers'); toast('Cover uploaded. Save the pack to keep it.'); } catch (ex) { toast(ex.message, true); }
   });
   const form = $('[data-song-form]');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     const title = String(f.get('title')).trim();
-    if (!title) return toast('Give the loop a title.', true);
+    if (!title) return toast('Give the pack a name.', true);
     const row = {
       kind: 'loop', title, cover: String(f.get('cover')).trim(), tier: f.get('tier'),
-      bpm: f.get('bpm') ? Number(f.get('bpm')) : null, time_signature: String(f.get('time_signature')).trim(),
       notes: String(f.get('notes')).trim(), published: f.get('published') === 'on',
       // a loop has none of these
       artist: '', song_key: '', youtube_id: '', youtube_start: 0, reference_audio: '', lineup: [], price: null, cover_trim: false,
@@ -362,17 +359,17 @@ function loopEditor(id, s, tracks) {
         const { count } = await sb.from('songs').select('id', { count: 'exact', head: true }).eq('kind', 'loop');
         saved = must(await sb.from('songs').insert({ ...row, slug: await freeSlug('songs', title), sort: count || 0 }).select().single());
       }
-      toast('Loop saved.');
+      toast('Pack saved.');
       if (!id) songEditor(saved.id);
     } catch (ex) { toast(ex.message, true); }
   });
   if (id) {
     $('[data-delete]').addEventListener('click', async () => {
-      if (!confirm(`Delete “${s.title}” and its audio? This can’t be undone.`)) return;
+      if (!confirm(`Delete the “${s.title}” pack and its ${tracks.length} loop${tracks.length === 1 ? '' : 's'}? This can’t be undone.`)) return;
       try {
         for (const t of tracks) await deleteTrack(t);
         must(await sb.from('songs').delete().eq('id', id));
-        toast('Loop deleted.'); show('loops');
+        toast('Pack deleted.'); show('loops');
       } catch (ex) { toast(ex.message, true); }
     });
     wireTracks(id, tracks);
@@ -392,20 +389,22 @@ function tracksPanel(songId, tracks, loop = false) {
   return `
     <section class="adm-card">
       <div class="adm-head adm-head--small">
-        <div><h2 class="adm-h2">${loop ? 'Loop audio' : 'Stem tracks'}</h2><p class="adm-muted">${loop
-          ? 'Pick the loop’s audio file. A pack with several grooves can have one file each (name them “01 Groove A.mp3”, “02 Fill.mp3” to set the order).'
+        <div><h2 class="adm-h2">${loop ? 'Loops in this pack' : 'Stem tracks'}</h2><p class="adm-muted">${loop
+          ? 'One audio file per loop; select several at once (name them “01 Groove A.mp3”, “02 Fill.mp3” to set the order). Then give each loop its BPM and time signature; they save as you type.'
           : 'Pick one MP3 per track; select several at once for a multi-track song (name them “01 Keys.mp3”, “02 Bass.mp3” to set the order).'} The full file stays private for buyers; visitors get an automatic preview. <span data-storage-note></span></p></div>
-        <label class="btn">${icon('upload')} ${loop ? 'Add audio' : 'Add tracks'}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-track-files hidden></label>
+        <label class="btn">${icon('upload')} ${loop ? 'Add loops' : 'Add tracks'}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-track-files hidden></label>
       </div>
       <ul class="adm-progress" data-progress></ul>
       <ul class="adm-list adm-list--tracks" data-tracks>${tracks.map((t, i) => `
         <li class="adm-row" data-tid="${t.id}">
-          <input class="adm-row__name" value="${esc(t.name)}" aria-label="Track name" data-tname>
+          <input class="adm-row__name" value="${esc(t.name)}" aria-label="${loop ? 'Loop' : 'Track'} name" data-tname>
+          ${loop ? `<span class="adm-loopfacts"><label class="adm-mini"><span>BPM</span><input class="adm-row__num" type="number" min="20" max="300" inputmode="numeric" placeholder="e.g. 72" value="${t.bpm ?? ''}" aria-label="BPM of ${esc(t.name)}" data-tbpm></label>
+          <label class="adm-mini"><span>Time</span><input class="adm-row__sig" maxlength="8" placeholder="4/4" value="${esc(t.time_signature || '')}" aria-label="Time signature of ${esc(t.name)}" data-tts></label></span>` : ''}
           <span class="adm-pill${t.preview_path ? '' : ' is-off'}">${t.preview_path ? 'Preview ready' : 'No preview'}</span>
           <span class="adm-pill is-off">${t.storage === 'cloudinary' ? 'Cloudinary' : 'Site storage'}${t.bytes ? ` · ${(t.bytes / 1048576).toFixed(1)} MB` : ''}</span>
           <span class="adm-row__order"><button type="button" class="adm-icon" data-tmove="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-tmove="1" aria-label="Move down" ${i === tracks.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
           <button type="button" class="adm-icon adm-danger" data-tdel aria-label="Delete ${esc(t.name)}">${icon('trash')}</button>
-        </li>`).join('') || '<li class="adm-muted adm-none">No tracks yet.</li>'}
+        </li>`).join('') || `<li class="adm-muted adm-none">${loop ? 'No loops yet.' : 'No tracks yet.'}</li>`}
       </ul>
     </section>`;
 }
@@ -417,9 +416,17 @@ function wireTracks(songId, tracks) {
     n.textContent = st.cloudinary ? `New uploads go to Cloudinary (${st.cloudName}).` : st.cloudinaryError ? `${st.cloudinaryError} New uploads go to site storage meanwhile.` : 'New uploads go to the site’s own storage.';
   });
   list.addEventListener('change', async (e) => {
-    if (!e.target.matches('[data-tname]')) return;
-    const id = e.target.closest('[data-tid]').dataset.tid;
-    try { must(await sb.from('tracks').update({ name: e.target.value.trim() || 'Track' }).eq('id', id)); toast('Track renamed.'); } catch (ex) { toast(ex.message, true); }
+    const li = e.target.closest('[data-tid]'); if (!li) return;
+    const id = li.dataset.tid;
+    try {
+      if (e.target.matches('[data-tname]')) { must(await sb.from('tracks').update({ name: e.target.value.trim() || 'Track' }).eq('id', id)); toast('Name saved.'); }
+      if (e.target.matches('[data-tbpm]')) {
+        const v = e.target.value === '' ? null : Math.round(Number(e.target.value));
+        if (v != null && !(v >= 20 && v <= 300)) return toast('BPM should be between 20 and 300.', true);
+        must(await sb.from('tracks').update({ bpm: v }).eq('id', id)); toast('BPM saved.');
+      }
+      if (e.target.matches('[data-tts]')) { must(await sb.from('tracks').update({ time_signature: e.target.value.trim() }).eq('id', id)); toast('Time signature saved.'); }
+    } catch (ex) { toast(ex.message, true); }
   });
   list.addEventListener('click', async (e) => {
     const li = e.target.closest('[data-tid]'); if (!li) return;

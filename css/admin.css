@@ -127,3 +127,17 @@
 
 .adm-dev { display: block; margin-top: 4px; }
 .adm-linkbtn { margin-left: .4em; padding: 0; border: 0; background: none; color: var(--resist); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* loop packs: each loop's BPM and time signature beside its name */
+.adm-row__num { width: 84px; }
+.adm-row__sig { width: 72px; }
+.adm-row__num, .adm-row__sig { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--vat-900); color: var(--resist); font: inherit; }
+
+.adm-list--tracks .adm-row:has(.adm-loopfacts) { grid-template-columns: minmax(0, 1fr) auto auto auto auto auto; }
+.adm-loopfacts { display: flex; gap: 8px; }
+.adm-mini { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--resist-3); }
+.adm-list--tracks .adm-pill { justify-self: start; }
+@media (max-width: 760px) {
+  .adm-list--tracks .adm-row:has(.adm-loopfacts) { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-loopfacts { grid-column: 1 / -1; }
+}

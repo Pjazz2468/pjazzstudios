@@ -77,7 +77,7 @@
         ${d.songs.length > 3 ? `<label class="al-search">${icon('search')}<input type="search" placeholder="Search your songs" value="${esc(query)}" data-q aria-label="Search your songs" autocomplete="off"></label>` : ''}
         <div class="al-seg" role="tablist" aria-label="Show">
           ${d.songs.length || !loops.length ? `<button type="button" role="tab" data-filter="all" aria-selected="${filter === 'all'}">${loops.length ? 'Songs' : 'All'} <span>${d.songs.length}</span></button>` : ''}
-          ${loops.length ? `<button type="button" role="tab" data-filter="loops" aria-selected="${filter === 'loops'}">Loops <span>${loops.length}</span></button>` : ''}
+          ${loops.length ? `<button type="button" role="tab" data-filter="loops" aria-selected="${filter === 'loops'}">Loop packs <span>${loops.length}</span></button>` : ''}
           ${hasStems ? `<button type="button" role="tab" data-filter="saved" aria-selected="${filter === 'saved'}">Saved for stage <span>${savedCount}</span></button>` : ''}
           ${dl.length || d.install ? `<button type="button" role="tab" data-filter="downloads" aria-selected="${filter === 'downloads'}">Downloads <span>${dl.length + (d.install ? 1 : 0)}</span></button>` : ''}
         </div>
@@ -115,8 +115,8 @@
     }
     const q = query.trim().toLowerCase();
     if (filter === 'loops') {
-      const loops = (d.loops || []).filter((l) => !q || `${l.title} ${l.notes || ''}`.toLowerCase().includes(q));
-      body.innerHTML = loops.length ? `<div class="loops al-loops">${loops.map((l) => window.pjzLoops.card(l, { tracks: l.tracks || [], label: 'full' })).join('')}</div>` : `<p class="al-none">No loops match that search.</p>`;
+      const loops = (d.loops || []).filter((l) => !q || `${l.title} ${l.notes || ''} ${(l.tracks || []).map((t) => t.name).join(' ')}`.toLowerCase().includes(q));
+      body.innerHTML = loops.length ? `<div class="lp-libs al-loops">${loops.map((l) => window.pjzLoops.libPack(l)).join('')}</div>` : `<p class="al-none">No loop packs match that search.</p>`;
       const box = body.querySelector('.al-loops');
       if (box) window.pjzLoops.wire(box, (el) => (loops[[...box.children].indexOf(el)] || {}).tracks || []);
       return;

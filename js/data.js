@@ -2,7 +2,8 @@
  * Reads the live catalogue from Supabase with the publishable key; if that fails,
  * falls back to the JSON snapshot in /data so the shop never shows an empty page.
  * window.pjzLoad() -> Promise<{ bundles, stems, loops, site, settings, source }>
- * stems.songs holds songs only; loops (drum and percussion loops) come separately in `loops`.
+ * stems.songs holds songs only; loop packs (drum and percussion loops) come separately in `loops`,
+ * each with its loops in `loops[i].loops` ({ name, bpm, timeSignature, url }).
  */
 /* What to call the buyer's device in copy: phone, tablet or computer */
 window.pjzDevice = (() => {
@@ -46,7 +47,7 @@ window.pjzLibraryFetch = (token, init = {}) => {
       rest('settings?select=*'),
       rest('bundles?select=*&order=sort'),
       rest('songs?select=*&published=is.true&order=sort,created_at'),
-      rest('tracks?select=id,song_id,name,sort,preview_path&order=sort'),
+      rest('tracks?select=id,song_id,name,sort,preview_path,bpm,time_signature&order=sort'),
     ]);
     const s = settingsRows[0] || {};
     const entry = (x) => {
@@ -57,6 +58,8 @@ window.pjzLibraryFetch = (token, init = {}) => {
         key: x.song_key, bpm: x.bpm, timeSignature: x.time_signature, lineup: x.lineup || [], notes: x.notes,
         kind: x.kind || 'stem', tier: x.tier, price: x.price, stems: t.length || null,
         tracks: t.filter((tr) => tr.preview_path).map((tr) => ({ name: tr.name, url: previewUrl(tr.preview_path) })),
+        // a loop pack lists every loop in it, with or without a preview
+        loops: x.kind === 'loop' ? t.map((tr) => ({ name: tr.name, bpm: tr.bpm, timeSignature: tr.time_signature || '', url: previewUrl(tr.preview_path) })) : undefined,
         preview: '',
       };
     };

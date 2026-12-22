@@ -119,9 +119,9 @@
       </div></section>` : ''}
       ${loops.length ? `
       <section class="lib-sec"><div class="wrap">
-        <h2 class="sp-h">Your loops</h2>
+        <h2 class="sp-h">Your loop packs</h2>
         <p class="sp-notes">Press play to hear a loop go round, or download it for your session.</p>
-        <div class="loops lib-loops" data-lib-loops>${loops.map((l) => window.pjzLoops.card(l, { tracks: l.tracks || [], label: 'full' })).join('')}</div>
+        <div class="lp-libs" data-lib-loops>${loops.map((l) => window.pjzLoops.libPack(l)).join('')}</div>
       </div></section>` : ''}
       ${(d.devices || []).length ? `<section class="lib-sec lib-devices"><div class="wrap"><h2 class="sp-h">Devices</h2><div data-devices>${window.pjzDevices.list(d)}</div></div></section>` : ''}
       ${help ? `<p class="wrap lib-help">Something missing? <a class="link" href="${esc(help)}" target="_blank" rel="noopener">Message Pjazz on WhatsApp</a>.</p>` : ''}`;

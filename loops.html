@@ -76,36 +76,39 @@
 </header>
 
 <main id="main" class="songpage stemspage loopspage">
-  <section class="sp-hero cloth cloth--oniko-sparse stems-hero">
-    <div class="wrap">
-      <h1 class="sp-title">Loops</h1>
-      <p class="stems-lede">Drum and percussion loops by Pjazz. Press play to hear a loop, check its tempo and time signature, then get it in one of the packages.</p>
-      <div class="catalogue__tools stems-tools" data-tools hidden>
-        <label class="search">
-          <span class="sr-only">Search loops</span>
-          <svg aria-hidden="true"><use href="#i-search"/></svg>
-          <input type="search" placeholder="Search a loop" data-search autocomplete="off">
-        </label>
-        <div class="filters" role="radiogroup" aria-label="Filter by package" data-filters hidden></div>
+  <div data-list-view>
+    <section class="sp-hero cloth cloth--oniko-sparse stems-hero">
+      <div class="wrap">
+        <h1 class="sp-title">Loops</h1>
+        <p class="stems-lede">Drum and percussion loop packs by Pjazz. Open a pack to hear every loop in it, with its tempo and time signature, then get it in one of the packages.</p>
+        <div class="catalogue__tools stems-tools" data-tools hidden>
+          <label class="search">
+            <span class="sr-only">Search loop packs</span>
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" placeholder="Search a pack or loop" data-search autocomplete="off">
+          </label>
+          <div class="filters" role="radiogroup" aria-label="Filter by package" data-filters hidden></div>
+        </div>
       </div>
-    </div>
-  </section>
-  <div class="seam" aria-hidden="true"></div>
-  <section class="stems-list">
-    <div class="wrap">
-      <p class="catalogue__count" aria-live="polite" data-count></p>
-      <div class="loops" data-loops></div>
-      <div class="empty" data-empty hidden>
-        <p data-empty-msg></p>
-        <p><a class="btn" href="/hire">Ask Pjazz for a loop</a></p>
+    </section>
+    <div class="seam" aria-hidden="true"></div>
+    <section class="stems-list">
+      <div class="wrap">
+        <p class="catalogue__count" aria-live="polite" data-count></p>
+        <div class="lp-grid" data-packs></div>
+        <div class="empty" data-empty hidden>
+          <p data-empty-msg></p>
+          <p><a class="btn" href="/hire">Ask Pjazz for a loop</a></p>
+        </div>
+        <div class="stems-foot" data-foot hidden>
+          <p>Loop packs come in the packages, together with the stems.</p>
+          <div class="stems-foot__buy" data-foot-buy></div>
+          <p class="stems-foot__ask">Looking for a groove that isn’t here? <a class="link" href="/hire">Ask Pjazz</a>.</p>
+        </div>
       </div>
-      <div class="stems-foot" data-foot hidden>
-        <p>Loops come in the packages, together with the stems.</p>
-        <div class="stems-foot__buy" data-foot-buy></div>
-        <p class="stems-foot__ask">Looking for a groove that isn’t here? <a class="link" href="/hire">Ask Pjazz</a>.</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
+  <div data-pack-view hidden></div>
 </main>
 
 <footer class="foot">

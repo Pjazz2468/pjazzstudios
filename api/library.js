@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     const owned = [...lib.songs, ...lib.loops];
     const songIds = owned.map((s) => s.id);
     const tracks = songIds.length
-      ? await db.select('tracks', `select=song_id,name,sort,file_path,storage,bytes&song_id=${inList(songIds)}&file_path=neq.&order=sort`)
+      ? await db.select('tracks', `select=song_id,name,sort,file_path,storage,bytes,bpm,time_signature&song_id=${inList(songIds)}&file_path=neq.&order=sort`)
       : [];
     // site-storage tracks: one batch of signed links (6 hours)
     const local = tracks.filter((t) => t.storage !== 'cloudinary');
@@ -42,11 +42,11 @@ export default async function handler(req, res) {
         const format = (t.file_path.split('.').pop() || 'mp3').toLowerCase();
         if (t.storage === 'cloudinary') {
           if (!cldReady()) return null;
-          return { name: t.name, url: playUrl(t.file_path), download: downloadUrl(t.file_path), bytes: t.bytes };
+          return { name: t.name, url: playUrl(t.file_path), download: downloadUrl(t.file_path), bytes: t.bytes, bpm: t.bpm, time_signature: t.time_signature };
         }
         const url = signed[t.file_path];
         if (!url) return null;
-        return { name: t.name, url, download: `${url}&download=${encodeURIComponent(fileName(s, t, format))}`, bytes: t.bytes };
+        return { name: t.name, url, download: `${url}&download=${encodeURIComponent(fileName(s, t, format))}`, bytes: t.bytes, bpm: t.bpm, time_signature: t.time_signature };
       }).filter(Boolean);
     }
     res.setHeader('X-Robots-Tag', 'noindex');

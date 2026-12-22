@@ -394,7 +394,8 @@
     return [...songs, ...loops];
   }
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-  const subOf = (x) => x.kind === 'loop' ? ['Loop', x.bpm && `${x.bpm} BPM`, x.timeSignature].filter(Boolean).join(' · ') : (x.artist || '');
+  const packLoops = (x) => (x.loops || []).length;
+  const subOf = (x) => x.kind === 'loop' ? (packLoops(x) ? `Loop pack · ${plural(packLoops(x), 'loop')}` : 'Loop pack · coming soon') : (x.artist || '');
   const hasPreview = (x) => (x.tracks || []).some((t) => t && t.url);
   function art(x, w) {
     if (x.cover) return `<img src="${esc(coverUrl(x, w))}" srcset="${esc(coverUrl(x, w))} 1x, ${esc(coverUrl(x, w * 2))} 2x" alt="" loading="lazy" decoding="async">`;
@@ -417,7 +418,7 @@
     box.innerHTML = `
       <div class="bp__head">
         <h3 class="bp__title">What’s inside</h3>
-        <p class="bp__count">${[songs && plural(songs, 'song'), loops && plural(loops, 'loop')].filter(Boolean).join(' · ')}</p>
+        <p class="bp__count">${[songs && plural(songs, 'song'), loops && `${plural(loops, 'loop pack')} (${plural(inside.filter((x) => x.kind === 'loop').reduce((t, x) => t + packLoops(x), 0), 'loop')})`].filter(Boolean).join(' · ')}</p>
       </div>
       ${only ? `<p class="bp__note">${icon('stitch')} ${plural(only, 'song')} you only get in Premium</p>` : ''}
       <ul class="bp__strip" aria-label="Songs and loops in this bundle">${strip.map(([x, i]) => `
@@ -432,7 +433,7 @@
   }
 
   function card(x, i, id) {
-    const tag = id === 'premium' && x.tier === 'premium' ? '<em class="bp-card__tag">Premium only</em>' : x.kind === 'loop' ? '<em class="bp-card__tag">Loop</em>' : '';
+    const tag = id === 'premium' && x.tier === 'premium' ? '<em class="bp-card__tag">Premium only</em>' : x.kind === 'loop' ? '<em class="bp-card__tag">Loop pack</em>' : '';
     const inner = `<span class="bp-card__art">${art(x, 320)}${tag}${hasPreview(x) ? `<span class="bp-card__btn">${icon('play')}</span><i class="bp-card__bar"></i>` : ''}</span>
       <b>${esc(x.title)}</b><small>${esc(subOf(x))}</small>`;
     return hasPreview(x)
@@ -444,7 +445,7 @@
     const list = $('[data-bp-list]');
     const want = q.trim().toLowerCase();
     const id = tier;
-    const rows = (kind) => inside.map((x, i) => [x, i]).filter(([x]) => x.kind === kind && (!want || `${x.title} ${x.artist || ''}`.toLowerCase().includes(want)));
+    const rows = (kind) => inside.map((x, i) => [x, i]).filter(([x]) => x.kind === kind && (!want || `${x.title} ${x.artist || ''} ${(x.loops || []).map((l) => l.name).join(' ')}`.toLowerCase().includes(want)));
     const group = (kind, label) => {
       const r = rows(kind);
       return r.length ? `<h4 class="bp__group">${label} <span>${r.length}</span></h4><ul class="bp__rows">${r.map(([x, i]) => `
@@ -454,7 +455,7 @@
           ${hasPreview(x) ? `<button type="button" class="bp-row__play" data-bp-play="${i}" aria-label="Play preview of ${esc(x.title)}">${icon('play')}</button>` : ''}
         </li>`).join('')}</ul>` : '';
     };
-    const body = group('song', 'Songs') + group('loop', 'Loops');
+    const body = group('song', 'Songs') + group('loop', 'Loop packs');
     list.querySelector('[data-bp-rows]').innerHTML = body || `<p class="bp__none">Nothing matches “${esc(q)}”.</p>`;
     bpPaint(true);
   }
@@ -479,7 +480,7 @@
   });
   $('[data-bp]').addEventListener('input', (e) => { if (e.target.matches('[data-bp-q]')) renderList(e.target.value); });
 
-  /* preview player: a song's preview tracks start together, so the whole arrangement is heard */
+  /* preview player: a song's preview tracks start together, so the whole arrangement is heard; a loop pack plays its first loop */
   let bpAudio = [], bpIdx = -1, bpRaf = 0;
   function bpStop() {
     bpAudio.forEach((a) => { a.pause(); a.removeAttribute('src'); a.load(); });
@@ -491,7 +492,8 @@
     if (bpIdx === i) return bpStop();
     bpStop(); stopAudio();
     const x = inside[i];
-    const urls = (x.tracks || []).map((t) => t && t.url).filter(Boolean);
+    // a song's stems play together; a loop pack plays its first loop (its loops are different grooves)
+    const urls = (x.tracks || []).map((t) => t && t.url).filter(Boolean).slice(0, x.kind === 'loop' ? 1 : undefined);
     if (!urls.length) return;
     bpIdx = i;
     bpAudio = urls.map((u) => { const a = new Audio(); a.preload = 'auto'; a.src = u; a.loop = x.kind === 'loop'; return a; });
