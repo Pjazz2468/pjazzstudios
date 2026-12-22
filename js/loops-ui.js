@@ -69,15 +69,19 @@ window.pjzLoops = (() => {
   function libPack(p) {
     const loops = p.tracks || [];
     const many = loops.filter((l) => l.download).length > 1;
+    const drive = /^https:\/\//.test(p.download || '') ? p.download : '';
     return `
       <article class="lp-lib" data-loop>
         <header class="lp-lib__head">
           <span class="lp-lib__art">${art(p, 320)}</span>
-          <span class="lp-lib__t"><b>${esc(p.title)}</b><small>${esc(summary(loops))}</small>${tag(p)}</span>
-          ${many ? `<button type="button" class="btn btn--small lp-lib__all" data-pack-dl>${icon('download')}<span>Download all</span></button>` : ''}
+          <span class="lp-lib__t"><b>${esc(p.title)}</b><small>${esc(loops.length || !drive ? summary(loops) : 'Whole pack on Drive')}</small>${tag(p)}</span>
+          ${many || drive ? `<span class="lp-lib__acts">
+            ${drive ? `<a class="btn btn--small lp-lib__drive" href="${esc(drive)}" target="_blank" rel="noopener">${icon('download')}<span>Download from Drive</span></a>` : ''}
+            ${many ? `<button type="button" class="btn btn--small ${drive ? 'btn--ghost' : ''} lp-lib__all" data-pack-dl>${icon('download')}<span>Download all</span></button>` : ''}
+          </span>` : ''}
         </header>
         ${desc(p) ? `<p class="lp-lib__desc">${esc(desc(p))}</p>` : ''}
-        ${rows(loops, { download: true, label: 'full' })}
+        ${loops.length || !drive ? rows(loops, { download: true, label: 'full' }) : ''}
       </article>`;
   }
 

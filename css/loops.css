@@ -82,5 +82,12 @@
   .lp-row__dl span { display: none; }
   .lp-row__dl { width: 40px; padding: 0; justify-content: center; }
   .lp-lib__head { grid-template-columns: 96px minmax(0, 1fr); }
-  .lp-lib__all { grid-column: 1 / -1; justify-content: center; }
 }
+
+.lp-lib__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.lp-lib__drive svg { width: 1em; height: 1em; }
+@media (max-width: 640px) {
+  .lp-lib__acts { grid-column: 1 / -1; justify-content: stretch; }
+  .lp-lib__acts .btn { flex: 1 1 auto; justify-content: center; }
+}
+.lp-lib__art .swatch { padding: 12% 8% 6%; --sw-fs: .8rem; --sw-size: 22px; }

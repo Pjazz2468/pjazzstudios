@@ -234,7 +234,7 @@ async function songEditor(id, newKind = 'stem') {
   const s = id ? must(await sb.from('songs').select('*').eq('id', id).single()) : { kind: newKind, title: '', artist: '', tier: newKind === 'loop' ? 'free' : 'standard', published: true, lineup: [], cover_trim: false, youtube_id: '', youtube_start: 0 };
   const tracks = id ? must(await sb.from('tracks').select('*').eq('song_id', id).order('sort')) : [];
   const dl = id ? await deliverable('song', id) : '';
-  if ((s.kind || 'stem') === 'loop') return loopEditor(id, s, tracks);
+  if ((s.kind || 'stem') === 'loop') return loopEditor(id, s, tracks, dl);
   view.innerHTML = `
     <div class="adm-head">
       <div><button type="button" class="link adm-back" data-back>${icon('back')} All songs</button><h1 class="adm-h1">${id ? esc(s.title) : 'New song'}</h1></div>
@@ -313,7 +313,7 @@ async function songEditor(id, newKind = 'stem') {
 }
 
 /* A loop pack: one cover, description and package; each audio file in it is a loop with its own BPM and time signature. */
-function loopEditor(id, s, tracks) {
+function loopEditor(id, s, tracks, dl = '') {
   view.innerHTML = `
     <div class="adm-head">
       <div><button type="button" class="link adm-back" data-back>${icon('back')} All loop packs</button><h1 class="adm-h1">${id ? esc(s.title) : 'New loop pack'}</h1></div>
@@ -327,6 +327,7 @@ function loopEditor(id, s, tracks) {
         <div class="field"><span class="adm-label">Upload a cover</span><input type="file" accept="image/*" data-cover-file></div>
       </div>
       ${field('Description', `<textarea name="notes" rows="4" maxlength="2000" placeholder="What the pack is and how to use it, e.g. slow 6/8 grooves for worship">${esc(s.notes || '')}</textarea>`)}
+      ${field('Drive link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(dl)}">`, '(optional: a folder or zip with the whole pack; only buyers see it, as “Download from Drive” in their library)')}
       <label class="adm-check"><input type="checkbox" name="published" ${s.published ? 'checked' : ''}> Live on the site</label>
       <div class="adm-actions">
         <button class="btn btn--big" type="submit">Save pack</button>
@@ -359,6 +360,9 @@ function loopEditor(id, s, tracks) {
         const { count } = await sb.from('songs').select('id', { count: 'exact', head: true }).eq('kind', 'loop');
         saved = must(await sb.from('songs').insert({ ...row, slug: await freeSlug('songs', title), sort: count || 0 }).select().single());
       }
+      const link = String(f.get('download') || '').trim();
+      if (link && !/^https:\/\//.test(link)) return toast('The Drive link should start with https://', true);
+      if (link || dl) await saveDeliverable('song', saved.id, link);
       toast('Pack saved.');
       if (!id) songEditor(saved.id);
     } catch (ex) { toast(ex.message, true); }
