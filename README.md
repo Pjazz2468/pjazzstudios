@@ -119,6 +119,7 @@ When a bandmate opens it:
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email. The **Free Pack** skips payment: `/api/free` records it and sends the visitor straight to their library, where the free songs and loops are waiting.
+   Before paying, the checkout window shows **what's inside** the bundle: song and loop counts, covers to swipe through with tap-to-hear previews, a full searchable list, and how much more the next bundle up adds. It reads the catalogue, so it updates when you change songs, loops or packages in admin.
 2. `/api/checkout` prices the order **on the server from the database**, saves it as pending and opens Paystack's checkout page.
 3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment went through and checks the amount against the saved order. Only then does it mark the order paid and hand back the buyer's library link.
 4. `/api/library` shows only what that buyer paid for: every track of every song they own, with a play link and a **download link that expires after 6 hours** (a fresh one is made each time they open their library), plus any download links you set for bundles or custom items.

@@ -268,6 +268,7 @@
     <h2 id="sheet-title" class="sheet__title" data-sheet-title>Premium Bundle</h2>
     <div class="sheet__price" data-sheet-price></div>
     <ul class="sheet__includes" data-sheet-includes></ul>
+    <section class="bp" data-bp aria-label="What’s inside" hidden></section>
 
     <div class="field">
       <label for="f-name">Your name</label>
@@ -284,7 +285,7 @@
     </div>
 
     <p class="sheet__err" role="alert" data-sheet-err hidden></p>
-    <button class="btn btn--big btn--block" type="submit" data-sheet-submit>Pay with Paystack</button>
+    <div class="sheet__pay"><button class="btn btn--big btn--block" type="submit" data-sheet-submit>Pay with Paystack</button></div>
     <p class="sheet__fine" data-sheet-fine><svg aria-hidden="true"><use href="#i-lock"/></svg> You’ll finish on Paystack’s secure page, then come straight back here for your download.</p>
 
   </form>

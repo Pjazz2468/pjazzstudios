@@ -12,14 +12,15 @@
   const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const songUrl = (s) => `/song?s=${encodeURIComponent(s.slug || slugify(s.title))}`;
 
-  const state = { bundles: null, songs: [], site: {}, saleLive: false };
+  const state = { bundles: null, songs: [], loops: [], site: {}, saleLive: false };
 
   /* ---------- data ---------- */
   const load = (p) => fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
 
   window.pjzLoad()
-    .then(({ bundles, stems, site }) => {
+    .then(({ bundles, stems, loops, site }) => {
       state.bundles = bundles;
+      state.loops = (loops || []).filter((l) => l && l.title);
       // arena-only songs (tier 'custom') are listed too when they have a price
       state.songs = (stems.songs || []).filter((s) => s && s.title && (s.tier !== 'custom' || Number.isInteger(s.price)));
       state.site = site;
@@ -379,6 +380,146 @@
     const list = $('.contact'); if (list) list.hidden = !wa && !email && !tiktok;
   }
 
+
+  /* ---------- what's inside a bundle (in the checkout sheet) ---------- */
+  // which song tiers each bundle carries (same rule as the server's lib/store.js)
+  const BUNDLE_TIERS = { free: ['free'], standard: ['free', 'standard'], premium: ['free', 'standard', 'premium'] };
+  const STRIP_MAX = 12;
+  let inside = [], bpOpen = false;
+
+  function contents(id) {
+    const tiers = BUNDLE_TIERS[id] || [];
+    const songs = state.songs.filter((x) => tiers.includes(x.tier)).map((x) => ({ ...x, kind: 'song' }));
+    const loops = state.loops.filter((x) => tiers.includes(x.tier)).map((x) => ({ ...x, kind: 'loop' }));
+    return [...songs, ...loops];
+  }
+  const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  const subOf = (x) => x.kind === 'loop' ? ['Loop', x.bpm && `${x.bpm} BPM`, x.timeSignature].filter(Boolean).join(' · ') : (x.artist || '');
+  const hasPreview = (x) => (x.tracks || []).some((t) => t && t.url);
+  function art(x, w) {
+    if (x.cover) return `<img src="${esc(coverUrl(x, w))}" srcset="${esc(coverUrl(x, w))} 1x, ${esc(coverUrl(x, w * 2))} 2x" alt="" loading="lazy" decoding="async">`;
+    if (x.youtubeId) return `<img src="https://i.ytimg.com/vi/${encodeURIComponent(x.youtubeId)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">`;
+    return swatch(x);
+  }
+
+  function renderInside(id) {
+    const box = $('[data-bp]');
+    bpStop(); bpOpen = false;
+    inside = contents(id);
+    if (!inside.length) { box.hidden = true; box.innerHTML = ''; return; }
+    const songs = inside.filter((x) => x.kind === 'song').length, loops = inside.length - songs;
+    const only = id === 'premium' ? inside.filter((x) => x.tier === 'premium').length : 0;
+    // the next bundle up: Free pack -> Standard, Standard -> Premium
+    const next = { free: 'standard', standard: 'premium' }[id];
+    const more = next && bundle(next) ? contents(next).length - inside.length : 0;
+    const moreWord = (n) => { const c = contents(next); const ls = c.filter((x) => x.kind === 'loop').length - inside.filter((x) => x.kind === 'loop').length; const ss = n - ls; return [ss > 0 && plural(ss, 'more song'), ls > 0 && plural(ls, 'more loop')].filter(Boolean).join(' and '); };
+    const strip = inside.map((x, i) => [x, i]).sort((a, b) => (id === 'premium' ? (b[0].tier === 'premium') - (a[0].tier === 'premium') : 0)).slice(0, STRIP_MAX);
+    box.innerHTML = `
+      <div class="bp__head">
+        <h3 class="bp__title">What’s inside</h3>
+        <p class="bp__count">${[songs && plural(songs, 'song'), loops && plural(loops, 'loop')].filter(Boolean).join(' · ')}</p>
+      </div>
+      ${only ? `<p class="bp__note">${icon('stitch')} ${plural(only, 'song')} you only get in Premium</p>` : ''}
+      <ul class="bp__strip" aria-label="Songs and loops in this bundle">${strip.map(([x, i]) => `
+        <li>${card(x, i, id)}</li>`).join('')}
+        ${inside.length > STRIP_MAX ? `<li><button type="button" class="bp-more" data-bp-all>+${inside.length - STRIP_MAX}<small>more</small></button></li>` : ''}
+      </ul>
+      <p class="bp__hint">${inside.some(hasPreview) ? 'Tap a cover to hear a preview.' : ''}</p>
+      <button type="button" class="bp__all" data-bp-all aria-expanded="false">See everything (${inside.length}) ${icon('arrow')}</button>
+      <div class="bp__list" data-bp-list hidden></div>
+      ${more > 0 ? `<p class="bp__up">${next === 'premium' ? 'Premium' : 'Standard'} adds ${moreWord(more)}${bundle(next) && nowPrice(bundle(next)) ? ` for ${naira(nowPrice(bundle(next)))}` : ''}. <button type="button" class="link" data-buy="${next}">See ${next === 'premium' ? 'Premium' : 'Standard'}</button></p>` : ''}`;
+    box.hidden = false;
+  }
+
+  function card(x, i, id) {
+    const tag = id === 'premium' && x.tier === 'premium' ? '<em class="bp-card__tag">Premium only</em>' : x.kind === 'loop' ? '<em class="bp-card__tag">Loop</em>' : '';
+    const inner = `<span class="bp-card__art">${art(x, 320)}${tag}${hasPreview(x) ? `<span class="bp-card__btn">${icon('play')}</span><i class="bp-card__bar"></i>` : ''}</span>
+      <b>${esc(x.title)}</b><small>${esc(subOf(x))}</small>`;
+    return hasPreview(x)
+      ? `<button type="button" class="bp-card" data-bp-play="${i}" aria-label="Play preview of ${esc(x.title)}">${inner}</button>`
+      : `<div class="bp-card">${inner}</div>`;
+  }
+
+  function renderList(q = '') {
+    const list = $('[data-bp-list]');
+    const want = q.trim().toLowerCase();
+    const id = tier;
+    const rows = (kind) => inside.map((x, i) => [x, i]).filter(([x]) => x.kind === kind && (!want || `${x.title} ${x.artist || ''}`.toLowerCase().includes(want)));
+    const group = (kind, label) => {
+      const r = rows(kind);
+      return r.length ? `<h4 class="bp__group">${label} <span>${r.length}</span></h4><ul class="bp__rows">${r.map(([x, i]) => `
+        <li class="bp-row">
+          <span class="bp-row__art">${art(x, 160)}</span>
+          <span class="bp-row__t"><b>${esc(x.title)}</b><small>${esc(subOf(x))}${id === 'premium' && x.tier === 'premium' ? ' · <em>Premium only</em>' : ''}</small></span>
+          ${hasPreview(x) ? `<button type="button" class="bp-row__play" data-bp-play="${i}" aria-label="Play preview of ${esc(x.title)}">${icon('play')}</button>` : ''}
+        </li>`).join('')}</ul>` : '';
+    };
+    const body = group('song', 'Songs') + group('loop', 'Loops');
+    list.querySelector('[data-bp-rows]').innerHTML = body || `<p class="bp__none">Nothing matches “${esc(q)}”.</p>`;
+    bpPaint(true);
+  }
+
+  $('[data-bp]').addEventListener('click', (e) => {
+    const all = e.target.closest('[data-bp-all]');
+    if (all) {
+      const list = $('[data-bp-list]'), btn = $('.bp__all');
+      bpOpen = !bpOpen || all.classList.contains('bp-more');
+      list.hidden = !bpOpen;
+      btn.setAttribute('aria-expanded', String(bpOpen));
+      btn.innerHTML = bpOpen ? `Show less ${icon('arrow')}` : `See everything (${inside.length}) ${icon('arrow')}`;
+      if (bpOpen) {
+        list.innerHTML = `${inside.length > 8 ? `<label class="bp__search">${icon('search')}<span class="sr-only">Search this bundle</span><input type="search" placeholder="Search this bundle" data-bp-q autocomplete="off"></label>` : ''}<div data-bp-rows></div>`;
+        renderList();
+        if (all.classList.contains('bp-more')) list.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      }
+      return;
+    }
+    const play = e.target.closest('[data-bp-play]');
+    if (play) bpToggle(Number(play.dataset.bpPlay));
+  });
+  $('[data-bp]').addEventListener('input', (e) => { if (e.target.matches('[data-bp-q]')) renderList(e.target.value); });
+
+  /* preview player: a song's preview tracks start together, so the whole arrangement is heard */
+  let bpAudio = [], bpIdx = -1, bpRaf = 0;
+  function bpStop() {
+    bpAudio.forEach((a) => { a.pause(); a.removeAttribute('src'); a.load(); });
+    bpAudio = []; bpIdx = -1;
+    cancelAnimationFrame(bpRaf);
+    bpPaint(true);
+  }
+  function bpToggle(i) {
+    if (bpIdx === i) return bpStop();
+    bpStop(); stopAudio();
+    const x = inside[i];
+    const urls = (x.tracks || []).map((t) => t && t.url).filter(Boolean);
+    if (!urls.length) return;
+    bpIdx = i;
+    bpAudio = urls.map((u) => { const a = new Audio(); a.preload = 'auto'; a.src = u; a.loop = x.kind === 'loop'; return a; });
+    bpPaint(true, 'is-loading');
+    const lead = bpAudio[0];
+    lead.addEventListener('ended', () => { if (bpIdx === i) bpStop(); });
+    Promise.all(bpAudio.map((a) => (a.readyState >= 3 ? 1 : new Promise((ok, no) => { a.addEventListener('canplay', ok, { once: true }); a.addEventListener('error', no, { once: true }); }))))
+      .then(() => { if (bpIdx !== i) return; return Promise.all(bpAudio.map((a) => a.play())); })
+      .then(() => { if (bpIdx !== i) return; bpPaint(true, 'is-playing'); tick(); })
+      .catch(() => { if (bpIdx === i) bpStop(); });
+    function tick() {
+      if (bpIdx !== i) return;
+      const t = lead.duration ? lead.currentTime / lead.duration : 0;
+      $$(`[data-bp-play="${i}"] .bp-card__bar`).forEach((b) => (b.style.transform = `scaleX(${t})`));
+      bpRaf = requestAnimationFrame(tick);
+    }
+  }
+  function bpPaint(all, cls) {
+    $$('[data-bp-play]').forEach((b) => {
+      const on = Number(b.dataset.bpPlay) === bpIdx;
+      b.classList.toggle('is-loading', on && cls === 'is-loading');
+      b.classList.toggle('is-playing', on && cls === 'is-playing');
+      b.setAttribute('aria-pressed', String(on && !!cls));
+      const use = b.querySelector('use'); if (use) use.setAttribute('href', `#i-${on && cls ? 'pause' : 'play'}`);
+      const bar = b.querySelector('.bp-card__bar'); if (bar && !on) bar.style.transform = 'scaleX(0)';
+    });
+  }
+
   /* ---------- checkout sheet ---------- */
   const sheet = $('[data-sheet]');
   const form = $('[data-sheet-form]');
@@ -396,6 +537,7 @@
     $('[data-sheet-title]').textContent = b.name;
     $('[data-sheet-price]').innerHTML = priceBlock(b);
     $('[data-sheet-includes]').innerHTML = (b.includes || []).map((i) => `<li>${icon('stitch')}<span>${esc(i)}</span></li>`).join('');
+    renderInside(id);
     $('[data-phone-field]').hidden = b.price === 0;
     submit.textContent = b.price === 0 ? 'Get the free pack' : `Pay ${naira(nowPrice(b))} with Paystack`;
     $('[data-sheet-fine]').hidden = b.price === 0;
@@ -406,13 +548,14 @@
     setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
   }
   function closeSheet() { sheet.close(); }
-  sheet.addEventListener('close', () => { opener && opener.focus({ preventScroll: true }); });
+  sheet.addEventListener('close', () => { bpStop(); opener && opener.focus({ preventScroll: true }); });
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
   $('[data-sheet-close]').addEventListener('click', closeSheet);
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-buy]');
-    if (b) { e.preventDefault(); openSheet(b.dataset.buy, b); }
+    // "See Premium" inside the sheet switches bundles but keeps focus returning to the original button
+    if (b) { e.preventDefault(); const within = sheet.contains(b); openSheet(b.dataset.buy, within ? opener : b); if (within) sheet.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
   });
 
   const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
