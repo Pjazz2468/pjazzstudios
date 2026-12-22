@@ -17,7 +17,8 @@
   const playable = (s) => st.playable(s).length > 0;
   const mbOf = (s) => (s.tracks || []).reduce((n, t) => n + (t.bytes || 0), 0);
   const downloads = () => [
-    ...d.bundles.map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),
+    // a bundle's songs and loops are listed below; only an extra download link (e.g. a zip) shows here
+      ...d.bundles.filter((b) => b.download).map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),
     ...d.items.map((i) => ({ title: i.title, sub: CAT[i.category] || 'Extra', url: i.download })),
     ...d.songs.filter((s) => s.download).map((s) => ({ title: `${s.title} stems`, sub: s.artist, url: s.download })),
   ];
@@ -60,7 +61,9 @@
     const nextKnown = next ? next.songs.filter((e) => d.songs.some((s) => s.slug === e.slug)) : [];
     const nextNeed = nextKnown.filter((e) => !saved[e.slug]).length;
     const hasStems = d.songs.some(playable);
-    const empty = !d.songs.length && !dl.length && !d.install;
+    const loops = d.loops || [];
+    if (filter === 'all' && !d.songs.length && loops.length) filter = 'loops'; // a library of only loops opens on them
+    const empty = !d.songs.length && !loops.length && !dl.length && !d.install;
 
     root.innerHTML = `
       <div class="al">
@@ -73,11 +76,12 @@
         ${empty ? `<div class="al-empty"><h2>Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn" href="/#bundles">See the bundles</a></div>` : `
         ${d.songs.length > 3 ? `<label class="al-search">${icon('search')}<input type="search" placeholder="Search your songs" value="${esc(query)}" data-q aria-label="Search your songs" autocomplete="off"></label>` : ''}
         <div class="al-seg" role="tablist" aria-label="Show">
-          <button type="button" role="tab" data-filter="all" aria-selected="${filter === 'all'}">All <span>${d.songs.length}</span></button>
+          ${d.songs.length || !loops.length ? `<button type="button" role="tab" data-filter="all" aria-selected="${filter === 'all'}">${loops.length ? 'Songs' : 'All'} <span>${d.songs.length}</span></button>` : ''}
+          ${loops.length ? `<button type="button" role="tab" data-filter="loops" aria-selected="${filter === 'loops'}">Loops <span>${loops.length}</span></button>` : ''}
           ${hasStems ? `<button type="button" role="tab" data-filter="saved" aria-selected="${filter === 'saved'}">Saved for stage <span>${savedCount}</span></button>` : ''}
           ${dl.length || d.install ? `<button type="button" role="tab" data-filter="downloads" aria-selected="${filter === 'downloads'}">Downloads <span>${dl.length + (d.install ? 1 : 0)}</span></button>` : ''}
         </div>
-        ${filter !== 'downloads' && hasStems ? (next && nextKnown.length
+        ${filter !== 'downloads' && filter !== 'loops' && hasStems ? (next && nextKnown.length
           ? `<a class="al-set" href="/stage#play/${esc(next.id)}/0">
               <span class="al-set__t"><small>Next set</small><b>${esc(next.name)}</b><span>${nextKnown.length} song${nextKnown.length === 1 ? '' : 's'} · ${nextNeed ? `${nextNeed} need${nextNeed === 1 ? 's' : ''} internet` : 'all saved'}</span></span>
               <span class="al-set__play" aria-label="Play set">${icon('play')}</span></a>`
@@ -110,6 +114,14 @@
       return;
     }
     const q = query.trim().toLowerCase();
+    if (filter === 'loops') {
+      const loops = (d.loops || []).filter((l) => !q || `${l.title} ${l.notes || ''}`.toLowerCase().includes(q));
+      body.innerHTML = loops.length ? `<div class="loops al-loops">${loops.map((l) => window.pjzLoops.card(l, { tracks: l.tracks || [], label: 'full' })).join('')}</div>` : `<p class="al-none">No loops match that search.</p>`;
+      const box = body.querySelector('.al-loops');
+      if (box) window.pjzLoops.wire(box, (el) => (loops[[...box.children].indexOf(el)] || {}).tracks || []);
+      return;
+    }
+    window.pjzLoops && window.pjzLoops.stop();
     const list = d.songs.filter((s) => (filter !== 'saved' || saved[s.slug]) && (!q || `${s.title} ${s.artist}`.toLowerCase().includes(q)));
     body.innerHTML = list.length ? `<ul class="al-list">${list.map((s) => {
       const n = (s.tracks || []).length;

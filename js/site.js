@@ -397,10 +397,8 @@
     $('[data-sheet-price]').innerHTML = priceBlock(b);
     $('[data-sheet-includes]').innerHTML = (b.includes || []).map((i) => `<li>${icon('stitch')}<span>${esc(i)}</span></li>`).join('');
     $('[data-phone-field]').hidden = b.price === 0;
-    submit.textContent = b.price === 0 ? 'Send me the free pack' : `Pay ${naira(nowPrice(b))} with Paystack`;
+    submit.textContent = b.price === 0 ? 'Get the free pack' : `Pay ${naira(nowPrice(b))} with Paystack`;
     $('[data-sheet-fine]').hidden = b.price === 0;
-    $('[data-sheet-done]').hidden = true;
-    submit.hidden = false;
     $$('.field', form).forEach((f) => (f.hidden = f.matches('[data-phone-field]') ? b.price === 0 : false));
     errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
     try { emailIn.value = emailIn.value || localStorage.getItem('pjz-email') || ''; $('#f-name').value = $('#f-name').value || localStorage.getItem('pjz-name') || ''; } catch {}
@@ -442,11 +440,10 @@
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
       if (tier === 'free') {
-        $('[data-free-link]').href = data.url;
-        if (data.library) { $('[data-library-link]').href = data.library; $('[data-library-link]').hidden = false; try { localStorage.setItem('pjz-library', data.library); } catch {} }
-        $('[data-sheet-done]').hidden = false;
-        submit.hidden = true;
-        $('[data-free-link]').focus();
+        // same as a paid bundle: the free songs and loops are waiting in the buyer's library
+        try { localStorage.setItem('pjz-library', data.library); } catch {}
+        location.href = data.library;
+        return;
       } else {
         location.href = data.url;
         return;

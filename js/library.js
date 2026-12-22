@@ -53,11 +53,13 @@
     if (window.pjzApp && window.pjzApp.on && window.pjzLibApp) return window.pjzLibApp.render(root, d, { cover, wa, token });
     const first = (d.name || '').split(' ')[0];
     const downloads = [
-      ...d.bundles.map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),
+      // a bundle's songs and loops are listed below; only an extra download link (e.g. a zip) shows here
+      ...d.bundles.filter((b) => b.download).map((b) => ({ title: b.name, sub: (b.includes || []).slice(0, 3).join(' · '), url: b.download })),
       ...d.items.map((i) => ({ title: i.title, sub: CAT[i.category] || 'Extra', url: i.download })),
       ...d.songs.filter((s) => s.download).map((s) => ({ title: `${s.title} stems`, sub: s.artist, url: s.download })),
     ];
-    const nothing = !downloads.length && !d.songs.length && !d.install;
+    const loops = d.loops || [];
+    const nothing = !downloads.length && !d.songs.length && !loops.length && !d.install;
     const help = wa(`Hi Pjazz, a question about my library (${d.email}).`);
     root.innerHTML = `
       <section class="sp-hero cloth cloth--oniko-sparse lib-hero">
@@ -115,9 +117,17 @@
           </li>`).join('')}
         </ul>
       </div></section>` : ''}
+      ${loops.length ? `
+      <section class="lib-sec"><div class="wrap">
+        <h2 class="sp-h">Your loops</h2>
+        <p class="sp-notes">Press play to hear a loop go round, or download it for your session.</p>
+        <div class="loops lib-loops" data-lib-loops>${loops.map((l) => window.pjzLoops.card(l, { tracks: l.tracks || [], label: 'full' })).join('')}</div>
+      </div></section>` : ''}
       ${(d.devices || []).length ? `<section class="lib-sec lib-devices"><div class="wrap"><h2 class="sp-h">Devices</h2><div data-devices>${window.pjzDevices.list(d)}</div></div></section>` : ''}
       ${help ? `<p class="wrap lib-help">Something missing? <a class="link" href="${esc(help)}" target="_blank" rel="noopener">Message Pjazz on WhatsApp</a>.</p>` : ''}`;
     songs = d.songs;
+    const loopBox = root.querySelector('[data-lib-loops]');
+    if (loopBox) window.pjzLoops.wire(loopBox, (el) => (loops[[...loopBox.children].indexOf(el)] || {}).tracks || []);
     const devBox = root.querySelector('[data-devices]');
     if (devBox) window.pjzDevices.wire(devBox, token, (id) => { d.devices = d.devices.filter((x) => x.id !== id); devBox.innerHTML = window.pjzDevices.list(d); });
     if (window.pjzInstall) window.pjzInstall.render();

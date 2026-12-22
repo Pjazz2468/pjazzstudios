@@ -1,5 +1,5 @@
 // GET /api/library?t=<token> -> the buyer's purchases, download links, and full stems
-// (a play link and an expiring download link for every track of every song they own).
+// (a play link and an expiring download link for every track of every song and loop they own).
 // Each library link opens on at most two devices (lib/devices.js); a third gets 403 { code: 'device_limit' }.
 // POST /api/library?t=<token> { action: 'remove-device', id } -> frees a slot (only from an admitted device).
 import { db, dbReady, eq, inList, signUrls } from '../lib/db.js';
@@ -29,14 +29,15 @@ export default async function handler(req, res) {
       return send(res, done ? 200 : 404, done ? { ok: true } : { error: 'That device is already gone.' });
     }
     const lib = await libraryFor(customer.email);
-    const songIds = lib.songs.map((s) => s.id);
+    const owned = [...lib.songs, ...lib.loops];
+    const songIds = owned.map((s) => s.id);
     const tracks = songIds.length
       ? await db.select('tracks', `select=song_id,name,sort,file_path,storage,bytes&song_id=${inList(songIds)}&file_path=neq.&order=sort`)
       : [];
     // site-storage tracks: one batch of signed links (6 hours)
     const local = tracks.filter((t) => t.storage !== 'cloudinary');
     const signed = await signUrls('stems', local.map((t) => t.file_path));
-    for (const s of lib.songs) {
+    for (const s of owned) {
       s.tracks = tracks.filter((t) => t.song_id === s.id).map((t) => {
         const format = (t.file_path.split('.').pop() || 'mp3').toLowerCase();
         if (t.storage === 'cloudinary') {

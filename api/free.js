@@ -1,5 +1,6 @@
-// POST /api/free { email, name? } -> { url, library }
-// Records the free pack in the visitor's library and returns its download link.
+// POST /api/free { email, name? } -> { library, url? }
+// Records the free pack in the visitor's library (free songs and loops play and download there,
+// like any paid bundle) and returns the library link. url = the optional extra download link.
 import { metric } from '@vercel/functions';
 import { randomBytes } from 'node:crypto';
 import { db, dbReady, eq } from '../lib/db.js';
@@ -15,7 +16,6 @@ export default async function handler(req, res) {
 
   try {
     const link = await db.one('deliverables', `select=download_url&kind=eq.bundle&ref=eq.free`);
-    if (!link || !link.download_url) return send(res, 503, { error: 'The free pack is being uploaded. Check back soon or message us on WhatsApp.' });
     const customer = await ensureCustomer({ email, name: clean(body.name) });
     const had = await db.one('orders', `select=id&email=${eq(email)}&kind=eq.bundle&amount=eq.0`);
     if (!had) {
@@ -26,6 +26,6 @@ export default async function handler(req, res) {
       }, { returning: false });
     }
     metric('free.signup', 1, { returning: had ? 'yes' : 'no' });
-    return send(res, 200, { ok: true, url: link.download_url, library: `${siteOrigin(req)}/library?t=${customer.library_token}` });
+    return send(res, 200, { ok: true, url: (link && link.download_url) || '', library: `${siteOrigin(req)}/library?t=${customer.library_token}` });
   } catch (err) { return fail(res, err); }
 }

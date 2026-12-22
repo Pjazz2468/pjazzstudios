@@ -20,11 +20,12 @@ const fmt = (t) => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = 
 
 
 window.pjzLoad()
-  .then(({ stems, bundles, site, settings }) => {
+  .then(({ stems, loops, bundles, site, settings }) => {
     PREVIEW = Number(settings && settings.preview_seconds) || 45;
     const songs = (stems.songs || []).filter((s) => s && s.title).map((s) => ({ ...s, slug: s.slug || slugify(s.title) }));
     const want = new URLSearchParams(location.search).get('s') || location.pathname.split('/stems/')[1] || '';
     const song = songs.find((s) => s.slug === want);
+    if (!song && (loops || []).some((l) => l.slug === want)) return location.replace(`/loops?q=${encodeURIComponent((loops.find((l) => l.slug === want) || {}).title || '')}`);
     if (!song) return notFound(songs);
     render(song, songs, bundles, site, settings);
   })

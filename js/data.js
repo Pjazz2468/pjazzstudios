@@ -1,7 +1,8 @@
 /* pjazzstudios: catalogue loader (classic script, shared by every public page).
  * Reads the live catalogue from Supabase with the publishable key; if that fails,
  * falls back to the JSON snapshot in /data so the shop never shows an empty page.
- * window.pjzLoad() -> Promise<{ bundles, stems, site, settings, source }>
+ * window.pjzLoad() -> Promise<{ bundles, stems, loops, site, settings, source }>
+ * stems.songs holds songs only; loops (drum and percussion loops) come separately in `loops`.
  */
 /* What to call the buyer's device in copy: phone, tablet or computer */
 window.pjzDevice = (() => {
@@ -48,6 +49,17 @@ window.pjzLibraryFetch = (token, init = {}) => {
       rest('tracks?select=id,song_id,name,sort,preview_path&order=sort'),
     ]);
     const s = settingsRows[0] || {};
+    const entry = (x) => {
+      const t = tracks.filter((tr) => tr.song_id === x.id);
+      return {
+        id: x.id, slug: x.slug, title: x.title, artist: x.artist, cover: x.cover, trim: x.cover_trim,
+        youtubeId: x.youtube_id, youtubeStart: x.youtube_start, referenceAudio: x.reference_audio,
+        key: x.song_key, bpm: x.bpm, timeSignature: x.time_signature, lineup: x.lineup || [], notes: x.notes,
+        kind: x.kind || 'stem', tier: x.tier, price: x.price, stems: t.length || null,
+        tracks: t.filter((tr) => tr.preview_path).map((tr) => ({ name: tr.name, url: previewUrl(tr.preview_path) })),
+        preview: '',
+      };
+    };
     return {
       source: 'db',
       settings: s,
@@ -57,25 +69,14 @@ window.pjzLibraryFetch = (token, init = {}) => {
         sale: { active: !!s.sale_active, name: s.sale_name || 'Sale', endsAt: s.sale_ends_at || null },
         bundles: bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: b.price, salePrice: b.sale_price ?? undefined, includes: b.includes || [] })),
       },
-      stems: {
-        songs: songs.map((x) => {
-          const t = tracks.filter((tr) => tr.song_id === x.id);
-          return {
-            id: x.id, slug: x.slug, title: x.title, artist: x.artist, cover: x.cover, trim: x.cover_trim,
-            youtubeId: x.youtube_id, youtubeStart: x.youtube_start, referenceAudio: x.reference_audio,
-            key: x.song_key, bpm: x.bpm, timeSignature: x.time_signature, lineup: x.lineup || [], notes: x.notes,
-            tier: x.tier, price: x.price, stems: t.length || null,
-            tracks: t.filter((tr) => tr.preview_path).map((tr) => ({ name: tr.name, url: previewUrl(tr.preview_path) })),
-            preview: '',
-          };
-        }),
-      },
+      stems: { songs: songs.filter((x) => (x.kind || 'stem') !== 'loop').map(entry) },
+      loops: songs.filter((x) => x.kind === 'loop').map(entry),
     };
   }
 
   async function fromJson() {
     const [bundles, stems, site] = await Promise.all([json('/data/bundles.json'), json('/data/stems.json'), json('/data/site.json').catch(() => ({}))]);
-    return { source: 'json', bundles, stems, site, settings: { preview_seconds: 45, install_price: 1500 } };
+    return { source: 'json', bundles, stems, loops: [], site, settings: { preview_seconds: 45, install_price: 1500 } };
   }
 
   // A song's price on its own in the custom arena: its own price, else the default single-song price

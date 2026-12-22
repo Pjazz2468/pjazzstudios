@@ -8,6 +8,7 @@ Gospel stems, loops and sounds by Pjazz. A static site on Vercel with a Supabase
 |---|---|
 | `/` | Home: playlist hero, the first two rows of the catalogue, bundles (Free / Standard / Premium) with sale prices, checkout |
 | `/stems` | The full stems catalogue with search (`/stems?q=smj` opens with a search filled in) |
+| `/loops` | Drum and percussion loops, apart from the stems: cover, BPM, time signature, description and a play button on each |
 | `/song?s=<slug>` | One song: cover, key/tempo, lineup, notes, the YouTube or audio reference, and the **stem player** (sync'd tracks, mute/solo/volume, speed 50–150%, key ±12 semitones). Visitors hear previews; buyers hear the full stems. Anyone can open stems from their own phone and play them with the same controls. |
 | `/custom` | The **Custom Arena**: pick individual items (VSTs, plugins, overtures, loops, stems, engines), each with its own price, or buy the whole arena. Also sells **installation help** (₦1,500 by default). |
 | `/hire` | **Hire Pjazz**: a form for custom stems or tracks. Requests land in the admin portal, and the customer can also send them on WhatsApp. |
@@ -29,6 +30,7 @@ Everything is managed here; no code changes needed.
   | Only in the arena | None (arena only) | e.g. ₦3,000 |
   | Only in bundles | Standard or Premium | empty, with no Single-song price set | Toggle **Live** to hide or show it. Reorder with the arrows.
   - **Stem tracks:** in a song, press **Add tracks** and pick one MP3 per track. For a multi-track song select all its files at once; name them `01 Keys.mp3`, `02 Bass.mp3` to set the order and names. Files go to **Cloudinary** as private files (under 100 MB each) when `CLOUDINARY_URL` is set, otherwise to the site's own storage (under 50 MB each). Visitors get an automatic low-bitrate preview; buyers stream and download the full tracks.
+- **Loops:** drum and percussion loops, listed on `/loops` and never mixed into the stems. Each loop has a title, description, cover, BPM, time signature and audio (no key, artist or reference). **Package** decides who gets it: Free pack loops are in every package, Standard loops in Standard and Premium, Premium loops in Premium only. Loops are not sold alone in the arena. Buyers find them under **Your loops** in their library (a **Loops** tab in the app).
 - **Custom arena:** add items with a kind, price, cover, optional preview audio and the **download link** buyers receive.
 - **Bundles & sale:** the **Single-song price** (what any bundle song costs on its own in the arena, unless it has its own price), turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
 - **Orders:** every payment, with totals for all time and the last 7 days.
@@ -116,7 +118,7 @@ When a bandmate opens it:
 
 ## How a sale works
 
-1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email.
+1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email. The **Free Pack** skips payment: `/api/free` records it and sends the visitor straight to their library, where the free songs and loops are waiting.
 2. `/api/checkout` prices the order **on the server from the database**, saves it as pending and opens Paystack's checkout page.
 3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment went through and checks the amount against the saved order. Only then does it mark the order paid and hand back the buyer's library link.
 4. `/api/library` shows only what that buyer paid for: every track of every song they own, with a play link and a **download link that expires after 6 hours** (a fresh one is made each time they open their library), plus any download links you set for bundles or custom items.
