@@ -13,6 +13,8 @@
   /* ---------- entrance: a drop into the dye vat ---------- */
   const gate = $('[data-gate]');
   const seen = (() => { try { return sessionStorage.getItem('pjz-gate') === '1'; } catch { return false; } })();
+  // "Get installation help" links straight to the booking window: no entrance animation in the way
+  const forInstall = new URLSearchParams(location.search).get('help') === 'install';
   function openGate() {
     if (!gate || gate.classList.contains('is-open')) return;
     gate.classList.add('is-open');
@@ -21,7 +23,7 @@
     try { sessionStorage.setItem('pjz-gate', '1'); } catch {}
   }
   if (gate) {
-    if (reduced) gate.remove();
+    if (reduced || forInstall) gate.remove();
     else {
       document.body.classList.add('is-gated');
       if (seen) gate.classList.add('is-quick');
@@ -214,5 +216,10 @@
     submit.disabled = false; submit.classList.remove('is-loading');
   });
 
-  if (new URLSearchParams(location.search).get('help') === 'install') addEventListener('load', () => setTimeout(() => openSheet('install'), seen ? 1000 : 3300));
+  if (forInstall) {
+    // scroll to the "Stuck installing?" section behind the window, then open the booking window
+    const go = () => { document.querySelector('[data-install]')?.closest('section')?.scrollIntoView({ block: 'center' }); openSheet('install'); };
+    // after the catalogue has loaded, so the window shows the price set in admin
+    window.pjzLoad().catch(() => {}).then(() => setTimeout(go, 150));
+  }
 })();
