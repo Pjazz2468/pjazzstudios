@@ -141,3 +141,9 @@
   .adm-list--tracks .adm-row:has(.adm-loopfacts) { grid-template-columns: minmax(0, 1fr) auto; }
   .adm-loopfacts { grid-column: 1 / -1; }
 }
+
+/* downloads switch (Settings) */
+.adm-dl__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.adm-dl__row .adm-muted { max-width: 52em; margin: 4px 0 0; }
+.adm-switch--big { flex: none; gap: 10px; font-size: 1rem; font-weight: 700; color: var(--resist); }
+.adm-switch--big input { width: 26px; height: 26px; }

@@ -755,6 +755,13 @@ async function settingsSection() {
       </div>
       <div class="adm-actions"><button class="btn" type="submit">Save settings</button></div>
     </form>
+    <section class="adm-card adm-dl">
+      <div class="adm-dl__row">
+        <div><h2 class="adm-h2">Downloads</h2>
+          <p class="adm-muted" data-dl-line></p></div>
+        <label class="adm-switch adm-switch--big"><input type="checkbox" data-dl-toggle ${s.downloads_enabled !== false ? 'checked' : ''}><span data-dl-state></span></label>
+      </div>
+    </section>
     <section class="adm-card"><h2 class="adm-h2">Audio storage</h2>
       <p class="adm-muted" data-store-line>Checking…</p>
       <div class="adm-actions" style="margin-top:var(--space-3)"><button class="btn btn--ghost" type="button" data-store-check>Check connection</button></div>
@@ -762,6 +769,21 @@ async function settingsSection() {
     <section class="adm-card"><h2 class="adm-h2">Your account</h2><p class="adm-muted">Signed in as <b>${esc(user?.email || '')}</b>.</p>
       <form class="adm-inline" data-pass-form><div class="field"><label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password"></div><button class="btn btn--ghost" type="submit">Change password</button></form>
     </section>`;
+  const dlLine = (on) => {
+    $('[data-dl-state]').textContent = on ? 'On' : 'Off';
+    $('[data-dl-line]').innerHTML = on
+      ? 'Buyers can download what they bought: track downloads and Drive links. Turn this off to stop downloads of Standard, Premium and stems bought alone; buyers can still play everything in their library.'
+      : '<b>Downloads are off.</b> Buyers of Standard, Premium and stems bought alone can only play them in their library (and save them for stage). <b>Free pack</b> songs and loops, and custom-arena items like VSTs, stay downloadable. Drive links someone already copied keep working until you turn off link sharing for that folder in Google Drive.';
+  };
+  dlLine(s.downloads_enabled !== false);
+  $('[data-dl-toggle]').addEventListener('change', async (e) => {
+    const on = e.target.checked;
+    try {
+      must(await sb.from('settings').update({ downloads_enabled: on }).eq('id', true));
+      dlLine(on);
+      toast(on ? 'Downloads are on.' : 'Downloads are off. Buyers can only play paid content in their library now.');
+    } catch (ex) { e.target.checked = !on; toast(ex.message, true); }
+  });
   const storeLine = async (fresh) => {
     const st = await getStorage(fresh);
     $('[data-store-line]').innerHTML = st.cloudinary

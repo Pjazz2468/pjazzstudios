@@ -3,7 +3,7 @@
  * - keeps the latest catalogue and each buyer's library (network first, saved copy when offline)
  * - plays stems saved with "Save for stage" straight from the phone, with byte-range support
  */
-const VERSION = 'v16';
+const VERSION = 'v17';
 const SHELL = `pjz-shell-${VERSION}`;
 const DATA = 'pjz-data';
 const IMAGES = 'pjz-img';

@@ -70,6 +70,7 @@
           <div class="lib-install-slot" data-install-slot data-install-always hidden></div>
         </div>
       </section>
+      ${d.downloadsPaused ? `<p class="wrap lib-offline">${icon('lock')} Downloads are paused for now. Everything in your library still plays here, and you can save songs for stage to play without internet.${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? ' Free pack songs and loops can still be downloaded.' : ''}</p>` : ''}
       ${navigator.onLine && !d.offline ? '' : `<p class="wrap lib-offline">You’re offline. Songs you saved for stage still play.</p>`}
       <div class="seam" aria-hidden="true"></div>
       ${nothing ? `<section class="wrap songpage__missing"><h2 class="sp-h">Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn btn--big" href="/#bundles">See the bundles</a></section>` : ''}
@@ -105,12 +106,12 @@
                 <div class="lib-song__acts">
                   <a class="btn btn--small btn--ghost" href="/song?s=${esc(s.slug)}">${icon('play')} Play</a>
                   ${s.tracks && s.tracks.length && 'caches' in window ? `<button type="button" class="btn btn--small btn--ghost" data-stage-save>Save for stage</button>` : ''}
-                  ${s.tracks && s.tracks.length > 1 ? `<button type="button" class="btn btn--small" data-dl-all>${icon('download')} Download all</button>` : ''}
+                  ${(s.tracks || []).filter((t) => t.download).length > 1 ? `<button type="button" class="btn btn--small" data-dl-all>${icon('download')} Download all</button>` : ''}
                 </div>
               </div>
               <p class="lib-stage" data-stage-line hidden></p>
               ${s.tracks && s.tracks.length ? `<ul class="lib-tracks">${s.tracks.map((t) => `
-                <li><span>${esc(t.name)}${t.bytes ? ` <small>${(t.bytes / 1048576).toFixed(1)} MB</small>` : ''}</span><a class="btn btn--small" href="${esc(t.download)}" download data-dl>${icon('download')} Download</a></li>`).join('')}</ul>`
+                <li><span>${esc(t.name)}${t.bytes ? ` <small>${(t.bytes / 1048576).toFixed(1)} MB</small>` : ''}</span>${t.download ? `<a class="btn btn--small" href="${esc(t.download)}" download data-dl>${icon('download')} Download</a>` : ''}</li>`).join('')}</ul>`
               : s.download ? `<p class="lib-song__note"><a class="btn btn--small" href="${esc(s.download)}" target="_blank" rel="noopener">${icon('download')} Download</a></p>`
               : `<p class="lib-song__note">The files for this song are being uploaded. Check back soon.</p>`}
             </div>

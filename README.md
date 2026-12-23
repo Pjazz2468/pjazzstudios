@@ -35,7 +35,7 @@ Everything is managed here; no code changes needed.
 - **Bundles & sale:** the **Single-song price** (what any bundle song costs on its own in the arena, unless it has its own price), turn the sale on or off, its name and end date, bundle prices and sale prices, what's included, each bundle's **download link** (including the Free Pack), the whole-arena price, the installation-help price and the preview length.
 - **Orders:** every payment, with totals for all time and the last 7 days.
 - **Requests:** Hire Pjazz requests, with WhatsApp and email buttons and a status (New → Contacted → Done).
-- **Settings:** WhatsApp, email and TikTok shown on the site, and your password.
+- **Settings:** the **Downloads** switch (off = buyers of Standard, Premium and stems bought alone can only play them in their library and save them for stage; no download buttons or Drive links. Free pack songs and loops and custom-arena items stay downloadable), WhatsApp, email and TikTok shown on the site, and your password.
 
 ### First sign-in
 

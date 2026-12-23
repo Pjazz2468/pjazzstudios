@@ -73,6 +73,7 @@
           <button type="button" class="appavatar al-bar__me" data-account aria-label="Account and help">${esc((d.name || d.email || '?')[0].toUpperCase())}</button>
         </header>
         ${d.offline ? `<p class="al-note">${icon('cloud')} You’re offline. Songs saved for stage still play.</p>` : ''}
+        ${d.downloadsPaused ? `<p class="al-note">${icon('lock')} Downloads are paused for now. Everything here still plays${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? '; Free pack songs and loops can still be downloaded' : ''}.</p>` : ''}
         ${empty ? `<div class="al-empty"><h2>Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn" href="/#bundles">See the bundles</a></div>` : `
         ${d.songs.length > 3 ? `<label class="al-search">${icon('search')}<input type="search" placeholder="Search your songs" value="${esc(query)}" data-q aria-label="Search your songs" autocomplete="off"></label>` : ''}
         <div class="al-seg" role="tablist" aria-label="Show">
@@ -161,7 +162,8 @@
           <button type="button" class="as-add" data-add-set>${icon('plus')} Add to a set list</button>
           <h2 class="as-h">Tracks <small>${tracks.length}${size ? ` · ${st.mb(size)}` : ''}</small></h2>
           <ul class="as-tracks">${tracks.map((t) => `<li><span>${esc(t.name)}</span>${t.bytes ? `<small>${st.mb(t.bytes)}</small>` : ''}
-            <a class="al-ibtn" href="${esc(t.download)}" download data-dl aria-label="Download ${esc(t.name)}">${icon('download')}</a></li>`).join('')}</ul>`
+            ${t.download ? `<a class="al-ibtn" href="${esc(t.download)}" download data-dl aria-label="Download ${esc(t.name)}">${icon('download')}</a>` : ''}</li>`).join('')}</ul>
+          ${d.downloadsPaused && s.tier !== 'free' ? `<p class="as-hint">${icon('lock')} Downloads are paused for now. Play the stems here, or save them for stage.</p>` : ''}`
           : s.download ? `<a class="btn btn--big" href="${esc(s.download)}" target="_blank" rel="noopener">${icon('download')} Download the stems</a>`
           : `<p class="as-hint">The files for this song are being uploaded. Check back soon.</p>`}
         </div>
@@ -227,15 +229,16 @@
     sheet(`
       <p class="al-sheet__h">${esc(s.title)}</p>
       <div class="al-menu">
-        ${tracks.length > 1 ? `<button type="button" data-all>${icon('download')} <span>Download all ${tracks.length} tracks</span></button>` : ''}
+        ${tracks.filter((t) => t.download).length > 1 ? `<button type="button" data-all>${icon('download')} <span>Download all ${tracks.length} tracks</span></button>` : ''}
         ${saved[s.slug] ? `<button type="button" data-remove class="is-danger">${icon('trash')} Remove from this ${DEV}</button>` : ''}
         <a href="/song?s=${encodeURIComponent(s.slug)}">${icon('arrow')} Open the song page</a>
       </div>
       <button type="button" class="btn btn--ghost al-sheet__done" data-close>Cancel</button>`, (dlg, close) => {
       dlg.querySelector('[data-all]')?.addEventListener('click', async (e) => {
         const label = e.currentTarget.querySelector('span');
-        for (const [i, t] of tracks.entries()) {
-          label.textContent = `Downloading ${i + 1} of ${tracks.length}…`;
+        const files = tracks.filter((t) => t.download);
+        for (const [i, t] of files.entries()) {
+          label.textContent = `Downloading ${i + 1} of ${files.length}…`;
           const a = document.createElement('a'); a.href = t.download; a.download = ''; document.body.append(a); a.click(); a.remove();
           await new Promise((r) => setTimeout(r, 1200));
         }

@@ -3,7 +3,7 @@
 // Each library link opens on at most two devices (lib/devices.js); a third gets 403 { code: 'device_limit' }.
 // POST /api/library?t=<token> { action: 'remove-device', id } -> frees a slot (only from an admitted device).
 import { db, dbReady, eq, inList, signUrls } from '../lib/db.js';
-import { libraryFor, send, fail, readJson } from '../lib/store.js';
+import { libraryFor, getSettings, send, fail, readJson } from '../lib/store.js';
 import { readDevice, admitDevice, removeDevice, DEVICE_LIMIT } from '../lib/devices.js';
 import { cldReady, playUrl, downloadUrl } from '../lib/cloudinary.js';
 
@@ -49,7 +49,19 @@ export default async function handler(req, res) {
         return { name: t.name, url, download: `${url}&download=${encodeURIComponent(fileName(s, t, format))}`, bytes: t.bytes, bpm: t.bpm, time_signature: t.time_signature };
       }).filter(Boolean);
     }
+    // Downloads switch (admin → Settings): when off, paid content plays here but has no download or Drive links.
+    // Free pack songs and loops, and custom-arena items (VSTs, plugins), always keep theirs.
+    const settings = await getSettings();
+    const downloadsPaused = settings.downloads_enabled === false;
+    if (downloadsPaused) {
+      for (const s of owned) {
+        if (s.tier === 'free') continue;
+        s.download = '';
+        s.tracks = (s.tracks || []).map((t) => ({ ...t, download: '' }));
+      }
+      lib.bundles = lib.bundles.map((b) => (b.id === 'free' ? b : { ...b, download: '' }));
+    }
     res.setHeader('X-Robots-Tag', 'noindex');
-    return send(res, 200, { name: customer.name, email: customer.email, devices: seat.devices, deviceLimit: DEVICE_LIMIT, ...lib });
+    return send(res, 200, { name: customer.name, email: customer.email, devices: seat.devices, deviceLimit: DEVICE_LIMIT, downloadsPaused, ...lib });
   } catch (err) { return fail(res, err); }
 }
