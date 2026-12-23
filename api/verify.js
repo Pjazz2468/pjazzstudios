@@ -43,14 +43,27 @@ export default async function handler(req, res) {
       if (['failed', 'abandoned', 'reversed'].includes(tx.status)) await db.update('orders', `reference=${eq(reference)}`, { status: 'failed' });
       return send(res, 402, { error: 'This payment has not gone through yet.', status: tx.status, retry: tx.status === 'ongoing' || tx.status === 'pending' });
     }
+    // a Paystack test payment never unlocks anything on the live site
+    if (tx.domain === 'test' && secret.startsWith('sk_live_')) {
+      metric('checkout.verify', 1, { outcome: 'test_payment' });
+      return send(res, 402, { error: 'This was a test payment, so nothing was charged. Please buy again to get your purchase.' });
+    }
     if (tx.currency !== 'NGN' || tx.amount < order.amount * 100) {
       metric('checkout.verify', 1, { outcome: 'mismatch' });
       return send(res, 409, { error: 'This payment does not match the order amount. Send us the reference on WhatsApp and we will sort it out.' });
     }
+    // only a pending order can become paid: a cancelled or revoked order stays closed
     const [paid] = await db.update('orders', `reference=${eq(reference)}&status=eq.pending`, { status: 'paid', paid_at: tx.paid_at || new Date().toISOString() });
+    if (!paid) {
+      // the success page may check twice at once: if the other check just marked it paid, that's fine
+      const now = await db.one('orders', `select=*&reference=${eq(reference)}`);
+      if (now && now.status === 'paid') return done(now);
+      metric('checkout.verify', 1, { outcome: 'closed_order' });
+      return send(res, 409, { error: 'This order is closed. Please buy again, or message us on WhatsApp with this reference if you were charged.' });
+    }
     metric('checkout.verify', 1, { outcome: 'paid', kind: order.kind });
     metric('checkout.revenue_ngn', order.amount, { kind: order.kind });
-    return done(paid || { ...order, status: 'paid' });
+    return done(paid);
   } catch (err) {
     metric('checkout.verify', 1, { outcome: 'error' });
     return fail(res, err, 'We could not confirm the payment just now. Refresh this page in a moment.');
