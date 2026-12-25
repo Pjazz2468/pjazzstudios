@@ -73,7 +73,7 @@
           <button type="button" class="appavatar al-bar__me" data-account aria-label="Account and help">${esc((d.name || d.email || '?')[0].toUpperCase())}</button>
         </header>
         ${d.offline ? `<p class="al-note">${icon('cloud')} You’re offline. Songs saved for stage still play.</p>` : ''}
-        ${d.downloadsPaused ? `<p class="al-note">${icon('lock')} Downloads are paused for now. Everything here still plays${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? '; Almost Free Pack songs and loops can still be downloaded' : ''}.</p>` : ''}
+        ${d.downloadsPaused ? `<p class="al-note">${icon('lock')} Downloads are paused for now. Everything here still plays${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? `; ${(window.pjzPackName && window.pjzPackName('free')) || 'Free Pack'} songs and loops can still be downloaded` : ''}.</p>` : ''}
         ${empty ? `<div class="al-empty"><h2>Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn" href="/#bundles">See the bundles</a></div>` : `
         ${d.songs.length > 3 ? `<label class="al-search">${icon('search')}<input type="search" placeholder="Search your songs" value="${esc(query)}" data-q aria-label="Search your songs" autocomplete="off"></label>` : ''}
         <div class="al-seg" role="tablist" aria-label="Show">

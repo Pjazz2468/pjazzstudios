@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     if (!had) {
       await db.insert('orders', {
         reference: `pjz_free_${Date.now().toString(36)}${randomBytes(3).toString('hex')}`,
-        kind: 'bundle', email, name: clean(body.name), lines: [{ type: 'bundle', id: 'free', title: 'Free Pack', price: 0 }],
+        kind: 'bundle', email, name: clean(body.name), lines: [{ type: 'bundle', id: 'free', title: pack.name || 'Free Pack', price: 0 }],
         amount: 0, status: 'paid', paid_at: new Date().toISOString(),
       }, { returning: false });
     }

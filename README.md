@@ -118,7 +118,7 @@ When a bandmate opens it:
 
 ## How a sale works
 
-1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email. The **Almost Free Pack** (id `free`) works two ways: at **₦0** it skips payment (`/api/free` records it and sends the visitor to their library); at any price, set in Bundles & sale, it goes through Paystack like the other bundles.
+1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email. The **Almost Free Pack** (id `free`) works two ways: at **₦0** it skips payment (`/api/free` records it and sends the visitor to their library); at any price it goes through Paystack like the other bundles. In admin → Bundles & sale, the **Starter pack** card has a **Free / ₦299** switch: it changes the price and the pack's name, summary and what's-included list (each mode keeps its own wording), and the landing page link follows (“Get the free pack” / “Get the almost free pack”). Everyone who already has the pack keeps it.
    Before paying, the checkout window shows **what's inside** the bundle: song and loop counts, covers to swipe through with tap-to-hear previews, a full searchable list, and how much more the next bundle up adds. It reads the catalogue, so it updates when you change songs, loops or packages in admin.
 2. `/api/checkout` prices the order **on the server from the database**, saves it as pending and opens Paystack's checkout page.
 3. Paystack sends them back to `/success`. `/api/verify` asks Paystack whether the payment went through and checks the amount against the saved order. Only then does it mark the order paid and hand back the buyer's library link.

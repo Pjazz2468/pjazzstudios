@@ -50,6 +50,7 @@ window.pjzLibraryFetch = (token, init = {}) => {
       rest('tracks?select=id,song_id,name,sort,preview_path,bpm,time_signature&order=sort'),
     ]);
     const s = settingsRows[0] || {};
+    packNames = Object.fromEntries(bundles.map((b) => [b.id, b.name]));
     const entry = (x) => {
       const t = tracks.filter((tr) => tr.song_id === x.id);
       return {
@@ -89,8 +90,11 @@ window.pjzLibraryFetch = (token, init = {}) => {
     if (song.tier !== 'custom' && Number.isInteger(settings && settings.default_song_price)) return settings.default_song_price;
     return null;
   };
-  const BUNDLE_NAME = { free: 'the Almost Free Pack', standard: 'Standard', premium: 'Premium' };
-  window.pjzBundleName = (tier) => BUNDLE_NAME[tier] || '';
+  // the starter pack's name follows its Free / paid switch in admin (Free Pack, Almost Free Pack…)
+  const BUNDLE_NAME = { free: 'the Free Pack', standard: 'Standard', premium: 'Premium' };
+  let packNames = {};
+  window.pjzPackName = (tier) => packNames[tier] || '';
+  window.pjzBundleName = (tier) => (tier === 'free' && packNames.free ? `the ${packNames.free}` : BUNDLE_NAME[tier] || '');
 
   let cached = null;
   window.pjzLoad = () => (cached ||= fromDb().catch((err) => { console.warn('Catalogue database unreachable, using snapshot.', err); return fromJson(); }));

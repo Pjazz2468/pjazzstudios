@@ -12,7 +12,8 @@ window.pjzLoops = (() => {
   'use strict';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
-  const PACK = { free: 'Almost Free Pack', standard: 'Standard', premium: 'Premium' };
+  const PACK = { free: 'Free Pack', standard: 'Standard', premium: 'Premium' };
+  const packName = (t) => (t === 'free' && window.pjzPackName && window.pjzPackName('free')) || PACK[t];
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const SW_BG = ['#29388f', '#1d2768', '#34479f', '#22307a', '#2f3f96'];
 
@@ -37,7 +38,7 @@ window.pjzLoops = (() => {
     return lo === hi ? `BPM - ${lo}` : `BPM - ${lo}–${hi}`;
   }
   const summary = (loops) => (loops.length ? [plural(loops.length, 'loop'), range(loops)].filter(Boolean).join(' · ') : 'Drive download');
-  const tag = (p) => (PACK[p.tier] ? `<span class="lp-pack-tag lp-pack-tag--${esc(p.tier)}">${PACK[p.tier]}</span>` : '');
+  const tag = (p) => (PACK[p.tier] ? `<span class="lp-pack-tag lp-pack-tag--${esc(p.tier)}">${esc(packName(p.tier))}</span>` : '');
 
   function card(p, loops, href) {
     return `
@@ -145,5 +146,5 @@ window.pjzLoops = (() => {
     });
   }
 
-  return { card, rows, libPack, wire, stop, art, cover, summary, range, tag, desc, PACK };
+  return { card, rows, libPack, wire, stop, art, cover, summary, range, tag, desc, PACK, packName };
 })();

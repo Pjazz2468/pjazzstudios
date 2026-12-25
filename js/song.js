@@ -183,7 +183,7 @@ function buyBlock(song, price, alone) {
   if (song.tier === 'free') btns.push(`<a class="btn btn--big" href="/?buy=free">${price('free') ? `Get it for ${naira(price('free'))}` : 'Get it free'}</a>`);
   if (song.tier === 'free' || song.tier === 'standard') btns.push(`<a class="btn ${btns.length ? 'btn--ghost' : 'btn--big'}" href="/?buy=standard">${btns.length ? 'Or' : 'Get it in'} Standard · ${naira(price('standard'))}</a>`);
   btns.push(`<a class="btn ${btns.length ? 'btn--ghost' : 'btn--big'}" href="/?buy=premium">${btns.length ? 'Or' : 'Get it in'} Premium · ${naira(price('premium'))}</a>`);
-  const note = song.tier === 'premium' ? 'Included in the Premium bundle.' : song.tier === 'free' ? (price('free') ? `In the Almost Free Pack (${naira(price('free'))}) and every bundle.` : 'Free with your email, and in every bundle.') : 'Included in the Standard and Premium bundles.';
+  const note = song.tier === 'premium' ? 'Included in the Premium bundle.' : song.tier === 'free' ? (price('free') ? `In the ${esc((bundles.bundles.find((x) => x.id === 'free') || {}).name || 'Almost Free Pack')} (${naira(price('free'))}) and every bundle.` : 'Free with your email, and in every bundle.') : 'Included in the Standard and Premium bundles.';
   return `<div class="sp-buy">${btns.join('')}</div>
     <p class="sp-buy__note">${note}${alone != null ? ` Just this song? <a class="link" href="${aloneHref}">Buy it alone · ${naira(alone)}</a>` : ''}</p>`;
 }

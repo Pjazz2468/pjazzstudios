@@ -44,6 +44,9 @@
 
   /* ---------- prices + sale ---------- */
   function renderPrices() {
+    // the starter pack's link on the landing page follows its Free / paid switch
+    const starter = bundle('free');
+    $$('[data-free-cta]').forEach((el) => (el.textContent = starter && starter.price > 0 ? 'Get the almost free pack' : 'Get the free pack'));
     $$('[data-price]').forEach((el) => {
       const [id, kind] = el.dataset.price.split(':');
       const b = bundle(id);

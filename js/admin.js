@@ -10,9 +10,17 @@ const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const when = (d) => (d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-const TIERS = [['standard', 'Standard'], ['premium', 'Premium'], ['free', 'Almost Free Pack'], ['custom', 'None (arena only)']];
+const TIERS = [['standard', 'Standard'], ['premium', 'Premium'], ['free', 'Free Pack'], ['custom', 'None (arena only)']];
 // loops come only in the packages (no arena-only loops)
-const LOOP_TIERS = [['free', 'Almost Free Pack'], ['standard', 'Standard'], ['premium', 'Premium']];
+const LOOP_TIERS = [['free', 'Free Pack'], ['standard', 'Standard'], ['premium', 'Premium']];
+// the starter pack's name (Free Pack / Almost Free Pack) follows its switch in Bundles & sale
+let starterName = 'Free Pack';
+async function refreshStarterName() {
+  const { data } = await sb.from('bundles').select('name').eq('id', 'free').maybeSingle();
+  starterName = (data && data.name) || 'Free Pack';
+  TIERS.find((t) => t[0] === 'free')[1] = starterName;
+  LOOP_TIERS.find((t) => t[0] === 'free')[1] = starterName;
+}
 const CATS = [['vst', 'VST'], ['plugin', 'Plugin'], ['overture', 'Overture'], ['loops', 'Loops'], ['stems', 'Stems'], ['engine', 'Engine'], ['other', 'Other']];
 const view = $('[data-view]');
 let tab = 'songs';
@@ -90,7 +98,7 @@ async function route(session) {
     return;
   }
   $('[data-login]').hidden = true; $('[data-tabs]').hidden = false; view.hidden = false;
-  if (!view.dataset.ready) { view.dataset.ready = '1'; show(location.hash.slice(1) || 'songs'); refreshRequestCount(); }
+  if (!view.dataset.ready) { view.dataset.ready = '1'; await refreshStarterName().catch(() => {}); show(location.hash.slice(1) || 'songs'); refreshRequestCount(); }
 }
 $('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); view.dataset.ready = ''; });
 
@@ -185,7 +193,7 @@ async function songsSection(kind = 'stem') {
   view.innerHTML = `
     <div class="adm-head">
       ${loop
-        ? `<div><h1 class="adm-h1">Loop packs</h1><p class="adm-muted">${songs.length} pack${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. Each pack has one cover and holds its loops. <b>Package</b> decides which package includes a pack: Almost Free Pack loops are in every package, Standard loops are in Standard and Premium.</p></div>
+        ? `<div><h1 class="adm-h1">Loop packs</h1><p class="adm-muted">${songs.length} pack${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. Each pack has one cover and holds its loops. <b>Package</b> decides which package includes a pack: ${esc(starterName)} loops are in every package, Standard loops are in Standard and Premium.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a loop pack</button>`
         : `<div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. <b>Bundle</b> decides which bundle includes a song. Any song with a price on its own (or the default single-song price) is also sold alone in the Custom Arena.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a song</button>`}
@@ -614,7 +622,14 @@ async function itemEditor(id) {
 }
 
 /* ---------- bundles, sale and prices ---------- */
+async function renameStarterIn(bundles, from, to) {
+  if (!from || !to || from === to) return;
+  for (const o of bundles.filter((x) => x.id !== 'free' && (x.includes || []).some((i) => i.includes(from)))) {
+    must(await sb.from('bundles').update({ includes: o.includes.map((i) => i.split(from).join(to)) }).eq('id', o.id));
+  }
+}
 async function bundlesSection() {
+  refreshStarterName().catch(() => {});
   const [bundles, settings, links] = await Promise.all([
     sb.from('bundles').select('*').order('sort').then(must),
     sb.from('settings').select('*').single().then(must),
@@ -637,19 +652,49 @@ async function bundlesSection() {
       </div>
       <div class="adm-actions"><button class="btn" type="submit">Save sale &amp; prices</button></div>
     </form>
-    ${bundles.map((b) => `
+    ${bundles.map((b) => b.id === 'free' ? starterCard(b) : `
     <form class="adm-card adm-form" data-bundle="${b.id}">
       <h2 class="adm-h2">${esc(b.name)}</h2>
       <div class="adm-grid">
         ${field('Name', `<input name="name" maxlength="60" value="${esc(b.name)}">`)}
-        ${field('Price (₦)', `<input name="price" type="number" min="0" step="1" value="${b.price}">`, b.id === 'free' ? '(0 = free with an email; any price goes through Paystack)' : '')}
+        ${field('Price (₦)', `<input name="price" type="number" min="0" step="1" value="${b.price}">`)}
         ${field('Sale price (₦)', `<input name="sale_price" type="number" min="0" step="1" value="${b.sale_price ?? ''}">`)}
       </div>
       ${field('Summary', `<input name="summary" maxlength="200" value="${esc(b.summary)}">`)}
       ${field('What’s included', `<textarea name="includes" rows="4">${esc((b.includes || []).join('\n'))}</textarea>`, '(one per line)')}
-      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link(b.id))}">`, b.id === 'free' ? '(everyone who gets this pack sees it in their library)' : '(buyers get this after paying)')}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link(b.id))}">`, '(buyers get this after paying)')}
       <div class="adm-actions"><button class="btn" type="submit">Save ${esc(b.name)}</button></div>
     </form>`).join('')}`;
+
+  /* the starter pack: one switch between Free (email only) and Paid (through Paystack); each mode keeps its own wording */
+  function starterCard(b) {
+    const paid = b.price > 0;
+    const mode = paid ? 'paid' : 'free';
+    const name = b[`${mode}_name`] || b.name, summary = b[`${mode}_summary`] ?? b.summary, includes = b[`${mode}_includes`] || b.includes || [];
+    return `
+    <form class="adm-card adm-form adm-starter" data-bundle="free" data-mode="${mode}">
+      <div class="adm-starter__top">
+        <div><h2 class="adm-h2">Starter pack</h2>
+          <p class="adm-muted">${paid
+            ? `Now <b>₦${Number(b.price).toLocaleString('en-NG')}</b> as the <b>${esc(b.name)}</b>, paid through Paystack. The landing page says “Get the almost free pack”.`
+            : `Now <b>free</b> as the <b>${esc(b.name)}</b>: people get it with just their email. The landing page says “Get the free pack”.`}
+            Switching changes the price and the wording everywhere on the site. Everyone who already has the pack keeps it.</p></div>
+        <div class="adm-seg" role="radiogroup" aria-label="Starter pack price">
+          <button type="button" role="radio" aria-checked="${!paid}" data-starter-mode="free">Free</button>
+          <button type="button" role="radio" aria-checked="${paid}" data-starter-mode="paid">₦${Number(b.paid_price || 299).toLocaleString('en-NG')}</button>
+        </div>
+      </div>
+      <p class="adm-starter__h">Wording while it’s <b>${paid ? 'paid' : 'free'}</b> <span class="adm-muted">(the other mode keeps its own)</span></p>
+      <div class="adm-grid">
+        ${field('Name', `<input name="name" maxlength="60" value="${esc(name)}">`)}
+        ${field('Price when paid (₦)', `<input name="paid_price" type="number" min="1" step="1" value="${b.paid_price || 299}">`, paid ? '' : '(used when you switch to paid)')}
+      </div>
+      ${field('Summary', `<input name="summary" maxlength="200" value="${esc(summary)}">`)}
+      ${field('What’s included', `<textarea name="includes" rows="4">${esc(includes.join('\n'))}</textarea>`, '(one per line)')}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link('free'))}">`, '(optional; everyone who has the pack sees it in their library)')}
+      <div class="adm-actions"><button class="btn" type="submit">Save starter pack</button></div>
+    </form>`;
+  }
 
   $('[data-sale-form]').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -671,13 +716,43 @@ async function bundlesSection() {
     e.preventDefault();
     const id = form.dataset.bundle, f = new FormData(form);
     const row = { name: String(f.get('name')).trim(), summary: String(f.get('summary')).trim(), includes: String(f.get('includes')).split('\n').map((x) => x.trim()).filter(Boolean) };
-    row.price = Number(f.get('price')) || 0; row.sale_price = f.get('sale_price') === '' ? null : Number(f.get('sale_price'));
+    if (!row.name) return toast('Give the pack a name.', true);
+    if (id === 'free') {
+      // save the wording into the mode that's on, plus the paid price
+      const mode = form.dataset.mode, paidPrice = Math.round(Number(f.get('paid_price')));
+      if (!(paidPrice >= 50)) return toast('The paid price should be at least ₦50 (Paystack’s minimum).', true);
+      Object.assign(row, { [`${mode}_name`]: row.name, [`${mode}_summary`]: row.summary, [`${mode}_includes`]: row.includes, paid_price: paidPrice });
+      if (mode === 'paid') row.price = paidPrice;
+    } else {
+      row.price = Number(f.get('price')) || 0; row.sale_price = f.get('sale_price') === '' ? null : Number(f.get('sale_price'));
+    }
     try {
+      const before = bundles.find((x) => x.id === 'free');
       must(await sb.from('bundles').update(row).eq('id', id));
+      if (id === 'free' && before.name !== row.name) await renameStarterIn(bundles, before.name, row.name);
       await saveDeliverable('bundle', id, String(f.get('download')));
       toast(`${row.name} saved.`);
+      if (id === 'free') bundlesSection();
     } catch (ex) { toast(ex.message, true); }
   }));
+  // the Free / paid switch
+  view.querySelector('[data-starter-mode]')?.closest('.adm-seg').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-starter-mode]'); if (!btn) return;
+    const b = bundles.find((x) => x.id === 'free');
+    const to = btn.dataset.starterMode, now = b.price > 0 ? 'paid' : 'free';
+    if (to === now) return;
+    const row = {
+      price: to === 'paid' ? (b.paid_price || 299) : 0, sale_price: null,
+      name: b[`${to}_name`] || (to === 'paid' ? 'Almost Free Pack' : 'Free Pack'),
+      summary: b[`${to}_summary`] ?? '', includes: b[`${to}_includes`] || [],
+    };
+    try {
+      must(await sb.from('bundles').update(row).eq('id', 'free'));
+      await renameStarterIn(bundles, b.name, row.name);
+      toast(to === 'paid' ? `The starter pack is now ₦${Number(row.price).toLocaleString('en-NG')} (${row.name}).` : `The starter pack is now free (${row.name}).`);
+      bundlesSection();
+    } catch (ex) { toast(ex.message, true); }
+  });
 }
 
 /* ---------- orders ---------- */
@@ -773,7 +848,7 @@ async function settingsSection() {
     $('[data-dl-state]').textContent = on ? 'On' : 'Off';
     $('[data-dl-line]').innerHTML = on
       ? 'Buyers can download what they bought: track downloads and Drive links. Turn this off to stop downloads of Standard, Premium and stems bought alone; buyers can still play everything in their library.'
-      : '<b>Downloads are off.</b> Buyers of Standard, Premium and stems bought alone can only play them in their library (and save them for stage). <b>Almost Free Pack</b> songs and loops, and custom-arena items like VSTs, stay downloadable. Drive links someone already copied keep working until you turn off link sharing for that folder in Google Drive.';
+      : `<b>Downloads are off.</b> Buyers of Standard, Premium and stems bought alone can only play them in their library (and save them for stage). <b>${esc(starterName)}</b> songs and loops, and custom-arena items like VSTs, stay downloadable. Drive links someone already copied keep working until you turn off link sharing for that folder in Google Drive.`;
   };
   dlLine(s.downloads_enabled !== false);
   $('[data-dl-toggle]').addEventListener('change', async (e) => {
