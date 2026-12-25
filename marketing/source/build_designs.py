@@ -257,6 +257,7 @@ board('13-milestone-50-square', 1080, 1080, f"""
 
 
 
+
 # ---------- 14. HOW-TO CAROUSEL: from buying to playing (Instagram carousel, 4:5) ----------
 HOW = [
   ('1', 'Choose your bundle', 'On pjazzstudios.vercel.app, scroll to the bundles and tap the one you want.', 'how-bundles'),
@@ -294,9 +295,9 @@ board(f'14-howto-{N:02d}-help', 1080, 1350, f"""
   <p class="kicker hw__kick">Still stuck?</p>
   <h1 class="h-xl hw__cover-h">We’ll sort it out.</h1>
   <div class="hw__help">
-    <div><b>1</b><p>Find your <strong>Paystack receipt</strong> in your email. It has your payment reference (it starts with <code>pjz_</code>).</p></div>
-    <div><b>2</b><p>Send that reference to Pjazz on <strong>WhatsApp: 0810 334 7802</strong>.</p></div>
-    <div><b>3</b><p>We’ll send your library link straight back.</p></div>
+    <div><b>1</b><p>Find your <strong>Paystack receipt</strong> in your email. Copy the payment reference (it starts with <code>pjz_</code>).</p></div>
+    <div><b>2</b><p>Go to <strong>pjazzstudios.vercel.app/library</strong>, enter your email and that reference, and tap <strong>Open my library</strong>.</p></div>
+    <div><b>3</b><p>Still stuck? Send the reference to Pjazz on <strong>WhatsApp: 0810 334 7802</strong>.</p></div>
   </div>
   <div class="hw__end"><div class="cta"><span>Get the stems</span>{ARROW}</div>{url()}</div>
   {dots(N - 1)}
