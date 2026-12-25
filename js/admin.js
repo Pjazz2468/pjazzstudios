@@ -388,6 +388,65 @@ function loopEditor(id, s, tracks, dl = '') {
   }
 }
 
+/* ---------- buyer quotes ("What buyers say" on the home page) ---------- */
+async function quotesSection() {
+  const quotes = must(await sb.from('testimonials').select('*').order('sort').order('created_at'));
+  const stars = (n) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'No stars');
+  view.innerHTML = `
+    <div class="adm-head">
+      <div><h1 class="adm-h1">Buyer quotes</h1><p class="adm-muted">Real words from real buyers, used with their permission. Quotes marked <b>Live</b> show in “What buyers say” above the bundles on the home page; with none live, the section stays hidden.</p></div>
+    </div>
+    <form class="adm-card adm-form" data-quote-form>
+      <h2 class="adm-h2">Add a quote</h2>
+      <div class="adm-grid">
+        ${field('Buyer’s name', `<input name="name" required maxlength="80" placeholder="e.g. Ayodeji F.">`, '(first name and initial is fine)')}
+        ${field('Who they are', `<input name="role" maxlength="120" placeholder="e.g. Keyboardist, Lagos">`)}
+        ${field('Stars', `<select name="rating"><option value="">No stars</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} ${'★'.repeat(n)}</option>`).join('')}</select>`, '(only if the buyer gave a rating)')}
+      </div>
+      ${field('What they said', `<textarea name="quote" required maxlength="400" rows="3" placeholder="Their own words, as they wrote them"></textarea>`)}
+      <label class="adm-check"><input type="checkbox" name="published" checked> Live on the site</label>
+      <label class="adm-check"><input type="checkbox" name="ok" required> The buyer agreed to have this quote on the site</label>
+      <div class="adm-actions"><button class="btn" type="submit">${icon('plus')} Add quote</button></div>
+    </form>
+    <ul class="adm-list">${quotes.map((q, i) => `
+      <li class="adm-row adm-quote" data-qid="${q.id}">
+        <span class="adm-row__main"><b>“${esc(q.quote)}”</b><small>${esc(q.name)}${q.role ? ` · ${esc(q.role)}` : ''} · ${stars(q.rating)}</small></span>
+        <label class="adm-switch"><input type="checkbox" data-qlive ${q.published ? 'checked' : ''}><span>Live</span></label>
+        <span class="adm-row__order"><button type="button" class="adm-icon" data-qmove="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button><button type="button" class="adm-icon" data-qmove="1" aria-label="Move down" ${i === quotes.length - 1 ? 'disabled' : ''}>${icon('down')}</button></span>
+        <button type="button" class="adm-icon adm-danger" data-qdel aria-label="Delete quote">${icon('trash')}</button>
+      </li>`).join('') || '<li class="adm-muted adm-none">No quotes yet. Ask your next buyers for one sentence about the stems.</li>'}
+    </ul>`;
+  $('[data-quote-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const row = { name: String(f.get('name')).trim(), role: String(f.get('role')).trim(), quote: String(f.get('quote')).trim().replace(/^["“]+|["”]+$/g, ''), rating: f.get('rating') ? Number(f.get('rating')) : null, published: f.get('published') === 'on', sort: quotes.length };
+    if (!row.name || !row.quote) return toast('Add the buyer’s name and what they said.', true);
+    if (f.get('ok') !== 'on') return toast('Only add quotes the buyer agreed to share.', true);
+    try { must(await sb.from('testimonials').insert(row)); toast(row.published ? 'Quote added and live.' : 'Quote added (hidden).'); quotesSection(); } catch (ex) { toast(ex.message, true); }
+  });
+  const list = view.querySelector('.adm-list');
+  list.addEventListener('change', async (e) => {
+    const li = e.target.closest('[data-qid]'); if (!li || !e.target.matches('[data-qlive]')) return;
+    try { must(await sb.from('testimonials').update({ published: e.target.checked }).eq('id', li.dataset.qid)); toast(e.target.checked ? 'Quote is live.' : 'Quote hidden.'); } catch (ex) { toast(ex.message, true); }
+  });
+  list.addEventListener('click', async (e) => {
+    const li = e.target.closest('[data-qid]'); if (!li) return;
+    try {
+      if (e.target.closest('[data-qdel]')) {
+        if (!confirm('Delete this quote?')) return;
+        must(await sb.from('testimonials').delete().eq('id', li.dataset.qid)); toast('Quote deleted.'); return quotesSection();
+      }
+      const mv = e.target.closest('[data-qmove]');
+      if (mv) {
+        const i = quotes.findIndex((q) => q.id === li.dataset.qid), j = i + Number(mv.dataset.qmove);
+        [quotes[i], quotes[j]] = [quotes[j], quotes[i]];
+        await Promise.all(quotes.map((q, n) => sb.from('testimonials').update({ sort: n }).eq('id', q.id)));
+        quotesSection();
+      }
+    } catch (ex) { toast(ex.message, true); }
+  });
+}
+
 async function freeSlug(table, title) {
   const base = slugify(title) || 'untitled';
   const { data } = await sb.from(table).select('slug').like('slug', `${base}%`);
@@ -903,7 +962,7 @@ async function settingsSection() {
   });
 }
 
-const SECTIONS = { songs: songsSection, loops: loopsSection, items: itemsSection, bundles: bundlesSection, orders: ordersSection, requests: requestsSection, settings: settingsSection };
+const SECTIONS = { quotes: quotesSection, songs: songsSection, loops: loopsSection, items: itemsSection, bundles: bundlesSection, orders: ordersSection, requests: requestsSection, settings: settingsSection };
 
 setMode('signin');
 sb.auth.getSession().then(({ data }) => route(data.session));

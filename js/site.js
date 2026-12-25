@@ -34,6 +34,7 @@
       renderLanes();
       renderTiles();
       wireContact();
+      renderQuotes();
       openFromUrl();
     })
     .catch(() => {
@@ -365,6 +366,21 @@
   audio.addEventListener('ended', stopAudio);
   $('[data-player-stop]').addEventListener('click', stopAudio);
 
+  /* ---------- what buyers say (real quotes added in admin; hidden while there are none) ---------- */
+  function renderQuotes() {
+    const box = $('[data-quotes]'); if (!box || !window.pjzRest) return;
+    window.pjzRest('testimonials?select=name,role,quote,rating&published=is.true&order=sort,created_at').then((rows) => {
+      if (!rows || !rows.length) return;
+      $('[data-quotes-row]').innerHTML = rows.map((q) => `
+        <figure class="quote">
+          ${q.rating ? `<span class="quote__stars" aria-label="${q.rating} out of 5">${'★'.repeat(q.rating)}${'☆'.repeat(5 - q.rating)}</span>` : ''}
+          <blockquote>“${esc(q.quote)}”</blockquote>
+          <figcaption><span class="quote__av" aria-hidden="true">${esc((q.name || '?').trim()[0].toUpperCase())}</span><span><b>${esc(q.name)}</b>${q.role ? `<small>${esc(q.role)}</small>` : ''}</span></figcaption>
+        </figure>`).join('');
+      box.hidden = false;
+    }).catch(() => {});
+  }
+
   /* ---------- contact ---------- */
   // Channels left empty in data/site.json are hidden, never shown as dead links.
   function wireContact() {
@@ -383,6 +399,7 @@
     $$('[data-tiktok-link]').forEach((a) => { a.closest('li').hidden = !tiktok; if (tiktok) a.href = `https://www.tiktok.com/@${tiktok}`; });
     $$('[data-tiktok-text]').forEach((s) => (s.textContent = '@' + tiktok));
     const list = $('.contact'); if (list) list.hidden = !wa && !email && !tiktok;
+    $$('[data-ask-wa]').forEach((a) => { a.hidden = !whatsapp; if (whatsapp) a.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hi Pjazz, I have a question before I buy a bundle.')}`; });
   }
 
 

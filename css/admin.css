@@ -157,3 +157,5 @@
 .adm-starter__h { margin: var(--space-2) 0 0; font-weight: 600; }
 @media (max-width: 760px) { .adm-starter__top { flex-direction: column; } }
 .adm-check { display: block; margin-top: 6px; min-height: 32px; font-size: .8rem; }
+.adm-quote { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.adm-quote .adm-row__main b { font-weight: 600; white-space: normal; }

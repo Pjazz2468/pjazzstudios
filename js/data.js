@@ -132,6 +132,31 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+/* WhatsApp button on the shop pages: appears once the visitor scrolls past the first screen,
+ * so it never covers the hero prices. Not in the library, stage mode or the installed app. */
+document.addEventListener('DOMContentLoaded', () => {
+  const shop = ['/', '/index.html', '/stems', '/loops', '/song', '/custom'].includes(location.pathname);
+  if (!shop || document.documentElement.classList.contains('is-app')) return;
+  window.pjzLoad().then((d) => {
+    const n = String((d.site || {}).whatsapp || '').replace(/\D/g, '');
+    if (!n) return;
+    const a = document.createElement('a');
+    a.className = 'pjz-wa'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = `https://wa.me/${n}?text=${encodeURIComponent('Hi Pjazz, I have a question before I buy on pjazzstudios.')}`;
+    a.setAttribute('aria-label', 'Chat with Pjazz on WhatsApp');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 19.8l1.1-3.9A8.2 8.2 0 1 1 8.4 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.4 1.9 2.5 2.5.2.1.4.1.5 0l.6-.6c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.4-1.5.6-2.6.2a8.7 8.7 0 0 1-4.6-4.6c-.4-1-.2-2 .1-2.6z" fill="currentColor"/></svg>';
+    document.body.append(a);
+    // hidden while the "Questions before you buy?" line is on screen, so there are never two WhatsApp buttons at once
+    const ask = document.querySelector('[data-ask-wa]');
+    const show = () => {
+      a.classList.toggle('is-on', scrollY > innerHeight * 0.8);
+      const r = ask && !ask.hidden ? ask.getBoundingClientRect() : null;
+      a.classList.toggle('is-near', !!r && r.bottom > 0 && r.top < innerHeight);
+    };
+    addEventListener('scroll', show, { passive: true }); addEventListener('resize', show); show();
+  }).catch(() => {});
+});
+
 /* phone menu: close after choosing a link or tapping elsewhere */
 document.addEventListener('click', (e) => {
   document.querySelectorAll('.nav__more[open]').forEach((d) => {
