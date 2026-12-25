@@ -15,7 +15,7 @@
 
   let token = new URLSearchParams(location.search).get('t') || '';
   if (!token) { try { token = new URL(localStorage.getItem('pjz-library') || '', location.origin).searchParams.get('t') || ''; } catch {} }
-  if (!token) return empty('Open your library with the link from your purchase', 'Every purchase gives you a private library link. Find it on the payment page or ask us on WhatsApp with your payment reference.');
+  if (!token) return findForm();
 
   let site = {};
   Promise.all([
@@ -24,6 +24,7 @@
   ]).then(([{ ok, cached, data }]) => {
     if (cached) data.offline = true;
     if (!ok && data.code === 'device_limit') { root.innerHTML = window.pjzDevices.blocked(data, wa); return; }
+    if (!ok && r404(data)) return findForm();
     if (!ok) return empty('We couldn’t open this library', data.error || 'Check the link and try again.');
     try { localStorage.setItem('pjz-library', `${location.origin}/library?t=${token}`); } catch {}
     render(data);
@@ -42,7 +43,48 @@
     btn.lastChild.textContent = ' Download all'; btn.disabled = false;
   });
 
+  const r404 = (data) => /could not find this library/i.test(data.error || '');
   function wa(text) { return site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : ''; }
+
+  /* Find my library: email + the payment reference from the Paystack receipt (api/find.js) */
+  function findForm() {
+    document.title = 'Find my library · pjazzstudios';
+    let email = '';
+    try { email = localStorage.getItem('pjz-email') || ''; } catch {}
+    root.innerHTML = `
+      <section class="wrap lib-find">
+        <span class="lib-find__ic">${icon('lock')}</span>
+        <h1 class="h2">Find my library</h1>
+        <p>Bought something on pjazzstudios? Enter the email you paid with and the <b>payment reference</b> from your Paystack receipt email (it starts with <code>pjz_</code>).</p>
+        <form class="lib-find__form" data-find novalidate>
+          <label class="lib-find__field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" value="${esc(email)}"></label>
+          <label class="lib-find__field"><span>Payment reference</span><input name="reference" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pjz_bundle_…" required maxlength="100"></label>
+          <input name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+          <p class="lib-find__err" role="alert" data-find-err hidden></p>
+          <button class="btn btn--big" type="submit">Open my library</button>
+        </form>
+        <p class="lib-find__help">Can’t find your receipt? Search your email for “Paystack”, or <a class="link" data-find-wa href="#" target="_blank" rel="noopener">message Pjazz on WhatsApp</a>.</p>
+      </section>`;
+    window.pjzLoad().then((d) => { const n = String((d.site || {}).whatsapp || '').replace(/\D/g, ''); const a = root.querySelector('[data-find-wa]'); if (a && n) a.href = `https://wa.me/${n}?text=${encodeURIComponent('Hi Pjazz, I can’t find my pjazzstudios library.')}`; }).catch(() => {});
+    const form = root.querySelector('[data-find]'), err = root.querySelector('[data-find-err]'), btn = form.querySelector('button');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      err.hidden = true; btn.disabled = true; btn.classList.add('is-loading');
+      try {
+        const r = await fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: String(f.get('email')).trim(), reference: String(f.get('reference')).trim(), website: f.get('website') }) });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.library) throw new Error(data.error || 'Something went wrong. Try again.');
+        try { localStorage.setItem('pjz-library', data.library); localStorage.setItem('pjz-email', String(f.get('email')).trim()); } catch {}
+        location.href = data.library;
+        return;
+      } catch (ex) {
+        err.textContent = ex.message === 'Failed to fetch' ? 'You seem to be offline. Check your connection and try again.' : ex.message;
+        err.hidden = false;
+      }
+      btn.disabled = false; btn.classList.remove('is-loading');
+    });
+  }
 
   function empty(title, msg) {
     root.innerHTML = `<section class="wrap songpage__missing"><h1 class="h2">${esc(title)}</h1><p>${esc(msg)}</p><a class="btn btn--big" href="/">${icon('back')} Back to pjazzstudios</a></section>`;

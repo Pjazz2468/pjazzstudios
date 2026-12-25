@@ -116,6 +116,12 @@ When a bandmate opens it:
 - **Saving:** **Save to my set lists** keeps a copy. If the leader shares an updated set, the same link becomes **Update my copy**.
 - **Someone with no library:** they only see the plan and the buy button. No stem files are ever requested.
 
+## Payments that don't come back, and lost library links
+
+- **Paystack webhook:** in Paystack → Settings → API Keys & Webhooks, set the **Live Webhook URL** to `https://pjazzstudios.vercel.app/api/paystack` and save. Paystack then tells the site about every successful payment, so an order is confirmed even if the buyer closed the page before coming back. Requests are checked against Paystack's signature, and the payment is re-checked with Paystack before anything unlocks.
+- **Find my library:** `/library` without a link shows a form: the buyer enters their email and the payment reference from their Paystack receipt (starts with `pjz_`) and is taken to their library. An order that was never confirmed is checked with Paystack first.
+- **Check payment (admin → Orders → Unfinished):** asks Paystack whether an unfinished order was paid, and confirms it if so.
+
 ## Visitors and ads
 
 - **Visitor numbers:** every public page loads Vercel Web Analytics. Turn it on once in Vercel → the project → **Analytics** → Enable; visits, top pages, countries, devices and where visitors came from then show there.

@@ -779,10 +779,24 @@ async function ordersSection() {
       <td><b>${esc(o.name || '—')}</b><small>${esc(o.email)}${o.phone ? ` · ${esc(o.phone)}` : ''}</small>${o.status === 'paid' && devices[o.email] ? `<small class="adm-dev">Library open on ${devices[o.email].length} of 2 devices: ${devices[o.email].map((d) => esc(d.label)).join(', ')} <button type="button" class="adm-linkbtn" data-reset-dev="${esc(o.email)}">Reset devices</button></small>` : ''}</td>
       <td>${(o.lines || []).map((l) => esc(l.title)).join(', ')}<small>${esc(o.reference)}</small></td>
       <td class="num">${o.amount ? naira(o.amount) : 'Free'}</td>
-      <td><span class="adm-pill${o.status === 'paid' ? '' : ' is-off'}">${o.status === 'paid' ? 'Paid' : o.status === 'failed' ? 'Failed' : 'Not paid'}</span></td></tr>`).join('') || `<tr><td colspan="5" class="adm-muted">No orders here yet.</td></tr>`;
+      <td><span class="adm-pill${o.status === 'paid' ? '' : ' is-off'}">${o.status === 'paid' ? 'Paid' : o.status === 'failed' ? 'Failed' : 'Not paid'}</span>${o.status === 'pending' && o.amount > 0 ? `<button type="button" class="btn btn--small btn--ghost adm-check" data-check="${esc(o.reference)}">Check payment</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="adm-muted">No orders here yet.</td></tr>`;
   };
   draw();
   $('[data-orows]').addEventListener('click', async (e) => {
+    // ask Paystack whether an unfinished order was actually paid (same check as the payment page)
+    const chk = e.target.closest('[data-check]');
+    if (chk) {
+      chk.disabled = true; chk.textContent = 'Checking…';
+      try {
+        const r = await fetch(`/api/verify?reference=${encodeURIComponent(chk.dataset.check)}`, { cache: 'no-store' });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) { toast('Paystack confirmed it. The order is paid and the buyer’s library is open.'); return ordersSection(); }
+        toast(d.status ? `Paystack says: ${d.status}. ${d.status === 'abandoned' ? 'The buyer didn’t finish paying.' : ''}` : (d.error || 'Not paid.'), true);
+        if (['failed', 'abandoned', 'reversed'].includes(d.status)) return ordersSection();
+      } catch (ex) { toast(ex.message, true); }
+      chk.disabled = false; chk.textContent = 'Check payment';
+      return;
+    }
     const b = e.target.closest('[data-reset-dev]'); if (!b) return;
     const email = b.dataset.resetDev;
     if (!confirm(`Reset devices for ${email}? Their library link will open on the next two devices that use it. Songs they saved for stage stay on their phone.`)) return;

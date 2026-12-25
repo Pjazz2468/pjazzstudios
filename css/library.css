@@ -75,3 +75,19 @@
 .al-devices .pd-list { margin: 0; }
 .al-devices .pd-row { background: var(--vat-800); }
 .is-app .pd-blocked { padding-inline: max(16px, env(safe-area-inset-left)); padding-top: calc(env(safe-area-inset-top) + var(--space-6)); }
+
+/* Find my library (no link) */
+.lib-find { display: grid; justify-items: start; gap: var(--space-4); max-width: 560px; padding-block: var(--space-8); }
+.lib-find__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--vat-700); color: var(--resist); }
+.lib-find__ic svg { width: 26px; height: 26px; }
+.lib-find h1 { margin: 0; }
+.lib-find > p { margin: 0; color: var(--resist-2); line-height: 1.55; }
+.lib-find code { font-size: .9em; padding: .1em .4em; border-radius: 6px; background: var(--vat-800); color: var(--resist); }
+.lib-find__form { display: grid; gap: var(--space-4); width: 100%; padding: 1.25rem; border-radius: 20px; background: var(--vat-800); box-shadow: inset 0 0 0 1px var(--line); }
+.lib-find__field { display: grid; gap: 6px; font-weight: 650; }
+.lib-find__field input { min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--vat-900); color: var(--resist); font: inherit; font-size: 1rem; font-weight: 500; }
+.lib-find__field input:focus { outline: none; border-color: var(--resist-2); }
+.lib-find__err { margin: 0; padding: .7rem .9rem; border-radius: 12px; background: rgba(201,55,43,.18); color: var(--osun-hi); font-weight: 600; }
+.lib-find__form .btn { justify-content: center; }
+.lib-find__form .btn.is-loading { opacity: .6; pointer-events: none; }
+.lib-find__help { color: var(--resist-3) !important; font-size: .95rem; }

@@ -156,3 +156,4 @@
 .adm-seg button[aria-checked="true"] { background: var(--resist); color: var(--vat-900); }
 .adm-starter__h { margin: var(--space-2) 0 0; font-weight: 600; }
 @media (max-width: 760px) { .adm-starter__top { flex-direction: column; } }
+.adm-check { display: block; margin-top: 6px; min-height: 32px; font-size: .8rem; }
