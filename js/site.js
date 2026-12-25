@@ -22,7 +22,9 @@
       state.bundles = bundles;
       state.loops = (loops || []).filter((l) => l && l.title);
       // arena-only songs (tier 'custom') are listed too when they have a price
-      state.songs = (stems.songs || []).filter((s) => s && s.title && (s.tier !== 'custom' || Number.isInteger(s.price)));
+      // the play button on each song uses its first preview track (most songs are one full-mix file)
+      state.songs = (stems.songs || []).filter((s) => s && s.title && (s.tier !== 'custom' || Number.isInteger(s.price)))
+        .map((s) => ({ ...s, preview: s.preview || ((s.tracks || []).find((t) => t && t.url) || {}).url || '' }));
       state.site = site;
       const sale = bundles.sale;
       state.saleLive = !!(sale && sale.active && (!sale.endsAt || new Date() < new Date(sale.endsAt)));
