@@ -216,6 +216,47 @@ board('12-vst-setup-square', 1080, 1080, f"""
   <div class="vst__panel vst__panel--sq">{VSTDUO}<div class="cta vst__cta">{WA}<span>Book setup</span></div></div>
   {FINE.replace('vst__fine', 'vst__fine vst__fine--sq')}
 """, 'ab--vst')
+
+# ---------- 13. MILESTONE: 50 sales (post it only once it's true) ----------
+MS_N = '50'
+MS_RING = """<svg class="ms__ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/></svg>"""
+MS_COVERS = '<div class="ms__wall">COVERS COVERS</div>'
+board('13-milestone-50-feed', 1080, 1350, f"""
+  <div class="cloth"></div>{MS_COVERS}<div class="ms__fade"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c ms__kick">Thank you, family</p>
+  <div class="ms__badge">{MS_RING}<b>{MS_N}</b><span>sales</span></div>
+  <h1 class="h-xl c ms__h">crossed on pjazzstudios</h1>
+  <p class="ms__sub">Thank you for trusting Pjazz with your Sunday sound.</p>
+  <div class="ms__panel">
+    <p class="ms__push">Christmas prices won’t last. Get your stem bundle before prices go back up.</p>
+    {PRICES}
+    <div class="ms__foot"><div class="cta"><span>Get the stems</span>{ARROW}</div>{url()}</div>
+  </div>
+""", 'ab--ms')
+board('13-milestone-50-story', 1080, 1920, f"""
+  <div class="cloth"></div>{MS_COVERS}<div class="ms__fade"></div>
+  {logo('logo--tc')}
+  <p class="kicker kicker--c ms__kick ms__kick--story">Thank you, family</p>
+  <div class="ms__badge ms__badge--story">{MS_RING}<b>{MS_N}</b><span>sales</span></div>
+  <h1 class="h-xl c ms__h ms__h--story">crossed on pjazzstudios</h1>
+  <p class="ms__sub ms__sub--story">Thank you for trusting Pjazz with your Sunday sound.</p>
+  <div class="ms__panel ms__panel--story">
+    <p class="ms__push">Christmas prices won’t last. Get your stem bundle before prices go back up.</p>
+    {PRICES}
+    <div class="cta cta--wide"><span>Get the stems</span>{ARROW}</div>{url('url--c')}
+  </div>
+""", 'ab--ms')
+board('13-milestone-50-square', 1080, 1080, f"""
+  <div class="cloth"></div>{MS_COVERS}<div class="ms__fade"></div>
+  {logo('logo--tl')}
+  <div class="ms__badge ms__badge--sq">{MS_RING}<b>{MS_N}</b><span>sales</span></div>
+  <p class="kicker ms__kick--sq">Thank you, family</p>
+  <h1 class="h-xl ms__h--sq">crossed on pjazzstudios</h1>
+  <p class="ms__sub ms__sub--sq">Thank you for trusting Pjazz with your Sunday sound.</p>
+  <p class="ms__push ms__push--sq">Christmas prices won’t last. Get your bundle before prices go back up.</p>
+  <div class="ms__panel ms__panel--sq">{PRICES}<div class="cta"><span>Get the stems</span>{ARROW}</div></div>
+""", 'ab--ms')
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -370,6 +411,32 @@ CSS_VST = r"""
 .vst__panel--sq{bottom:78px;padding:18px}.vst__panel--sq .vst__bundles p{display:none}.vst__panel--sq .dp b{font-size:42px}.vst__panel--sq .cta{font-size:24px;padding:18px 24px}
 .vst__fine--sq{bottom:28px;font-size:16px}
 """
+CSS_MS = r'''
+.ab--ms{background:radial-gradient(120% 70% at 50% 30%,#22378f 0%,var(--v900) 55%,var(--v950) 100%)}
+.ms__wall{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;transform:rotate(-8deg) scale(1.15);opacity:.22;filter:saturate(.8)}
+.ms__wall img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px}
+.ms__fade{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 38%,rgba(17,34,90,.2),rgba(11,23,63,.92) 75%)}
+.ms__kick{position:absolute;left:0;right:0;top:190px;justify-content:center;display:flex;color:var(--r2)}
+.ms__badge{position:absolute;left:50%;top:250px;width:440px;height:440px;margin-left:-220px;display:grid;place-items:center;align-content:center;color:var(--r)}
+.ms__ring{position:absolute;inset:0;width:100%;height:100%;color:var(--r2)}
+.ms__badge::before{content:"";position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a429c,#15277010 0%,#182e72 70%);box-shadow:inset 0 0 0 2px var(--line),0 30px 80px -20px rgba(0,0,0,.6)}
+.ms__badge b{position:relative;font-family:Anybody;font-weight:900;font-stretch:110%;font-size:230px;line-height:.85;letter-spacing:-.05em}
+.ms__badge span{position:relative;font-weight:800;font-size:38px;letter-spacing:.3em;text-transform:uppercase;color:var(--r2);margin-top:10px}
+.ab.ab--ms .ms__h{position:absolute;left:40px;right:40px;top:722px;font-size:58px;white-space:nowrap}
+.ms__sub{position:absolute;left:100px;right:100px;top:812px;margin:0;text-align:center;font-size:30px;color:var(--r2)}
+.ms__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:20px;padding:28px 30px;border-radius:34px;background:rgba(11,23,63,.9);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}
+.ms__push{margin:0;font-size:29px;font-weight:700;line-height:1.3;text-wrap:balance}
+.ms__panel .prices{margin:0}.ms__panel .price{flex:1;min-width:0}
+.ms__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.ms__foot .cta,.ms__panel .cta{margin:0}.ms__foot .url{margin:0;font-size:23px}
+.ms__kick--story{top:300px}.ms__badge--story{top:380px;width:560px;height:560px;margin-left:-280px}.ms__badge--story b{font-size:290px}.ms__badge--story span{font-size:46px}
+.ab.ab--ms .ms__h--story{top:990px;font-size:62px}.ms__sub--story{top:1092px;font-size:34px}
+.ms__panel--story{left:64px;right:64px;bottom:90px;padding:36px;gap:26px}.ms__panel--story .ms__push{font-size:34px;text-align:center}.ms__panel--story .price b{font-size:66px}.ms__panel--story .cta{width:100%;justify-content:center;font-size:34px;padding:24px}.ms__panel--story .url{margin:0;text-align:center}
+.ms__badge--sq{left:auto;right:60px;top:110px;margin:0;width:360px;height:360px}.ms__badge--sq b{font-size:180px}.ms__badge--sq span{font-size:30px}
+.ms__kick--sq{position:absolute;left:72px;top:190px;margin:0}
+.ab.ab--ms .ms__h--sq{position:absolute;left:72px;top:240px;width:560px;font-size:60px}
+.ms__sub--sq{left:72px;right:auto;top:430px;width:560px;text-align:left;font-size:28px}.ms__push--sq{position:absolute;left:72px;top:600px;width:620px;font-size:32px;color:var(--r)}
+.ms__panel--sq{left:56px;right:56px;bottom:52px;grid-template-columns:1fr auto;align-items:center;padding:22px}.ms__panel--sq .price{padding:14px 18px}.ms__panel--sq .price b{font-size:46px}.ms__panel--sq .cta{font-size:26px;padding:20px 26px}
+'''
 CSS_FIX = '.ab.ab--bb .bb__h{font-size:80px}.ab.ab--bb .bb__h--story{font-size:86px}.ab.ab--bb .bb__h--sq{font-size:62px}.ab--bb .std__sub--story{top:500px}.ab--stem .std__sub--story{top:500px}.ab.ab--stem .std__h{font-size:80px}.ab.ab--stem .std__h--story{font-size:86px}.ab.ab--stem .std__h--sq{font-size:66px;white-space:nowrap}.ab--stem .std__sub--square{top:318px}.ab--stem .shelf--sq{top:420px}.ab .bb__h{position:absolute;left:72px;top:240px;font-size:66px;white-space:nowrap}.ab--bb .stamp--std-sq{top:300px;right:50px}.ab .bb__h--story{position:absolute;left:40px;right:40px;top:290px;font-size:72px;white-space:nowrap}.ab .bb__h--sq{position:absolute;left:72px;top:160px;font-size:58px;white-space:nowrap}.ab--bb .bb__shelf{top:520px}.ab--bb .bb__shelf--story{top:640px}.ab--bb .bb__shelf--sq{top:330px}.bb__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:22px;padding:26px;border-radius:34px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}.duo2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dp{display:grid;padding:20px 24px;border-radius:24px;background:rgba(24,46,114,.8);box-shadow:inset 0 0 0 2px var(--line)}.dp small{font-size:22px;font-weight:700;color:var(--r3)}.dp s{font-size:23px;color:var(--r3);margin-top:4px}.dp b{font-family:Anybody;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em}.dp span{font-size:20px;color:var(--r2);margin-top:6px}.dp--hi{background:var(--r);color:var(--v900)}.dp--hi small,.dp--hi s,.dp--hi span{color:var(--v600)}.bb__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.bb__foot .url{margin:0;font-size:23px}.bb__panel--story{left:64px;right:64px;bottom:76px;gap:26px;padding:34px}.bb__panel--story .dp b{font-size:92px}.bb__panel--story .dp small{font-size:25px}.bb__panel--story .dp span{font-size:22px}.bb__panel--story .cta{width:100%;font-size:34px;padding:24px 40px}.bb__panel--story .url{margin:0}.bb__panel--sq{bottom:44px;padding:20px;gap:16px;grid-template-columns:1fr auto;align-items:center}.bb__panel--sq .dp{padding:14px 18px}.bb__panel--sq .dp b{font-size:54px}.bb__panel--sq .dp span{display:none}.bb__panel--sq .dp small{font-size:18px}.bb__panel--sq .dp s{font-size:19px}.bb__panel--sq .cta{font-size:24px;padding:18px 24px}.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
@@ -543,6 +610,6 @@ def shelf(rows):
 boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks))
              .replace('SHELF2', shelf(2)).replace('SHELF3', shelf(3))
              .replace('NSTD', str(len(std))).replace('NALL', str(len(songs))) for b in boards]
-html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}</style></head><body>{''.join(boards)}</body></html>'''
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}{CSS_MS}</style></head><body>{''.join(boards)}</body></html>'''
 (HERE / 'designs.html').write_text(html)
 print('boards:', len(boards))
