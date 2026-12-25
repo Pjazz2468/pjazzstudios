@@ -395,7 +395,8 @@
   }
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   const packLoops = (x) => (x.loops || []).length;
-  const subOf = (x) => x.kind === 'loop' ? (packLoops(x) ? `Loop pack · ${plural(packLoops(x), 'loop')}` : 'Loop pack · coming soon') : (x.artist || '');
+  // a pack with no loops on the site yet is downloaded from Drive, so it just says "Loop pack"
+  const subOf = (x) => x.kind === 'loop' ? (packLoops(x) ? `Loop pack · ${plural(packLoops(x), 'loop')}` : 'Loop pack') : (x.artist || '');
   const hasPreview = (x) => (x.tracks || []).some((t) => t && t.url);
   function art(x, w) {
     if (x.cover) return `<img src="${esc(coverUrl(x, w))}" srcset="${esc(coverUrl(x, w))} 1x, ${esc(coverUrl(x, w * 2))} 2x" alt="" loading="lazy" decoding="async">`;
@@ -418,7 +419,7 @@
     box.innerHTML = `
       <div class="bp__head">
         <h3 class="bp__title">What’s inside</h3>
-        <p class="bp__count">${[songs && plural(songs, 'song'), loops && `${plural(loops, 'loop pack')} (${plural(inside.filter((x) => x.kind === 'loop').reduce((t, x) => t + packLoops(x), 0), 'loop')})`].filter(Boolean).join(' · ')}</p>
+        <p class="bp__count">${[songs && plural(songs, 'song'), loops && (() => { const n = inside.filter((x) => x.kind === 'loop').reduce((t, x) => t + packLoops(x), 0); return n ? `${plural(loops, 'loop pack')} (${plural(n, 'loop')})` : plural(loops, 'loop pack'); })()].filter(Boolean).join(' · ')}</p>
       </div>
       ${only ? `<p class="bp__note">${icon('stitch')} ${plural(only, 'song')} you only get in Premium</p>` : ''}
       <ul class="bp__strip" aria-label="Songs and loops in this bundle">${strip.map(([x, i]) => `
