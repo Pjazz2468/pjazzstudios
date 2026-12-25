@@ -127,7 +127,7 @@
     if (song) img.outerHTML = swatch(song);
   }, true);
 
-  const metaLine = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} stems`].filter(Boolean).join(' · ');
+  const metaLine = (s) => [s.key && `Key ${s.key}`, s.bpm && `${s.bpm} BPM`, s.stems && `${s.stems} stem${s.stems === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
   // Tier tags and filters only matter once the catalogue mixes Standard and Premium songs.
   const mixedTiers = () => new Set(state.songs.filter((s) => s.tier !== 'custom').map((s) => s.tier === 'premium' ? 'premium' : 'standard')).size > 1;
   const tierTag = (s) => s.tier === 'custom' ? '<span class="tier tier--arena">Arena only</span>' : !mixedTiers() ? '' : `<span class="tier tier--${s.tier === 'premium' ? 'premium' : 'standard'}">${s.tier === 'premium' ? 'Premium' : 'Standard'}</span>`;

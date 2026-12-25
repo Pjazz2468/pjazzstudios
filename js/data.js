@@ -119,7 +119,7 @@ window.pjzLibraryFetch = (token, init = {}) => {
 })();
 
 /* Returning buyers: once this phone or computer has opened a library, the top button becomes "My library"
- * (instead of Buy Premium) and the menus get a My library link, so nobody has to hunt for their link again. */
+ * (instead of Buy Premium), so nobody has to hunt for their link again. */
 document.addEventListener('DOMContentLoaded', () => {
   let lib = '';
   try { const u = new URL(localStorage.getItem('pjz-library') || '', location.origin); if (u.pathname === '/library' && /^[a-f0-9]{24,64}$/.test(u.searchParams.get('t') || '')) lib = u.pathname + u.search; } catch {}
@@ -130,10 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
     a.className = 'btn btn--small nav__lib'; a.href = lib; a.textContent = 'My library';
     btn.replaceWith(a);
   }
-  document.querySelectorAll('.nav nav').forEach((n) => {
-    if (n.querySelector('a[href^="/library"]')) return;
-    const l = document.createElement('a'); l.href = lib; l.textContent = 'My library'; n.prepend(l);
-  });
 });
 
 /* phone menu: close after choosing a link or tapping elsewhere */
