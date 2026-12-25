@@ -8,33 +8,33 @@
   "bundles": [
     {
       "id": "free",
-      "name": "Free Pack",
-      "price": 0,
-      "summary": "A taste of the sound. Loops and starter material, free with your email.",
+      "name": "Almost Free Pack",
+      "summary": "A taste of the sound: starter songs and loop packs for just ₦299.",
+      "price": 299,
       "includes": [
         "Selected gospel loops",
         "Starter sounds to try in your DAW",
-        "Sent instantly, no payment"
+        "Yours instantly after payment"
       ]
     },
     {
       "id": "standard",
       "name": "Standard Bundle",
+      "summary": "Multitrack stems for the Standard catalogue, plus the loop library.",
       "price": 15000,
       "salePrice": 2000,
-      "summary": "Multitrack stems for the Standard catalogue, plus the loop library.",
       "includes": [
         "Stems for every Standard song",
         "Gospel loop library",
-        "Everything in the Free Pack"
+        "Everything in the Almost Free Pack"
       ]
     },
     {
       "id": "premium",
       "name": "Premium Bundle",
+      "summary": "The whole studio: every stem, every loop, plus VST plugins and instruments.",
       "price": 40000,
       "salePrice": 5000,
-      "summary": "The whole studio: every stem, every loop, plus VST plugins and instruments.",
       "includes": [
         "Stems for every song, Standard and Premium",
         "Full loop library",

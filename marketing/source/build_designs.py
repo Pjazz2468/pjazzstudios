@@ -253,6 +253,54 @@ board('13-milestone-50-square', 1080, 1080, f"""
   <p class="ms2__push ms2__push--sq"><b>Hurry!</b> Grab the stem bundles at ridiculous Christmas prices before they go back up.</p>
   <div class="ms2__panel ms2__panel--sq">{PRICES}<div class="cta"><span>Get the stems</span>{ARROW}</div></div>
 """, 'ab--ms2')
+
+
+
+
+# ---------- 14. HOW-TO CAROUSEL: from buying to playing (Instagram carousel, 4:5) ----------
+HOW = [
+  ('1', 'Choose your bundle', 'On pjazzstudios.vercel.app, scroll to the bundles and tap the one you want.', 'how-bundles'),
+  ('2', 'Pay with Paystack', 'Enter your name and email, then pay. Use an email you can open: your receipt goes there.', 'how-checkout'),
+  ('3', 'Tap “Open my library”', 'After paying you come straight back. Tap the button to open your private library.', 'how-success'),
+  ('4', 'Save your library', 'Add it to your home screen (Share, then Add to Home Screen) or bookmark it. It works on two devices.', 'how-library'),
+  ('5', 'Play or download', 'Every song you bought is here. Tap Play, or download the files for your session.', 'how-library-songs'),
+  ('6', 'Coming back later?', 'Open pjazzstudios on the same phone and tap “My library” at the top.', 'how-mylibrary'),
+]
+N = len(HOW) + 2
+def dots(i):
+    return '<div class="hw__dots">' + ''.join(f'<i class="{"on" if k == i else ""}"></i>' for k in range(N)) + '</div>'
+board('14-howto-01-cover', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <p class="kicker hw__kick">Step-by-step guide</p>
+  <h1 class="h-xl hw__cover-h">How to get your stems on pjazzstudios</h1>
+  <p class="hw__cover-sub">From paying to playing in under two minutes. Save this post for later.</p>
+  <div class="hw__fan">{phone('how-success', 330, 'hw__p1')}{phone('how-library-songs', 360, 'hw__p2')}</div>
+  <div class="hw__swipe">Swipe {ARROW}</div>
+  {dots(0)}
+""", 'ab--hw')
+for i, (n, h, t, img) in enumerate(HOW):
+    board(f'14-howto-{i + 2:02d}-step{n}', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl hw__logo')}
+  <div class="hw__step"><b>{n}</b><span>of {len(HOW)}</span></div>
+  <div class="hw__copy"><h1 class="h-xl hw__h">{h}</h1><p class="hw__t">{t}</p></div>
+  {phone(img, 470, 'hw__phone')}
+  {dots(i + 1)}
+""", 'ab--hw')
+board(f'14-howto-{N:02d}-help', 1080, 1350, f"""
+  <div class="cloth"></div>
+  {logo('logo--tl')}
+  <p class="kicker hw__kick">Still stuck?</p>
+  <h1 class="h-xl hw__cover-h">We’ll sort it out.</h1>
+  <div class="hw__help">
+    <div><b>1</b><p>Find your <strong>Paystack receipt</strong> in your email. It has your payment reference (it starts with <code>pjz_</code>).</p></div>
+    <div><b>2</b><p>Send that reference to Pjazz on <strong>WhatsApp: 0810 334 7802</strong>.</p></div>
+    <div><b>3</b><p>We’ll send your library link straight back.</p></div>
+  </div>
+  <div class="hw__end"><div class="cta"><span>Get the stems</span>{ARROW}</div>{url()}</div>
+  {dots(N - 1)}
+""", 'ab--hw')
 # ---------- 2. Christmas sale ----------
 board('02-christmas-sale', 1080, 1350, f'''
   <div class="cloth cloth--strong"></div>
@@ -438,6 +486,27 @@ CSS_MS = r'''
 .ms2__push--sq{position:absolute;left:72px;top:560px;width:600px;font-size:31px}
 .ms2__panel--sq{left:56px;right:56px;bottom:52px;grid-template-columns:1fr auto;align-items:center;padding:22px}.ms2__panel--sq .price{padding:14px 18px}.ms2__panel--sq .price b{font-size:46px}.ms2__panel--sq .cta{font-size:26px;padding:20px 26px}
 '''
+CSS_HOW = r'''
+.ab--hw{background:radial-gradient(90% 60% at 50% 30%,#22378f 0%,var(--v900) 55%,var(--v950) 100%)}
+.hw__kick{position:absolute;left:72px;top:210px;margin:0;color:#ffd977}
+.ab .hw__cover-h{position:absolute;left:72px;right:72px;top:262px;font-size:84px;line-height:1}
+.hw__cover-sub{position:absolute;left:72px;right:200px;top:560px;margin:0;font-size:32px;line-height:1.35;color:var(--r2)}
+.hw__fan{position:absolute;left:0;right:0;bottom:-150px;height:720px}
+.hw__fan .phone{position:absolute}.hw__p1{left:150px;bottom:-40px;transform:rotate(-8deg)}.hw__p2{right:140px;bottom:10px;transform:rotate(6deg)}
+.hw__swipe{position:absolute;right:56px;top:640px;display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;background:#f5c451;color:var(--v900);font-weight:900;font-size:28px;box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}.hw__swipe svg{width:28px;height:28px}
+.hw__dots{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;justify-content:center;gap:12px;padding:12px 18px;border-radius:999px;background:rgba(11,23,63,.85);z-index:5}.hw__dots i{width:12px;height:12px;border-radius:50%;background:rgba(233,238,250,.3)}.hw__dots i.on{width:34px;border-radius:999px;background:#f5c451}
+.ab--hw .hw__logo{transform:scale(.85);transform-origin:left top}
+.hw__step{position:absolute;right:64px;top:56px;display:flex;align-items:baseline;gap:8px;padding:10px 24px 12px;border-radius:999px;background:rgba(11,23,63,.7);box-shadow:inset 0 0 0 2px var(--line)}
+.hw__step b{font-family:Anybody;font-weight:900;font-size:44px;color:#ffd977;line-height:1}.hw__step span{font-size:24px;font-weight:700;color:var(--r3)}
+.hw__copy{position:absolute;left:72px;right:72px;top:150px;display:grid;gap:22px}.ab .hw__h{margin:0;font-size:76px;line-height:1}
+.hw__t{margin:0;font-size:32px;line-height:1.35;color:var(--r2);text-wrap:balance}
+.hw__phone{position:absolute;left:50%;bottom:-70px;margin-left:-235px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.hw__help{position:absolute;left:72px;right:72px;top:440px;display:grid;gap:22px}
+.hw__help div{display:flex;gap:26px;align-items:flex-start;padding:28px 32px;border-radius:28px;background:rgba(11,23,63,.75);box-shadow:inset 0 0 0 2px var(--line)}
+.hw__help b{flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#f5c451;color:var(--v900);font-family:Anybody;font-weight:900;font-size:34px}
+.hw__help p{margin:6px 0 0;font-size:33px;line-height:1.35;color:var(--r2)}.hw__help strong{color:var(--r)}.hw__help code{font-size:.9em;padding:2px 10px;border-radius:8px;background:var(--v800);color:var(--r)}
+.hw__end{position:absolute;left:72px;right:72px;bottom:96px;display:flex;align-items:center;justify-content:space-between}.hw__end .cta{margin:0}.hw__end .url{margin:0}
+'''
 CSS_FIX = '.ab.ab--bb .bb__h{font-size:80px}.ab.ab--bb .bb__h--story{font-size:86px}.ab.ab--bb .bb__h--sq{font-size:62px}.ab--bb .std__sub--story{top:500px}.ab--stem .std__sub--story{top:500px}.ab.ab--stem .std__h{font-size:80px}.ab.ab--stem .std__h--story{font-size:86px}.ab.ab--stem .std__h--sq{font-size:66px;white-space:nowrap}.ab--stem .std__sub--square{top:318px}.ab--stem .shelf--sq{top:420px}.ab .bb__h{position:absolute;left:72px;top:240px;font-size:66px;white-space:nowrap}.ab--bb .stamp--std-sq{top:300px;right:50px}.ab .bb__h--story{position:absolute;left:40px;right:40px;top:290px;font-size:72px;white-space:nowrap}.ab .bb__h--sq{position:absolute;left:72px;top:160px;font-size:58px;white-space:nowrap}.ab--bb .bb__shelf{top:520px}.ab--bb .bb__shelf--story{top:640px}.ab--bb .bb__shelf--sq{top:330px}.bb__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:22px;padding:26px;border-radius:34px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}.duo2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dp{display:grid;padding:20px 24px;border-radius:24px;background:rgba(24,46,114,.8);box-shadow:inset 0 0 0 2px var(--line)}.dp small{font-size:22px;font-weight:700;color:var(--r3)}.dp s{font-size:23px;color:var(--r3);margin-top:4px}.dp b{font-family:Anybody;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em}.dp span{font-size:20px;color:var(--r2);margin-top:6px}.dp--hi{background:var(--r);color:var(--v900)}.dp--hi small,.dp--hi s,.dp--hi span{color:var(--v600)}.bb__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.bb__foot .url{margin:0;font-size:23px}.bb__panel--story{left:64px;right:64px;bottom:76px;gap:26px;padding:34px}.bb__panel--story .dp b{font-size:92px}.bb__panel--story .dp small{font-size:25px}.bb__panel--story .dp span{font-size:22px}.bb__panel--story .cta{width:100%;font-size:34px;padding:24px 40px}.bb__panel--story .url{margin:0}.bb__panel--sq{bottom:44px;padding:20px;gap:16px;grid-template-columns:1fr auto;align-items:center}.bb__panel--sq .dp{padding:14px 18px}.bb__panel--sq .dp b{font-size:54px}.bb__panel--sq .dp span{display:none}.bb__panel--sq .dp small{font-size:18px}.bb__panel--sq .dp s{font-size:19px}.bb__panel--sq .cta{font-size:24px;padding:18px 24px}.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
@@ -611,6 +680,6 @@ def shelf(rows):
 boards[:] = [b.replace('COVERS', ''.join(f'<img src="{cov(x)}" alt="">' for x in picks))
              .replace('SHELF2', shelf(2)).replace('SHELF3', shelf(3))
              .replace('NSTD', str(len(std))).replace('NALL', str(len(songs))) for b in boards]
-html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}{CSS_MS}</style></head><body>{''.join(boards)}</body></html>'''
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}{CSS_MS}{CSS_HOW}</style></head><body>{''.join(boards)}</body></html>'''
 (HERE / 'designs.html').write_text(html)
 print('boards:', len(boards))
