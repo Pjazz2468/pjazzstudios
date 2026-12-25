@@ -827,6 +827,7 @@ async function settingsSection() {
         ${field('WhatsApp number', `<input name="whatsapp" inputmode="tel" placeholder="2348012345678" value="${esc(s.whatsapp)}">`, '(country code, digits only)')}
         ${field('Support email', `<input name="email" type="email" value="${esc(s.email)}">`)}
         ${field('TikTok handle', `<input name="tiktok" placeholder="yourhandle" value="${esc(s.tiktok)}">`, '(without @)')}
+        ${field('Meta Pixel ID', `<input name="meta_pixel_id" inputmode="numeric" placeholder="e.g. 123456789012345" value="${esc(s.meta_pixel_id || '')}">`, '(from Meta Events Manager; empty = no pixel)')}
       </div>
       <div class="adm-actions"><button class="btn" type="submit">Save settings</button></div>
     </form>
@@ -872,7 +873,9 @@ async function settingsSection() {
     e.preventDefault();
     const f = new FormData(e.target);
     try {
-      must(await sb.from('settings').update({ whatsapp: String(f.get('whatsapp')).replace(/\D/g, ''), email: String(f.get('email')).trim(), tiktok: String(f.get('tiktok')).trim().replace(/^@/, '') }).eq('id', true));
+      const pixelId = String(f.get('meta_pixel_id') || '').replace(/\D/g, '');
+      if (pixelId && !/^[0-9]{5,20}$/.test(pixelId)) return toast('A Meta Pixel ID is a long number, e.g. 123456789012345.', true);
+      must(await sb.from('settings').update({ whatsapp: String(f.get('whatsapp')).replace(/\D/g, ''), email: String(f.get('email')).trim(), tiktok: String(f.get('tiktok')).trim().replace(/^@/, ''), meta_pixel_id: pixelId }).eq('id', true));
       toast('Settings saved.');
     } catch (ex) { toast(ex.message, true); }
   });

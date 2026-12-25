@@ -66,6 +66,7 @@
     if (!list.hidden) listY = scrollY;
     const loops = loopsOf(p), b = buy(p);
     document.title = `${p.title} · Loops · pjazzstudios`;
+    window.pjzTrack && window.pjzTrack('ViewContent', { content_name: p.title, content_ids: [p.slug], content_type: 'product' });
     view.innerHTML = `
       <section class="sp-hero cloth cloth--oniko-sparse lp-pack">
         <div class="wrap">

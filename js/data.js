@@ -96,8 +96,24 @@ window.pjzLibraryFetch = (token, init = {}) => {
   window.pjzPackName = (tier) => packNames[tier] || '';
   window.pjzBundleName = (tier) => (tier === 'free' && packNames.free ? `the ${packNames.free}` : BUNDLE_NAME[tier] || '');
 
+  /* Meta Pixel (for Facebook / Instagram ads): loads only when admin → Settings has a Pixel ID.
+   * window.pjzTrack(event, params, eventID) sends a standard event (PageView, ViewContent, InitiateCheckout, Lead, Purchase). */
+  let pixelReady;
+  const pixel = new Promise((ok) => (pixelReady = ok));
+  function startPixel(id) {
+    if (!/^[0-9]{5,20}$/.test(id || '')) return pixelReady(false);
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', id);
+    window.fbq('track', 'PageView');
+    pixelReady(true);
+  }
+  window.pjzTrack = (event, params = {}, eventID) => pixel.then((on) => { if (on && window.fbq) window.fbq('track', event, params, eventID ? { eventID } : undefined); });
+
   let cached = null;
   window.pjzLoad = () => (cached ||= fromDb().catch((err) => { console.warn('Catalogue database unreachable, using snapshot.', err); return fromJson(); }));
+  window.pjzLoad().then((d) => startPixel(d.settings && d.settings.meta_pixel_id)).catch(() => pixelReady(false));
   window.pjzRest = rest;
   window.pjzSupabase = { url: URL_, key: KEY, previewUrl };
 })();

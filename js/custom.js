@@ -173,6 +173,7 @@
     errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
     try { emailIn.value ||= localStorage.getItem('pjz-email') || ''; $('#f-name').value ||= localStorage.getItem('pjz-name') || ''; } catch {}
     sheet.showModal();
+    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: amount, currency: 'NGN', content_name: title, num_items: lines.length, content_type: 'product' });
     setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
   }
   $('[data-sheet-close]').addEventListener('click', () => sheet.close());

@@ -551,6 +551,7 @@
     errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
     try { emailIn.value = emailIn.value || localStorage.getItem('pjz-email') || ''; $('#f-name').value = $('#f-name').value || localStorage.getItem('pjz-name') || ''; } catch {}
     if (!sheet.open) sheet.showModal();
+    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: nowPrice(b), currency: 'NGN', content_ids: [b.id], content_name: b.name, content_type: 'product' });
     setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
   }
   function closeSheet() { sheet.close(); }
@@ -590,6 +591,7 @@
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
       if (free) {
+        window.pjzTrack && window.pjzTrack('Lead', { content_name: bundle(tier).name, value: 0, currency: 'NGN' });
         // same as a paid bundle: the free songs and loops are waiting in the buyer's library
         try { localStorage.setItem('pjz-library', data.library); } catch {}
         location.href = data.library;

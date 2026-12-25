@@ -41,6 +41,7 @@ function notFound(songs) {
 }
 
 function render(song, songs, bundles, site, settings) {
+  window.pjzTrack && window.pjzTrack('ViewContent', { content_name: song.title, content_ids: [song.slug], content_type: 'product' });
   document.title = `${song.title}${song.artist ? ' · ' + song.artist : ''} stems · pjazzstudios`;
   const sale = bundles.sale && bundles.sale.active && (!bundles.sale.endsAt || new Date() < new Date(bundles.sale.endsAt));
   const price = (id) => { const b = bundles.bundles.find((x) => x.id === id); return b ? (sale && b.salePrice ? b.salePrice : b.price) : 0; };

@@ -49,6 +49,14 @@
     const slot = document.querySelector('[data-install-slot]');
     if (slot) slot.dataset.ready = '1';
     if (window.pjzInstall) window.pjzInstall.render();
+    // Meta Pixel: one Purchase per payment reference (refreshing this page doesn't count it twice)
+    try {
+      if (!localStorage.getItem(`pjz-px-${d.reference}`) && window.pjzTrack) {
+        const value = (d.lines || []).reduce((t, l) => t + (Number(l.price) || 0), 0);
+        window.pjzTrack('Purchase', { value, currency: 'NGN', content_ids: (d.lines || []).map((l) => String(l.id || l.title)), content_type: 'product', num_items: (d.lines || []).length }, d.reference);
+        localStorage.setItem(`pjz-px-${d.reference}`, '1');
+      }
+    } catch {}
     try {
       localStorage.setItem('pjz-library', d.library);
       localStorage.setItem('pjz-last-purchase', JSON.stringify({ ref: d.reference, kind: d.kind, at: Date.now() }));

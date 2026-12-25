@@ -116,6 +116,11 @@ When a bandmate opens it:
 - **Saving:** **Save to my set lists** keeps a copy. If the leader shares an updated set, the same link becomes **Update my copy**.
 - **Someone with no library:** they only see the plan and the buy button. No stem files are ever requested.
 
+## Visitors and ads
+
+- **Visitor numbers:** every public page loads Vercel Web Analytics. Turn it on once in Vercel → the project → **Analytics** → Enable; visits, top pages, countries, devices and where visitors came from then show there.
+- **Meta Pixel:** paste the Pixel ID from Meta Events Manager into admin → **Settings** → Meta Pixel ID. The site then sends PageView on every page, ViewContent on song and loop-pack pages, InitiateCheckout when a checkout window opens, Lead when someone gets the pack free, and Purchase (with the amount in naira, once per payment) on the payment success page. Leave it empty for no pixel.
+
 ## How a sale works
 
 1. The buyer picks a bundle, custom-arena items, or installation help, and enters their email. The **Almost Free Pack** (id `free`) works two ways: at **₦0** it skips payment (`/api/free` records it and sends the visitor to their library); at any price it goes through Paystack like the other bundles. In admin → Bundles & sale, the **Starter pack** card has a **Free / ₦299** switch: it changes the price and the pack's name, summary and what's-included list (each mode keeps its own wording), and the landing page link follows (“Get the free pack” / “Get the almost free pack”). Everyone who already has the pack keeps it.
