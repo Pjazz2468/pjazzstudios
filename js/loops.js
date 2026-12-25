@@ -15,9 +15,9 @@
 
   const loopsOf = (p) => p.loops || [];
   const priceText = (id) => (price(id) ? ` · ${naira(price(id))}` : '');
-  // Free pack loops are in every package; otherwise the cheapest package that carries the pack
+  // Almost Free Pack loops are in every package; otherwise the cheapest package that carries the pack
   const buy = (p) => p.tier === 'free'
-    ? { href: '/?buy=free', text: 'Get it free' }
+    ? { href: '/?buy=free', text: price('free') ? `Get it for ${naira(price('free'))}` : 'Get it free' }
     : { href: `/?buy=${p.tier}`, text: `Get it in ${L.PACK[p.tier]}${priceText(p.tier)}` };
 
   window.pjzLoad().then(({ loops, bundles }) => {
@@ -38,7 +38,7 @@
       $('[data-filters]').hidden = false;
     }
     const packages = ORDER.filter((t) => t !== 'free' || tiers.includes('free'));
-    $('[data-foot-buy]').innerHTML = packages.map((t, i) => `<a class="btn ${i === packages.length - 1 ? 'btn--big' : 'btn--ghost'}" href="/?buy=${t}">${L.PACK[t]}${t === 'free' ? '' : priceText(t)}</a>`).join('');
+    $('[data-foot-buy]').innerHTML = packages.map((t, i) => `<a class="btn ${i === packages.length - 1 ? 'btn--big' : 'btn--ghost'}" href="/?buy=${t}">${L.PACK[t]}${priceText(t)}</a>`).join('');
     $('[data-foot]').hidden = false;
     const q = new URLSearchParams(location.search).get('q');
     if (q) $('[data-search]').value = q;

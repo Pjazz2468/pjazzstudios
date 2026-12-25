@@ -89,7 +89,7 @@ window.pjzLibraryFetch = (token, init = {}) => {
     if (song.tier !== 'custom' && Number.isInteger(settings && settings.default_song_price)) return settings.default_song_price;
     return null;
   };
-  const BUNDLE_NAME = { free: 'the Free Pack', standard: 'Standard', premium: 'Premium' };
+  const BUNDLE_NAME = { free: 'the Almost Free Pack', standard: 'Standard', premium: 'Premium' };
   window.pjzBundleName = (tier) => BUNDLE_NAME[tier] || '';
 
   let cached = null;

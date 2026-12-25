@@ -395,8 +395,8 @@
   }
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   const packLoops = (x) => (x.loops || []).length;
-  // a pack with no loops on the site yet is downloaded from Drive, so it just says "Loop pack"
-  const subOf = (x) => x.kind === 'loop' ? (packLoops(x) ? `Loop pack · ${plural(packLoops(x), 'loop')}` : 'Loop pack') : (x.artist || '');
+  // a pack with no loops on the site yet is a Drive download
+  const subOf = (x) => x.kind === 'loop' ? (packLoops(x) ? `Loop pack · ${plural(packLoops(x), 'loop')}` : 'Loop pack · Drive download') : (x.artist || '');
   const hasPreview = (x) => (x.tracks || []).some((t) => t && t.url);
   function art(x, w) {
     if (x.cover) return `<img src="${esc(coverUrl(x, w))}" srcset="${esc(coverUrl(x, w))} 1x, ${esc(coverUrl(x, w * 2))} 2x" alt="" loading="lazy" decoding="async">`;
@@ -580,12 +580,13 @@
     const payload = { kind: 'bundle', bundle: tier, email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
     try { localStorage.setItem('pjz-email', payload.email); localStorage.setItem('pjz-name', payload.name); } catch {}
     try {
-      const r = await fetch(tier === 'free' ? '/api/free' : '/api/checkout', {
+      const free = bundle(tier).price === 0;
+      const r = await fetch(free ? '/api/free' : '/api/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
-      if (tier === 'free') {
+      if (free) {
         // same as a paid bundle: the free songs and loops are waiting in the buyer's library
         try { localStorage.setItem('pjz-library', data.library); } catch {}
         location.href = data.library;

@@ -10,9 +10,9 @@ const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const when = (d) => (d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-const TIERS = [['standard', 'Standard'], ['premium', 'Premium'], ['free', 'Free pack'], ['custom', 'None (arena only)']];
+const TIERS = [['standard', 'Standard'], ['premium', 'Premium'], ['free', 'Almost Free Pack'], ['custom', 'None (arena only)']];
 // loops come only in the packages (no arena-only loops)
-const LOOP_TIERS = [['free', 'Free pack'], ['standard', 'Standard'], ['premium', 'Premium']];
+const LOOP_TIERS = [['free', 'Almost Free Pack'], ['standard', 'Standard'], ['premium', 'Premium']];
 const CATS = [['vst', 'VST'], ['plugin', 'Plugin'], ['overture', 'Overture'], ['loops', 'Loops'], ['stems', 'Stems'], ['engine', 'Engine'], ['other', 'Other']];
 const view = $('[data-view]');
 let tab = 'songs';
@@ -185,7 +185,7 @@ async function songsSection(kind = 'stem') {
   view.innerHTML = `
     <div class="adm-head">
       ${loop
-        ? `<div><h1 class="adm-h1">Loop packs</h1><p class="adm-muted">${songs.length} pack${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. Each pack has one cover and holds its loops. <b>Package</b> decides which package includes a pack: Free pack loops are in every package, Standard loops are in Standard and Premium.</p></div>
+        ? `<div><h1 class="adm-h1">Loop packs</h1><p class="adm-muted">${songs.length} pack${songs.length === 1 ? '' : 's'} on the <a class="link" href="/loops" target="_blank" rel="noopener">loops page</a>. Each pack has one cover and holds its loops. <b>Package</b> decides which package includes a pack: Almost Free Pack loops are in every package, Standard loops are in Standard and Premium.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a loop pack</button>`
         : `<div><h1 class="adm-h1">Songs</h1><p class="adm-muted">${songs.length} songs. <b>Bundle</b> decides which bundle includes a song. Any song with a price on its own (or the default single-song price) is also sold alone in the Custom Arena.</p></div>
       <button class="btn" type="button" data-new-song>${icon('plus')} Add a song</button>`}
@@ -642,12 +642,12 @@ async function bundlesSection() {
       <h2 class="adm-h2">${esc(b.name)}</h2>
       <div class="adm-grid">
         ${field('Name', `<input name="name" maxlength="60" value="${esc(b.name)}">`)}
-        ${b.id === 'free' ? '' : field('Price (₦)', `<input name="price" type="number" min="0" step="50" value="${b.price}">`)}
-        ${b.id === 'free' ? '' : field('Sale price (₦)', `<input name="sale_price" type="number" min="0" step="50" value="${b.sale_price ?? ''}">`)}
+        ${field('Price (₦)', `<input name="price" type="number" min="0" step="1" value="${b.price}">`, b.id === 'free' ? '(0 = free with an email; any price goes through Paystack)' : '')}
+        ${field('Sale price (₦)', `<input name="sale_price" type="number" min="0" step="1" value="${b.sale_price ?? ''}">`)}
       </div>
       ${field('Summary', `<input name="summary" maxlength="200" value="${esc(b.summary)}">`)}
       ${field('What’s included', `<textarea name="includes" rows="4">${esc((b.includes || []).join('\n'))}</textarea>`, '(one per line)')}
-      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link(b.id))}">`, b.id === 'free' ? '(sent to anyone who signs up)' : '(buyers get this after paying)')}
+      ${field('Download link', `<input name="download" type="url" placeholder="https://drive.google.com/…" value="${esc(link(b.id))}">`, b.id === 'free' ? '(everyone who gets this pack sees it in their library)' : '(buyers get this after paying)')}
       <div class="adm-actions"><button class="btn" type="submit">Save ${esc(b.name)}</button></div>
     </form>`).join('')}`;
 
@@ -671,7 +671,7 @@ async function bundlesSection() {
     e.preventDefault();
     const id = form.dataset.bundle, f = new FormData(form);
     const row = { name: String(f.get('name')).trim(), summary: String(f.get('summary')).trim(), includes: String(f.get('includes')).split('\n').map((x) => x.trim()).filter(Boolean) };
-    if (id !== 'free') { row.price = Number(f.get('price')) || 0; row.sale_price = f.get('sale_price') === '' ? null : Number(f.get('sale_price')); }
+    row.price = Number(f.get('price')) || 0; row.sale_price = f.get('sale_price') === '' ? null : Number(f.get('sale_price'));
     try {
       must(await sb.from('bundles').update(row).eq('id', id));
       await saveDeliverable('bundle', id, String(f.get('download')));
@@ -773,7 +773,7 @@ async function settingsSection() {
     $('[data-dl-state]').textContent = on ? 'On' : 'Off';
     $('[data-dl-line]').innerHTML = on
       ? 'Buyers can download what they bought: track downloads and Drive links. Turn this off to stop downloads of Standard, Premium and stems bought alone; buyers can still play everything in their library.'
-      : '<b>Downloads are off.</b> Buyers of Standard, Premium and stems bought alone can only play them in their library (and save them for stage). <b>Free pack</b> songs and loops, and custom-arena items like VSTs, stay downloadable. Drive links someone already copied keep working until you turn off link sharing for that folder in Google Drive.';
+      : '<b>Downloads are off.</b> Buyers of Standard, Premium and stems bought alone can only play them in their library (and save them for stage). <b>Almost Free Pack</b> songs and loops, and custom-arena items like VSTs, stay downloadable. Drive links someone already copied keep working until you turn off link sharing for that folder in Google Drive.';
   };
   dlLine(s.downloads_enabled !== false);
   $('[data-dl-toggle]').addEventListener('change', async (e) => {

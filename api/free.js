@@ -15,6 +15,9 @@ export default async function handler(req, res) {
   if (!dbReady()) return send(res, 503, { error: 'The free pack is being set up. Check back soon or message us on WhatsApp.' });
 
   try {
+    // when the pack has a price (the Almost Free Pack), it goes through Paystack like any bundle
+    const pack = await db.one('bundles', 'select=name,price&id=eq.free');
+    if (!pack || pack.price > 0) return send(res, 402, { error: `${pack ? pack.name : 'This pack'} is a paid pack now. Refresh the page and pay with Paystack to get it.` });
     const link = await db.one('deliverables', `select=download_url&kind=eq.bundle&ref=eq.free`);
     const customer = await ensureCustomer({ email, name: clean(body.name) });
     const had = await db.one('orders', `select=id&email=${eq(email)}&kind=eq.bundle&amount=eq.0`);

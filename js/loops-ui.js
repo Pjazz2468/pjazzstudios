@@ -12,7 +12,7 @@ window.pjzLoops = (() => {
   'use strict';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
-  const PACK = { free: 'Free pack', standard: 'Standard', premium: 'Premium' };
+  const PACK = { free: 'Almost Free Pack', standard: 'Standard', premium: 'Premium' };
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const SW_BG = ['#29388f', '#1d2768', '#34479f', '#22307a', '#2f3f96'];
 
@@ -36,7 +36,7 @@ window.pjzLoops = (() => {
     const lo = Math.min(...b), hi = Math.max(...b);
     return lo === hi ? `BPM - ${lo}` : `BPM - ${lo}–${hi}`;
   }
-  const summary = (loops) => (loops.length ? [plural(loops.length, 'loop'), range(loops)].filter(Boolean).join(' · ') : 'Loops coming soon');
+  const summary = (loops) => (loops.length ? [plural(loops.length, 'loop'), range(loops)].filter(Boolean).join(' · ') : 'Drive download');
   const tag = (p) => (PACK[p.tier] ? `<span class="lp-pack-tag lp-pack-tag--${esc(p.tier)}">${PACK[p.tier]}</span>` : '');
 
   function card(p, loops, href) {
@@ -53,7 +53,7 @@ window.pjzLoops = (() => {
   }
 
   function rows(loops, { download = false, label = 'preview' } = {}) {
-    if (!loops.length) return `<p class="lp-wait">${label === 'preview' ? 'Loops are being added to this pack. Check back soon.' : 'The audio for this pack is being uploaded. Check back soon.'}</p>`;
+    if (!loops.length) return `<p class="lp-wait">${label === 'preview' ? 'This pack is a Drive download: you get the whole pack in your library after you buy. Playing loops right here is coming soon.' : 'The audio for this pack is being uploaded. Check back soon.'}</p>`;
     return `<ol class="lp-rows">${loops.map((l, i) => {
       const facts = [l.bpm && `BPM - ${l.bpm}`, sig(l)].filter(Boolean).join(' · ');
       return `

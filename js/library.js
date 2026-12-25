@@ -70,7 +70,7 @@
           <div class="lib-install-slot" data-install-slot data-install-always hidden></div>
         </div>
       </section>
-      ${d.downloadsPaused ? `<p class="wrap lib-offline">${icon('lock')} Downloads are paused for now. Everything in your library still plays here, and you can save songs for stage to play without internet.${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? ' Free pack songs and loops can still be downloaded.' : ''}</p>` : ''}
+      ${d.downloadsPaused ? `<p class="wrap lib-offline">${icon('lock')} Downloads are paused for now. Everything in your library still plays here, and you can save songs for stage to play without internet.${(d.songs || []).concat(d.loops || []).some((x) => x.tier === 'free') ? ' Almost Free Pack songs and loops can still be downloaded.' : ''}</p>` : ''}
       ${navigator.onLine && !d.offline ? '' : `<p class="wrap lib-offline">You’re offline. Songs you saved for stage still play.</p>`}
       <div class="seam" aria-hidden="true"></div>
       ${nothing ? `<section class="wrap songpage__missing"><h2 class="sp-h">Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn btn--big" href="/#bundles">See the bundles</a></section>` : ''}
