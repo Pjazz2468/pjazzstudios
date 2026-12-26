@@ -712,3 +712,14 @@ body:has(.player:not([hidden])) .pjz-wa, body:has(.cartbar:not([hidden])) .pjz-w
   .row .play { width: 28px; height: 28px; top: 12px; right: 12px; }
   .row .play svg { width: 13px; height: 13px; }
 }
+
+/* currency switch (international prices) */
+.fx { display: grid; justify-items: start; gap: 10px; margin: 0 0 1rem; }
+.fx__pill { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 6px 4px 14px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--vat-950) 60%, transparent); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--resist); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.fx__pill b { font-weight: 800; }
+.fx__pill span { padding: 6px 12px; border-radius: 999px; background: var(--resist); color: var(--vat-900); font-weight: 800; }
+.fx__menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx__menu[hidden] { display: none; }
+.fx__menu button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--resist); font: inherit; font-weight: 700; cursor: pointer; }
+.fx__menu button[aria-pressed="true"] { background: var(--resist); color: var(--vat-900); box-shadow: none; }
+.fx--foot { flex-basis: 100%; margin-bottom: .5rem; }

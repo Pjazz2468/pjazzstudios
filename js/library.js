@@ -46,7 +46,7 @@
   const r404 = (data) => /could not find this library/i.test(data.error || '');
   function wa(text) { return site.whatsapp ? `https://wa.me/${String(site.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : ''; }
 
-  /* Find my library: email + the payment reference from the Paystack receipt (api/find.js) */
+  /* Find my library: email + the payment reference from the receipt (api/find.js) */
   function findForm() {
     document.title = 'Find my library · pjazzstudios';
     let email = '';
@@ -55,7 +55,7 @@
       <section class="wrap lib-find">
         <span class="lib-find__ic">${icon('lock')}</span>
         <h1 class="h2">Find my library</h1>
-        <p>Bought something on pjazzstudios? Enter the email you paid with and the <b>payment reference</b> from your Paystack receipt email (it starts with <code>pjz_</code>).</p>
+        <p>Bought something on pjazzstudios? Enter the email you paid with and the <b>payment reference</b> from your receipt email (it starts with <code>pjz_</code>).</p>
         <form class="lib-find__form" data-find novalidate>
           <label class="lib-find__field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" value="${esc(email)}"></label>
           <label class="lib-find__field"><span>Payment reference</span><input name="reference" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pjz_bundle_…" required maxlength="100"></label>
@@ -63,7 +63,7 @@
           <p class="lib-find__err" role="alert" data-find-err hidden></p>
           <button class="btn btn--big" type="submit">Open my library</button>
         </form>
-        <p class="lib-find__help">Can’t find your receipt? Search your email for “Paystack”, or <a class="link" data-find-wa href="#" target="_blank" rel="noopener">message Pjazz on WhatsApp</a>.</p>
+        <p class="lib-find__help">Can’t find your receipt? Search your email for “Paystack” or “Flutterwave”, or <a class="link" data-find-wa href="#" target="_blank" rel="noopener">message Pjazz on WhatsApp</a>.</p>
       </section>`;
     window.pjzLoad().then((d) => { const n = String((d.site || {}).whatsapp || '').replace(/\D/g, ''); const a = root.querySelector('[data-find-wa]'); if (a && n) a.href = `https://wa.me/${n}?text=${encodeURIComponent('Hi Pjazz, I can’t find my pjazzstudios library.')}`; }).catch(() => {});
     const form = root.querySelector('[data-find]'), err = root.querySelector('[data-find-err]'), btn = form.querySelector('button');

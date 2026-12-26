@@ -7,6 +7,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
+const SYMS = { NGN: '₦', USD: '$', GBP: '£', EUR: '€' };
+const money = (n, cur = 'NGN') => { const v = Number(n) || 0; return cur === 'NGN' ? naira(v) : SYMS[cur] + (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2)); };
+// totals per currency, never mixed: "₦52,000 + $38 + £7"
+const moneyTotals = (orders) => { const t = {}; orders.forEach((o) => { const c = o.currency || 'NGN'; t[c] = (t[c] || 0) + Number(o.amount || 0); }); const parts = Object.entries(t).map(([c, v]) => money(Math.round(v * 100) / 100, c)); return parts.length ? parts.join(' + ') : naira(0); };
 const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const when = (d) => (d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -262,6 +266,7 @@ async function songEditor(id, newKind = 'stem') {
         ${field('Time signature', `<input name="time_signature" maxlength="8" placeholder="e.g. 6/8" value="${esc(s.time_signature || '')}">`)}
         ${field('Bundle', `<select name="tier">${TIERS.map(([v, l]) => `<option value="${v}"${s.tier === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
         ${field('Price on its own (₦)', `<input name="price" type="number" min="0" step="50" placeholder="Default single-song price" value="${s.price ?? ''}">`, '(empty = the default; arena-only songs need one)')}
+        ${fxOverride(s.intl, 'Price on its own abroad', '(empty = the default single-song price for that currency)')}
       </div>
       ${field('Song lineup', `<textarea name="lineup" rows="4" placeholder="One song per line, in order">${esc((s.lineup || []).join('\n'))}</textarea>`, '(for medleys)')}
       ${field('Notes', `<textarea name="notes" rows="3" maxlength="2000" placeholder="Anything buyers should know about these stems">${esc(s.notes || '')}</textarea>`)}
@@ -291,7 +296,7 @@ async function songEditor(id, newKind = 'stem') {
       title, artist: String(f.get('artist')).trim(), cover: String(f.get('cover')).trim(), cover_trim: f.get('cover_trim') === 'on',
       youtube_id: yt.id, youtube_start: yt.start, reference_audio: String(f.get('reference_audio')).trim(),
       song_key: String(f.get('song_key')).trim(), bpm: f.get('bpm') ? Number(f.get('bpm')) : null, time_signature: String(f.get('time_signature')).trim(),
-      tier: f.get('tier'), price: f.get('price') === '' ? null : Number(f.get('price')),
+      tier: f.get('tier'), price: f.get('price') === '' ? null : Number(f.get('price')), intl: fxRead(f),
       lineup: String(f.get('lineup')).split('\n').map((x) => x.trim()).filter(Boolean), notes: String(f.get('notes')).trim(), published: f.get('published') === 'on',
     };
     if (row.tier === 'custom' && !Number.isInteger(row.price)) return toast('Arena-only songs need their own price.', true);
@@ -639,6 +644,7 @@ async function itemEditor(id) {
         ${field('Title', `<input name="title" required maxlength="200" value="${esc(it.title)}">`)}
         ${field('Kind', `<select name="category">${CATS.map(([v, l]) => `<option value="${v}"${it.category === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
         ${field('Price (₦)', `<input name="price" type="number" min="0" step="50" required value="${it.price ?? 0}">`)}
+        ${fxOverride(it.intl, 'Price abroad', '(empty = the default arena item price for that currency)')}
         ${field('Cover picture', `<input name="cover" type="url" value="${esc(it.cover || '')}">`, '(link, or upload)')}
         <div class="field"><span class="adm-label">Upload a cover</span><input type="file" accept="image/*" data-cover-file></div>
         ${field('Preview audio', `<input name="preview_url" type="url" value="${esc(it.preview_url || '')}">`, '(optional link, or upload)')}
@@ -661,7 +667,7 @@ async function itemEditor(id) {
     const f = new FormData(form);
     const title = String(f.get('title')).trim();
     if (!title) return toast('Give the item a title.', true);
-    const row = { title, category: f.get('category'), price: Number(f.get('price')) || 0, cover: String(f.get('cover')).trim(), preview_url: String(f.get('preview_url')).trim(), description: String(f.get('description')).trim(), published: f.get('published') === 'on' };
+    const row = { title, category: f.get('category'), price: Number(f.get('price')) || 0, intl: fxRead(f), cover: String(f.get('cover')).trim(), preview_url: String(f.get('preview_url')).trim(), description: String(f.get('description')).trim(), published: f.get('published') === 'on' };
     try {
       let saved;
       if (id) saved = must(await sb.from('items').update(row).eq('id', id).select().single());
@@ -711,6 +717,7 @@ async function bundlesSection() {
       </div>
       <div class="adm-actions"><button class="btn" type="submit">Save sale &amp; prices</button></div>
     </form>
+    ${intlCard(bundles, settings)}
     ${bundles.map((b) => b.id === 'free' ? starterCard(b) : `
     <form class="adm-card adm-form" data-bundle="${b.id}">
       <h2 class="adm-h2">${esc(b.name)}</h2>
@@ -755,6 +762,7 @@ async function bundlesSection() {
     </form>`;
   }
 
+  wireIntl(bundles, settings);
   $('[data-sale-form]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -817,17 +825,18 @@ async function bundlesSection() {
 /* ---------- orders ---------- */
 async function ordersSection() {
   const orders = must(await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300));
+  orders.forEach((o) => { o.amount = Number(o.amount) || 0; }); // arrives as text ("2000.00")
   // devices each buyer's library is open on (each library link works on two)
   const devRows = await sb.from('library_devices').select('email,label,last_seen').then((x) => x.data || []).catch(() => []);
   const devices = {};
   devRows.forEach((d) => { (devices[d.email] = devices[d.email] || []).push(d); });
   const paid = orders.filter((o) => o.status === 'paid');
-  const revenue = paid.reduce((t, o) => t + o.amount, 0);
+  const revenue = moneyTotals(paid);
   const since = new Date(Date.now() - 7 * 864e5);
-  const week = paid.filter((o) => new Date(o.paid_at) > since).reduce((t, o) => t + o.amount, 0);
+  const week = moneyTotals(paid.filter((o) => new Date(o.paid_at) > since));
   let filter = 'paid';
   view.innerHTML = `
-    <div class="adm-head"><div><h1 class="adm-h1">Orders</h1><p class="adm-muted">${paid.length} paid · ${naira(revenue)} in total · ${naira(week)} in the last 7 days</p></div>
+    <div class="adm-head"><div><h1 class="adm-h1">Orders</h1><p class="adm-muted">${paid.length} paid · ${revenue} in total · ${week} in the last 7 days</p></div>
       <div class="filters" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="true" data-of="paid">Paid</button><button type="button" role="radio" aria-checked="false" data-of="pending">Unfinished</button><button type="button" role="radio" aria-checked="false" data-of="all">All</button></div>
     </div>
     <div class="adm-card adm-table-wrap"><table class="adm-table"><thead><tr><th>When</th><th>Buyer</th><th>What</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody data-orows></tbody></table></div>`;
@@ -837,7 +846,7 @@ async function ordersSection() {
       <tr><td>${when(o.paid_at || o.created_at)}</td>
       <td><b>${esc(o.name || '—')}</b><small>${esc(o.email)}${o.phone ? ` · ${esc(o.phone)}` : ''}</small>${o.status === 'paid' && devices[o.email] ? `<small class="adm-dev">Library open on ${devices[o.email].length} of 2 devices: ${devices[o.email].map((d) => esc(d.label)).join(', ')} <button type="button" class="adm-linkbtn" data-reset-dev="${esc(o.email)}">Reset devices</button></small>` : ''}</td>
       <td>${(o.lines || []).map((l) => esc(l.title)).join(', ')}<small>${esc(o.reference)}</small></td>
-      <td class="num">${o.amount ? naira(o.amount) : 'Free'}</td>
+      <td class="num">${Number(o.amount) ? money(o.amount, o.currency) : 'Free'}${o.provider === 'flutterwave' ? '<small class="adm-muted"> Flutterwave</small>' : ''}</td>
       <td><span class="adm-pill${o.status === 'paid' ? '' : ' is-off'}">${o.status === 'paid' ? 'Paid' : o.status === 'failed' ? 'Failed' : 'Not paid'}</span>${o.status === 'pending' && o.amount > 0 ? `<button type="button" class="btn btn--small btn--ghost adm-check" data-check="${esc(o.reference)}">Check payment</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="adm-muted">No orders here yet.</td></tr>`;
   };
   draw();
@@ -867,6 +876,8 @@ async function ordersSection() {
 /* ---------- requests ---------- */
 async function requestsSection() {
   const reqs = must(await sb.from('requests').select('*').order('created_at', { ascending: false }).limit(200));
+  // money columns arrive as text ("20000.00"): use numbers
+  reqs.forEach((r) => { r.price = r.price == null ? null : Number(r.price); r.paid_amount = Number(r.paid_amount) || 0; });
   const jobFiles = must(await sb.from('hire_files').select('*').order('sort'));
   const owing = reqs.filter((r) => r.price && r.paid_amount > 0 && r.paid_amount < r.price).length;
   view.innerHTML = `
@@ -977,19 +988,19 @@ const hireToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) 
 const hireLink = (r) => `${location.origin}/pay?j=${r.pay_token}`;
 const waNumber = (n) => String(n || '').replace(/\D/g, '').replace(/^0/, '234');
 function hireStage(r) {
-  const price = r.price || 0, paid = r.paid_amount || 0;
+  const price = Number(r.price) || 0, paid = Number(r.paid_amount) || 0, cur = r.currency || 'NGN', m = (n) => money(Math.round(n * 100) / 100, cur);
   if (!price) return ['', 'No price yet'];
   if (r.delivered_at && paid >= price) return ['done', 'Delivered · paid in full'];
-  if (r.delivered_at) return ['wait', `Delivered · balance ${naira(price - paid)} due`];
+  if (r.delivered_at) return ['wait', `Delivered · balance ${m(price - paid)} due`];
   if (paid >= price) return ['paid', 'Paid in full · to deliver'];
-  if (paid > 0) return ['wait', `Deposit paid · balance ${naira(price - paid)} due`];
+  if (paid > 0) return ['wait', `Deposit paid · balance ${m(price - paid)} due`];
   return ['', 'Waiting for payment'];
 }
 function hirePanel(r, files) {
-  const [tone, stage] = hireStage(r), paid = r.paid_amount || 0, price = r.price || 0;
+  const [tone, stage] = hireStage(r), paid = Number(r.paid_amount) || 0, price = Number(r.price) || 0, cur = r.currency || 'NGN', m = (n) => money(n, cur);
   const steps = [
-    ['Price set', !!price, price ? naira(price) : ''],
-    [paid && paid < price ? 'Deposit paid' : 'Paid', paid > 0, paid ? naira(paid) : ''],
+    ['Price set', !!price, price ? m(price) : ''],
+    [paid && paid < price ? 'Deposit paid' : 'Paid', paid > 0, paid ? m(paid) : ''],
     ['Delivered', !!r.delivered_at, r.delivered_at ? when(r.delivered_at) : ''],
     ['Paid in full', price > 0 && paid >= price, ''],
   ];
@@ -1002,7 +1013,10 @@ function hirePanel(r, files) {
         <label class="adm-field"><span>What you’re making (the client sees this)</span><input data-j="job_title" maxlength="120" value="${esc(r.job_title || [r.song, r.kind === 'track' ? 'track' : 'stems'].filter(Boolean).join(' · '))}" placeholder="Way Maker · stems"></label>
         <label class="adm-field"><span>Details</span><textarea data-j="job_desc" rows="2" maxlength="600" placeholder="Key G, 4 tracks: keys, bass, drums, pad">${esc(r.job_desc || '')}</textarea></label>
         <div class="adm-job__two">
-          <label class="adm-field"><span>Agreed price (₦)</span><input data-j="price" inputmode="numeric" value="${price || ''}" placeholder="20000" ${paid ? 'disabled title="Already paid: the price can’t change"' : ''}></label>
+          <div class="adm-field"><span>Agreed price</span><div class="adm-job__price">
+            <select data-j="currency" aria-label="Currency" ${paid ? 'disabled' : ''}>${['NGN', 'USD', 'GBP', 'EUR'].map((c) => `<option value="${c}"${c === cur ? ' selected' : ''}>${SYMS[c]} ${c}</option>`).join('')}</select>
+            <input data-j="price" inputmode="decimal" value="${price || ''}" placeholder="${cur === 'NGN' ? '20000' : '50'}" aria-label="Agreed price" ${paid ? 'disabled title="Already paid: the price can’t change"' : ''}></div>
+            <small class="adm-muted">₦ is paid with Paystack; $, £ and € with Flutterwave</small></div>
           <label class="adm-field"><span>Ready by</span><input data-j="due_text" maxlength="60" value="${esc(r.due_text || r.deadline || '')}" placeholder="3 January"></label>
         </div>
         <label class="adm-check"><input type="checkbox" data-j="allow_deposit" ${r.allow_deposit !== false ? 'checked' : ''} ${paid ? 'disabled' : ''}> <span><b>Let the client choose</b> between paying in full and a 50% deposit (the rest on delivery)</span></label>
@@ -1038,7 +1052,7 @@ function wireHire(reqs, jobFiles) {
     box.querySelectorAll('[data-job-wa]').forEach((a) => {
       const msg = {
         pay: `Hi ${first}, this is Pjazz. Here’s the payment link for your ${r.job_title || 'custom work'}: ${hireLink(r)}\nYou can pay in full${r.allow_deposit !== false ? ' or pay a 50% deposit now and the rest on delivery' : ''}.`,
-        balance: `Hi ${first}, your ${r.job_title || 'custom work'} is ready! Pay the balance of ${naira((r.price || 0) - (r.paid_amount || 0))} here to unlock your files: ${hireLink(r)}`,
+        balance: `Hi ${first}, your ${r.job_title || 'custom work'} is ready! Pay the balance of ${money(Math.round(((Number(r.price) || 0) - (Number(r.paid_amount) || 0)) * 100) / 100, r.currency || 'NGN')} here to unlock your files: ${hireLink(r)}`,
         ready: `Hi ${first}, your ${r.job_title || 'custom work'} is ready in your pjazzstudios library: ${libLink()}\nOpen it with the email you paid with.`,
       }[a.dataset.jobWa];
       a.href = `https://wa.me/${waNumber(r.whatsapp)}?text=${encodeURIComponent(msg)}`;
@@ -1047,9 +1061,10 @@ function wireHire(reqs, jobFiles) {
     box.querySelector('[data-job-save]').addEventListener('click', async () => {
       const patch = { job_title: val('job_title').value.trim(), job_desc: val('job_desc').value.trim(), due_text: val('due_text').value.trim(), drive_link: val('drive_link').value.trim() };
       if (!r.paid_amount) {
-        const price = Math.round(Number(String(val('price').value).replace(/[^\d.]/g, '')));
-        if (!price || price < 100) return toast('Enter the agreed price in naira (at least ₦100).', true);
-        patch.price = price; patch.allow_deposit = val('allow_deposit').checked;
+        const cur = val('currency').value, raw = Number(String(val('price').value).replace(/[^\d.]/g, ''));
+        const price = cur === 'NGN' ? Math.round(raw) : Math.round(raw * 100) / 100;
+        if (cur === 'NGN' ? !(price >= 100) : !(price >= 1)) return toast(cur === 'NGN' ? 'Enter the agreed price in naira (at least ₦100).' : `Enter the agreed price (at least ${SYMS[cur]}1).`, true);
+        patch.price = price; patch.currency = cur; patch.allow_deposit = val('allow_deposit').checked;
       }
       if (!patch.job_title) return toast('Say what you’re making, e.g. “Way Maker · stems”. The client sees it.', true);
       if (patch.drive_link && !/^https:\/\//.test(patch.drive_link)) return toast('The Drive link should start with https://', true);
@@ -1108,4 +1123,92 @@ function wireHire(reqs, jobFiles) {
       keepOpen(r.id); setTimeout(reload, failed ? 4000 : 800);
     });
   });
+}
+
+
+/* ---------- international prices ($, £, €; Flutterwave) ---------- */
+const FXC = [['USD', '$', 'US dollar'], ['GBP', '£', 'British pound'], ['EUR', '€', 'Euro']];
+const fxNum = (v) => { const n = Number(String(v ?? '').replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+const fxBox = (name, sym, val, ph = '') => `<label class="adm-fx__in"><i>${sym}</i><input name="${name}" inputmode="decimal" value="${val ?? ''}" placeholder="${ph}" aria-label="${name}"></label>`;
+function intlRows(bundles, settings) {
+  const b = (id) => bundles.find((x) => x.id === id) || {};
+  const starter = b('free');
+  const rows = [];
+  if (starter.price > 0) rows.push([`${starter.name || 'Starter pack'}`, 'free.price', `₦${Number(starter.price).toLocaleString('en-NG')}`]);
+  for (const id of ['standard', 'premium']) {
+    const x = b(id); if (!x.id) continue;
+    rows.push([x.name, `${id}.price`, `₦${Number(x.price).toLocaleString('en-NG')}`]);
+    rows.push([`${x.name} sale`, `${id}.sale`, x.sale_price != null ? `₦${Number(x.sale_price).toLocaleString('en-NG')}` : '—']);
+  }
+  return rows;
+}
+function fxValue(bundles, settings, key, cur) {
+  const [who, what] = key.split('.');
+  if (who === 'set') return ((settings.intl || {})[cur] || {})[what];
+  return (((bundles.find((x) => x.id === who) || {}).intl || {})[cur] || {})[what];
+}
+function fxStatus(bundles, settings, cur) {
+  const d = (settings.intl || {})[cur] || {}, miss = [];
+  if (!fxNum(d.song)) miss.push('single song'); if (!fxNum(d.install)) miss.push('install help'); if (!fxNum(d.item)) miss.push('arena item');
+  const saleOn = settings.sale_active && (!settings.sale_ends_at || new Date() < new Date(settings.sale_ends_at));
+  for (const x of bundles) {
+    const now = saleOn && Number.isInteger(x.sale_price) ? x.sale_price : x.price;
+    if (!(now > 0)) continue;
+    const p = (x.intl || {})[cur] || {};
+    if (!fxNum(p.price)) miss.push(x.name);
+    if (saleOn && Number.isInteger(x.sale_price) && !fxNum(p.sale)) miss.push(`${x.name} sale`);
+  }
+  return miss;
+}
+function intlCard(bundles, settings) {
+  const rows = intlRows(bundles, settings);
+  const defaults = [['Single song', 'set.song', settings.default_song_price != null ? `₦${Number(settings.default_song_price).toLocaleString('en-NG')}` : '—'], ['Install help', 'set.install', `₦${Number(settings.install_price ?? 1500).toLocaleString('en-NG')}`], ['Arena item', 'set.item', 'each item’s own']];
+  const table = (list) => `<div class="adm-fx__scroll"><table class="adm-fx"><thead><tr><th></th><th>Naira</th>${FXC.map(([, , l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${list.map(([label, key, ngn]) => `<tr><th scope="row">${esc(label)}</th><td class="adm-fx__ngn">${ngn}</td>${FXC.map(([c, sym]) => `<td>${fxBox(`${key}.${c}`, sym, fxValue(bundles, settings, key, c))}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+  const status = FXC.map(([c, sym, l]) => { const miss = fxStatus(bundles, settings, c); return `<li class="${miss.length ? '' : 'is-on'}"><b>${sym} ${l}</b> ${miss.length ? `not shown yet: fill in ${esc(miss.join(', '))}` : 'live for visitors'}</li>`; }).join('');
+  return `
+    <form class="adm-card adm-form" data-intl-form>
+      <h2 class="adm-h2">Prices around the world</h2>
+      <p class="adm-muted">Nigerian visitors see naira and pay with Paystack. Everyone else sees their own currency (UK: £, eurozone: €, everywhere else: $) and pays with Flutterwave; they can also switch currency themselves. A currency appears on the site only once all its boxes for the bundles you sell and the three defaults are filled in. Until then, those visitors see naira. Decimals are fine (4.99).</p>
+      <ul class="adm-fx__status">${status}</ul>
+      ${table(rows)}
+      <h3 class="adm-starter__h">Default prices for single items</h3>
+      <p class="adm-muted">Used for every song sold alone, Custom Arena item and installation help, unless the song or item has its own price in that currency (set it when you edit the song or item).</p>
+      ${table(defaults)}
+      <div class="adm-actions"><button class="btn" type="submit">Save prices</button></div>
+    </form>`;
+}
+function wireIntl(bundles, settings) {
+  const form = $('[data-intl-form]'); if (!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(form), bad = [];
+    const read = (name) => { const raw = String(f.get(name) ?? '').trim(); if (!raw) return null; const n = fxNum(raw); if (n == null) bad.push(raw); return n; };
+    const bIntl = {}; const sIntl = { ...(settings.intl || {}) };
+    for (const [c] of FXC) {
+      sIntl[c] = { song: read(`set.song.${c}`), install: read(`set.install.${c}`), item: read(`set.item.${c}`) };
+      for (const x of bundles) {
+        const prev = ((x.intl || {})[c]) || {};
+        const has = (k) => f.has(`${x.id}.${k}.${c}`);
+        (bIntl[x.id] ||= { ...(x.intl || {}) })[c] = { price: has('price') ? read(`${x.id}.price.${c}`) : prev.price ?? null, sale: has('sale') ? read(`${x.id}.sale.${c}`) : prev.sale ?? null };
+      }
+    }
+    if (bad.length) return toast(`“${bad[0]}” isn’t a price. Use numbers like 9 or 4.99.`, true);
+    try {
+      must(await sb.from('settings').update({ intl: sIntl }).eq('id', true));
+      for (const x of bundles) must(await sb.from('bundles').update({ intl: bIntl[x.id] }).eq('id', x.id));
+      toast('Prices saved.'); bundlesSection();
+    } catch (ex) { toast(ex.message, true); }
+  });
+}
+
+// a song's or item's own price in each currency (optional; empty = the default for that currency)
+function fxOverride(intl, label, hint) {
+  return `<div class="field"><span class="adm-label">${label} <span class="req">${hint}</span></span><div class="adm-fx__over">${FXC.map(([c, sym]) => fxBox(`intl.${c}`, sym, (intl || {})[c], 'default')).join('')}</div></div>`;
+}
+function fxRead(f) {
+  const out = {};
+  for (const [c] of FXC) { const n = fxNum(f.get(`intl.${c}`)); if (n != null) out[c] = n; }
+  return out;
 }

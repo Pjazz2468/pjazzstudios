@@ -62,7 +62,7 @@ export default async function handler(req, res) {
       }).filter(Boolean) : j.files.map((f) => ({ name: f.name, locked: true }));
       return {
         id: j.id, title: j.job_title || 'Custom work', description: j.job_desc, due: j.due_text, status: s.status,
-        price: s.price, paid: s.paid, balance: s.balance, files, drive: s.unlocked && /^https:\/\//.test(j.drive_link || '') ? j.drive_link : '',
+        currency: s.currency, price: s.price, paid: s.paid, balance: s.balance, files, drive: s.unlocked && /^https:\/\//.test(j.drive_link || '') ? j.drive_link : '',
         hasDrive: !!j.drive_link, payLink: s.balance > 0 && j.pay_token ? `${siteOrigin(req)}/pay?j=${j.pay_token}` : '',
       };
     });

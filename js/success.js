@@ -2,8 +2,9 @@
   'use strict';
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
-  const ref = params.get('reference') || params.get('trxref') || '';
-  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const ref = params.get('reference') || params.get('trxref') || params.get('tx_ref') || ''; // Paystack or Flutterwave
+  let cur = 'NGN';
+  const naira = (n) => (window.pjzMoney ? window.pjzMoney(n, cur) : '₦' + Number(n).toLocaleString('en-NG'));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let site = {};
 
@@ -15,7 +16,7 @@
   let tries = 0;
   async function verify() {
     show('checking');
-    if (!ref) return fail('This page needs a payment reference. If you just paid, open the link from your Paystack receipt or message us.');
+    if (!ref) return fail('This page needs a payment reference. If you just paid, open the link from your payment receipt or message us.');
     try {
       const r = await fetch(`/api/verify?reference=${encodeURIComponent(ref)}`, { cache: 'no-store' });
       const data = await r.json().catch(() => ({}));
@@ -29,6 +30,7 @@
   }
 
   function paid(d) {
+    cur = d.currency || 'NGN';
     show('paid');
     const first = (d.name || '').split(' ')[0];
     $('[data-paid-title]').textContent = first ? `You’re in, ${first}.` : 'You’re in.';
@@ -56,7 +58,7 @@
     try {
       if (!localStorage.getItem(`pjz-px-${d.reference}`) && window.pjzTrack) {
         const value = (d.lines || []).reduce((t, l) => t + (Number(l.price) || 0), 0);
-        window.pjzTrack('Purchase', { value, currency: 'NGN', content_ids: (d.lines || []).map((l) => String(l.id || l.title)), content_type: 'product', num_items: (d.lines || []).length }, d.reference);
+        window.pjzTrack('Purchase', { value, currency: cur, content_ids: (d.lines || []).map((l) => String(l.id || l.title)), content_type: 'product', num_items: (d.lines || []).length }, d.reference);
         localStorage.setItem(`pjz-px-${d.reference}`, '1');
       }
     } catch {}

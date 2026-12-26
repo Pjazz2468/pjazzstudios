@@ -8,7 +8,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
-  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const naira = (n) => window.pjzMoney(n); // visitor's currency (js/data.js)
   const L = window.pjzLoops;
   const ORDER = ['free', 'standard', 'premium'];
   let packs = [], filter = 'all', price = () => null, listY = 0, fromList = false, booted = false;

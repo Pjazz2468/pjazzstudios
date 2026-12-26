@@ -288,7 +288,7 @@ async function joinView(plan, lib, problem) {
   let cat = [], settings = {};
   try { const d = await window.pjzLoad(); cat = (d.stems.songs || []); settings = d.settings || {}; } catch {}
   const bySlugCat = new Map(cat.map((c) => [c.slug, c]));
-  const naira = (n) => `₦${Number(n).toLocaleString('en-NG')}`;
+  const naira = (n) => window.pjzMoney(n);
   const rows = plan.songs.map((x) => {
     const own = bySlug.get(x.slug), c = bySlugCat.get(x.slug);
     const info = own || (c ? { title: c.title, artist: c.artist, song_key: c.key, bpm: c.bpm } : null);

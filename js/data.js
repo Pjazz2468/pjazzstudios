@@ -42,14 +42,88 @@ window.pjzLibraryFetch = (token, init = {}) => {
   // Cloudinary previews are stored as full signed links; site-storage previews as a path in the previews bucket
   const previewUrl = (path) => (!path ? '' : /^https:\/\//.test(path) ? path : `${URL_}/storage/v1/object/public/previews/${path.split('/').map(encodeURIComponent).join('/')}`);
 
+  /* ---- international prices (rules mirror lib/fx.js and lib/store.js; the server decides what is charged) ----
+   * Nigerian visitors see naira and pay with Paystack; others see the $, £ or € prices set in admin and pay with
+   * Flutterwave. A currency is offered only when all its prices are filled in. Visitors can switch (pjzSetCurrency). */
+  const SYM = { NGN: '₦', USD: '$', GBP: '£', EUR: '€' };
+  let CUR = 'NGN', S0 = {}, OFFERED = ['NGN'];
+  const amt = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+  const fx = (cur) => (S0.intl || {})[cur] || {};
+  window.pjzCur = () => CUR;
+  window.pjzCurrencies = () => OFFERED.slice();
+  window.pjzPayWith = () => (CUR === 'NGN' ? 'Paystack' : 'Flutterwave');
+  window.pjzMoney = (n, cur = CUR) => {
+    const v = Number(n) || 0;
+    if (cur === 'NGN') return '₦' + Math.round(v).toLocaleString('en-NG');
+    return (SYM[cur] || '') + (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  };
+  window.pjzSetCurrency = (c) => { try { localStorage.setItem('pjz-cur', c); } catch {} location.reload(); };
+  const geo = () => {
+    try { const g = sessionStorage.getItem('pjz-geo'); if (g) return Promise.resolve(g); } catch {}
+    const ask = fetch('/api/geo', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((d) => { const c = d.currency || 'NGN'; try { sessionStorage.setItem('pjz-geo', c); } catch {} return c; });
+    return Promise.race([ask, new Promise((r) => setTimeout(() => r('NGN'), 2500))]).catch(() => 'NGN');
+  };
+  const saleLive = (s) => !!s.sale_active && (!s.sale_ends_at || new Date() < new Date(s.sale_ends_at));
+  const ngnNow = (b, s) => (saleLive(s) && Number.isInteger(b.sale_price) ? b.sale_price : b.price);
+  const ready = (cur, bundles, s) => {
+    if (cur === 'NGN') return true;
+    const d = (s.intl || {})[cur] || {};
+    if (!amt(d.song) || !amt(d.install) || !amt(d.item)) return false;
+    return bundles.every((b) => { const x = (b.intl || {})[cur] || {}; return !(ngnNow(b, s) > 0) || (amt(x.price) && (!(saleLive(s) && Number.isInteger(b.sale_price)) || amt(x.sale))); });
+  };
+  const aloneNgn = (song) => (Number.isInteger(song.price) ? song.price : song.tier !== 'custom' && Number.isInteger(S0.default_song_price) ? S0.default_song_price : null);
+  // A song's price on its own in the custom arena: its own price, else the default single-song price
+  // for bundle songs. Arena-only songs (tier 'custom') need their own price. null = not sold alone.
+  window.pjzAlonePrice = (song) => { const n = aloneNgn(song); return n == null || CUR === 'NGN' ? n : amt((song.intl || {})[CUR]) ?? amt(fx(CUR).song); };
+  window.pjzAlonePriceNgn = aloneNgn;
+  window.pjzItemPrice = (item) => (CUR === 'NGN' ? item.price : amt((item.intl || {})[CUR]) ?? amt(fx(CUR).item));
+  // "the whole arena": the naira price set in admin, or the same discount on the $/£/€ total
+  window.pjzAllPrice = (all) => {
+    const sum = Math.round(all.reduce((t, i) => t + i.price, 0) * 100) / 100, ngnAll = S0.custom_all_price;
+    if (!Number.isInteger(ngnAll)) return sum;
+    if (CUR === 'NGN') return ngnAll;
+    const sumNgn = all.reduce((t, i) => t + (i.ngn || 0), 0);
+    return sumNgn > 0 ? Math.max(1, Math.round((sum * ngnAll) / sumNgn)) : sum;
+  };
+  // wording that names Paystack or naira swaps to its international version (data-intl="…")
+  const swapWords = () => { if (CUR !== 'NGN') document.querySelectorAll('[data-intl]').forEach((el) => { el.textContent = el.dataset.intl; }); };
+
+  // currency switch: in every shop page's footer, and in [data-fx-switch] slots (data-fx-switch="intl": only abroad)
+  const SHOP = ['/', '/index.html', '/stems', '/loops', '/song', '/custom'].includes(location.pathname);
+  const drawSwitch = () => {
+    if (OFFERED.length < 2 || document.documentElement.classList.contains('is-app')) return;
+    const LABEL = { NGN: '₦ NGN', USD: '$ USD', GBP: '£ GBP', EUR: '€ EUR' };
+    const slots = [...document.querySelectorAll('[data-fx-switch]')].filter((el) => el.dataset.fxSwitch !== 'intl' || CUR !== 'NGN');
+    const foot = document.querySelector('footer.foot .foot__inner') || document.querySelector('footer.foot');
+    if (SHOP && foot) { const d = document.createElement('div'); d.className = 'fx--foot'; foot.prepend(d); slots.push(d); }
+    slots.forEach((el) => {
+      el.classList.add('fx'); el.hidden = false;
+      el.innerHTML = `<button type="button" class="fx__pill" aria-expanded="false">Prices in <b>${LABEL[CUR]}</b> <span>Change</span></button>
+        <div class="fx__menu" role="group" aria-label="Show prices in" hidden>${OFFERED.map((c) => `<button type="button" data-cur="${c}" aria-pressed="${c === CUR}">${LABEL[c]}</button>`).join('')}</div>`;
+      const pill = el.querySelector('.fx__pill'), menu = el.querySelector('.fx__menu');
+      pill.addEventListener('click', () => { menu.hidden = !menu.hidden; pill.setAttribute('aria-expanded', String(!menu.hidden)); });
+      menu.addEventListener('click', (e) => { const b = e.target.closest('[data-cur]'); if (b && b.dataset.cur !== CUR) window.pjzSetCurrency(b.dataset.cur); else if (b) { menu.hidden = true; pill.setAttribute('aria-expanded', 'false'); } });
+    });
+  };
+
   async function fromDb() {
-    const [settingsRows, bundles, songs, tracks] = await Promise.all([
+    const [settingsRows, bundles, songs, tracks, where] = await Promise.all([
       rest('settings?select=*'),
       rest('bundles?select=*&order=sort'),
       rest('songs?select=*&published=is.true&order=sort,created_at'),
       rest('tracks?select=id,song_id,name,sort,preview_path,bpm,time_signature&order=sort'),
+      geo(),
     ]);
-    const s = settingsRows[0] || {};
+    const s0 = settingsRows[0] || {};
+    S0 = s0;
+    OFFERED = ['NGN', 'USD', 'GBP', 'EUR'].filter((c) => ready(c, bundles, s0));
+    let want = where; try { want = localStorage.getItem('pjz-cur') || where; } catch {}
+    CUR = OFFERED.includes(want) ? want : 'NGN';
+    const s = CUR === 'NGN' ? s0 : { ...s0, install_price: amt(fx(CUR).install) };
+    const onDom = () => { swapWords(); drawSwitch(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onDom); else onDom();
+    const bPrice = (b) => { if (CUR === 'NGN' || !(b.price > 0)) return b.price; return amt(((b.intl || {})[CUR] || {}).price); };
+    const bSale = (b) => { if (!Number.isInteger(b.sale_price)) return undefined; if (CUR === 'NGN') return b.sale_price; return amt(((b.intl || {})[CUR] || {}).sale) ?? undefined; };
     packNames = Object.fromEntries(bundles.map((b) => [b.id, b.name]));
     const entry = (x) => {
       const t = tracks.filter((tr) => tr.song_id === x.id);
@@ -57,7 +131,7 @@ window.pjzLibraryFetch = (token, init = {}) => {
         id: x.id, slug: x.slug, title: x.title, artist: x.artist, cover: x.cover, trim: x.cover_trim,
         youtubeId: x.youtube_id, youtubeStart: x.youtube_start, referenceAudio: x.reference_audio,
         key: x.song_key, bpm: x.bpm, timeSignature: x.time_signature, lineup: x.lineup || [], notes: x.notes,
-        kind: x.kind || 'stem', tier: x.tier, price: x.price, stems: t.length || null,
+        kind: x.kind || 'stem', tier: x.tier, price: x.price, intl: x.intl || {}, stems: t.length || null,
         tracks: t.filter((tr) => tr.preview_path).map((tr) => ({ name: tr.name, url: previewUrl(tr.preview_path) })),
         // a loop pack lists every loop in it, with or without a preview
         loops: x.kind === 'loop' ? t.map((tr) => ({ name: tr.name, bpm: tr.bpm, timeSignature: tr.time_signature || '', url: previewUrl(tr.preview_path) })) : undefined,
@@ -69,9 +143,9 @@ window.pjzLibraryFetch = (token, init = {}) => {
       settings: s,
       site: { whatsapp: s.whatsapp || '', email: s.email || '', tiktok: s.tiktok || '' },
       bundles: {
-        currency: 'NGN',
+        currency: CUR,
         sale: { active: !!s.sale_active, name: s.sale_name || 'Sale', endsAt: s.sale_ends_at || null },
-        bundles: bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: b.price, salePrice: b.sale_price ?? undefined, includes: b.includes || [] })),
+        bundles: bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: bPrice(b), salePrice: bSale(b), includes: b.includes || [] })),
       },
       stems: { songs: songs.filter((x) => (x.kind || 'stem') !== 'loop').map(entry) },
       loops: songs.filter((x) => x.kind === 'loop').map(entry),
@@ -80,16 +154,10 @@ window.pjzLibraryFetch = (token, init = {}) => {
 
   async function fromJson() {
     const [bundles, stems, site] = await Promise.all([json('/data/bundles.json'), json('/data/stems.json'), json('/data/site.json').catch(() => ({}))]);
-    return { source: 'json', bundles, stems, loops: [], site, settings: { preview_seconds: 45, install_price: 1500 } };
+    S0 = { preview_seconds: 45, install_price: 1500 }; CUR = 'NGN';
+    return { source: 'json', bundles, stems, loops: [], site, settings: S0 };
   }
 
-  // A song's price on its own in the custom arena: its own price, else the default single-song price
-  // for bundle songs. Arena-only songs (tier 'custom') need their own price. null = not sold alone.
-  window.pjzAlonePrice = (song, settings) => {
-    if (Number.isInteger(song.price)) return song.price;
-    if (song.tier !== 'custom' && Number.isInteger(settings && settings.default_song_price)) return settings.default_song_price;
-    return null;
-  };
   // the starter pack's name follows its Free / paid switch in admin (Free Pack, Almost Free Pack…)
   const BUNDLE_NAME = { free: 'the Free Pack', standard: 'Standard', premium: 'Premium' };
   let packNames = {};

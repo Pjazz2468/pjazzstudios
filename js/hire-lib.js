@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
+  let jobCur = 'NGN'; // set per job while drawing it
+  const naira = (n) => (window.pjzMoney ? window.pjzMoney(n || 0, jobCur) : '₦' + Number(n || 0).toLocaleString('en-NG'));
   const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${d}</svg>`;
   const I = {
     play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
@@ -15,6 +16,7 @@
   const PILL = { delivered: ['Delivered', 'done'], ready: ['Ready', 'ready'], in_progress: ['In progress', 'prog'], unpaid: ['Waiting for payment', 'prog'] };
 
   function job(j) {
+    jobCur = j.currency || 'NGN';
     const [label, tone] = PILL[j.status] || PILL.in_progress;
     const note = {
       ready: 'Pjazz has delivered your work. Pay the balance to unlock your files.',

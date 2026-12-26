@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const naira = (n) => window.pjzMoney(n); // visitor's currency (js/data.js)
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CATS = [['all', 'Everything'], ['vst', 'VSTs'], ['plugin', 'Plugins'], ['overture', 'Overtures'], ['loops', 'Loops'], ['stems', 'Stems'], ['engine', 'Engines'], ['other', 'Extras']];
@@ -50,8 +50,8 @@
       state.settings = d.settings || {};
       state.site = d.site || {};
       state.items = [
-        ...items.map((i) => ({ key: `item:${i.id}`, type: 'item', id: i.id, title: i.title, category: i.category, description: i.description, cover: i.cover, preview: i.preview_url, price: i.price })),
-        ...(d.stems.songs || []).map((s) => ({ s, price: window.pjzAlonePrice(s, d.settings) })).filter((x) => x.price != null).map(({ s, price }) => ({
+        ...items.map((i) => ({ key: `item:${i.id}`, type: 'item', id: i.id, title: i.title, category: i.category, description: i.description, cover: i.cover, preview: i.preview_url, price: window.pjzItemPrice(i), ngn: i.price })),
+        ...(d.stems.songs || []).map((s) => ({ s, price: window.pjzAlonePrice(s, d.settings), ngn: window.pjzAlonePriceNgn(s) })).filter((x) => x.price != null).map(({ s, price, ngn }) => ({ ngn,
           key: `song:${s.id}`, type: 'song', id: s.id, slug: s.slug, title: s.title, category: 'stems', cover: s.cover, trim: s.trim, price,
           arenaOnly: s.tier === 'custom',
           description: s.artist || '',
@@ -109,7 +109,7 @@
     const all = wholeArena();
     if (all.length < 2) { box.hidden = true; return; }
     const sum = all.reduce((t, i) => t + i.price, 0);
-    const price = Number.isInteger(state.settings.custom_all_price) ? state.settings.custom_all_price : sum;
+    const price = window.pjzAllPrice(all);
     box.hidden = false;
     box.innerHTML = `<p>Want everything exclusive to the arena? <b>${all.length} pieces</b> for ${price < sum ? `<s>${naira(sum)}</s> ` : ''}<b>${naira(price)}</b></p><button class="btn btn--ghost" type="button" data-buy-all>Get the whole arena</button>`;
   }
@@ -157,7 +157,7 @@
     } else if (m === 'all') {
       const all = wholeArena();
       const sum = all.reduce((t, i) => t + i.price, 0);
-      amount = Number.isInteger(state.settings.custom_all_price) ? state.settings.custom_all_price : sum;
+      amount = window.pjzAllPrice(all);
       lines = all.map((i) => ({ title: i.title, price: i.price }));
       title = 'The whole arena';
     } else {
@@ -169,11 +169,11 @@
     $('[data-sheet-lines]').innerHTML = lines.map((l) => `<li><span>${esc(l.title)}</span><b>${naira(l.price)}</b></li>`).join('');
     $('[data-sheet-total]').textContent = naira(amount);
     $('[data-phone-hint]').textContent = m === 'install' ? '(so Pjazz can reach you)' : '(optional, for support)';
-    submit.textContent = `Pay ${naira(amount)} with Paystack`;
+    submit.textContent = `Pay ${naira(amount)} with ${window.pjzPayWith()}`;
     errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
     try { emailIn.value ||= localStorage.getItem('pjz-email') || ''; $('#f-name').value ||= localStorage.getItem('pjz-name') || ''; } catch {}
     sheet.showModal();
-    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: amount, currency: 'NGN', content_name: title, num_items: lines.length, content_type: 'product' });
+    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: amount, currency: window.pjzCur(), content_name: title, num_items: lines.length, content_type: 'product' });
     setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
   }
   $('[data-sheet-close]').addEventListener('click', () => sheet.close());
@@ -195,6 +195,7 @@
     const base = { email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
     try { localStorage.setItem('pjz-email', base.email); localStorage.setItem('pjz-name', base.name); } catch {}
     let payload;
+    base.currency = window.pjzCur();
     if (mode === 'install') payload = { ...base, kind: 'install' };
     else if (mode === 'all') payload = { ...base, kind: 'custom', all: true };
     else {

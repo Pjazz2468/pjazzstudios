@@ -4,10 +4,10 @@
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const naira = (n) => window.pjzMoney(n, (job && job.currency) || 'NGN'); // the job's own currency
   const box = $('[data-pay]');
   const token = new URLSearchParams(location.search).get('j') || '';
-  let job = null, plan = 'full';
+  var job = null; let plan = 'full';
 
   const problem = (msg) => { box.innerHTML = `<h1 class="sp-title">Payment link</h1><p class="pay__msg">${esc(msg)}</p><a class="btn btn--big" href="/hire">Hire Pjazz</a>`; };
   if (!/^[a-f0-9]{24,64}$/.test(token)) return problem('This payment link is incomplete. Open the full link Pjazz sent you on WhatsApp.');
@@ -49,7 +49,7 @@
         <label class="pay__field"><span>Email <small>(your receipt and library link go here)</small></span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" value="${esc(j.email || '')}"></label>
         <p class="pay__err" role="alert" data-err hidden></p>
         <button class="btn btn--big pay__go" type="submit" data-go></button>
-        <p class="pay__fine">🔒 Payments go through Paystack. Hire jobs are non-refundable once work has started.</p>
+        <p class="pay__fine">🔒 Payments go through ${via()}. Hire jobs are non-refundable once work has started.</p>
       </form>`;
     try { const f = box.querySelector('[name=name]'); f.value = localStorage.getItem('pjz-name') || (j.firstName || ''); } catch {}
     label();
@@ -57,10 +57,11 @@
     box.querySelector('[data-form]').addEventListener('submit', pay);
   }
 
+  const via = () => (job.currency && job.currency !== 'NGN' ? 'Flutterwave' : 'Paystack');
   function amount() { return plan === 'deposit' ? job.deposit : job.balance; }
   function label() {
     const go = box.querySelector('[data-go]'); if (!go) return;
-    go.textContent = plan === 'deposit' ? `Pay ${naira(job.deposit)} deposit with Paystack` : plan === 'balance' ? `Pay ${naira(job.balance)} balance with Paystack` : `Pay ${naira(job.balance)} with Paystack`;
+    go.textContent = plan === 'deposit' ? `Pay ${naira(job.deposit)} deposit with ${via()}` : plan === 'balance' ? `Pay ${naira(job.balance)} balance with ${via()}` : `Pay ${naira(job.balance)} with ${via()}`;
   }
 
   async function pay(e) {
@@ -70,7 +71,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Enter an email like name@gmail.com. Your receipt and library link go there.'; err.hidden = false; return; }
     err.hidden = true; go.disabled = true; go.classList.add('is-loading');
     try { localStorage.setItem('pjz-email', email); localStorage.setItem('pjz-name', String(f.get('name') || '').trim()); } catch {}
-    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: amount(), currency: 'NGN', content_name: job.title, content_type: 'product' });
+    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: amount(), currency: job.currency || 'NGN', content_name: job.title, content_type: 'product' });
     try {
       const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'hire', token, plan, email, name: String(f.get('name') || '').trim() }) });
       const d = await r.json().catch(() => ({}));

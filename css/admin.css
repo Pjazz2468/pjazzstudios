@@ -201,3 +201,28 @@
 .adm-drop { display: grid; place-items: center; gap: 4px; padding: 1rem; border-radius: 12px; border: 1.5px dashed var(--resist-3); color: var(--resist-2); font-size: .9rem; text-align: center; cursor: pointer; }
 .adm-drop:hover { border-color: var(--resist); }
 @media (max-width: 520px) { .adm-job__two { grid-template-columns: 1fr; } }
+
+/* international prices */
+.adm-fx__scroll { overflow-x: auto; }
+.adm-fx { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 0 8px; }
+.adm-fx th { text-align: left; color: var(--resist-3); font-size: .8rem; font-weight: 700; padding: 0 6px; }
+.adm-fx tbody th { color: var(--resist); font-size: .95rem; width: 150px; }
+.adm-fx td { padding: 0 6px; }
+.adm-fx__ngn { color: var(--resist-2); font-weight: 600; white-space: nowrap; width: 100px; }
+.adm-fx__in { display: flex; align-items: center; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--vat-800); overflow: hidden; }
+.adm-fx__in:focus-within { border-color: var(--resist-2); }
+.adm-fx__in i { display: grid; place-items: center; height: 100%; padding: 0 10px; font-style: normal; font-weight: 800; color: var(--resist-3); border-right: 1px solid var(--line); }
+.adm-form .adm-fx__in input:not([type="checkbox"]):not([type="file"]) { height: 100%; border: 0; border-radius: 0; background: none; min-width: 0; }
+.adm-fx__status { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .9rem; color: var(--resist-3); }
+.adm-fx__status li::before { content: '○ '; }
+.adm-fx__status li.is-on { color: var(--resist); }
+.adm-fx__status li.is-on::before { content: '● '; color: #1fa855; }
+.adm-fx__status b { color: var(--resist); }
+.adm-fx__over { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.adm-job__price { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; }
+.adm-job__price select { min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--vat-800); color: var(--resist); font: inherit; font-weight: 700; }
+.adm-job__price select:disabled { opacity: .6; }
+.adm-field small { font-weight: 500; font-size: .8rem; }
+.adm-job__box > *, .adm-job__price > *, .adm-field > * { min-width: 0; }
+.adm-job__link { min-width: 0; overflow: hidden; }
+.adm-job__two { align-items: start; }

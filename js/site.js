@@ -5,7 +5,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
+  const naira = (n) => window.pjzMoney(n); // visitor's currency (js/data.js)
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -564,13 +564,13 @@
     $('[data-sheet-includes]').innerHTML = (b.includes || []).map((i) => `<li>${icon('stitch')}<span>${esc(i)}</span></li>`).join('');
     renderInside(id);
     $('[data-phone-field]').hidden = b.price === 0;
-    submit.textContent = b.price === 0 ? 'Get the free pack' : `Pay ${naira(nowPrice(b))} with Paystack`;
+    submit.textContent = b.price === 0 ? 'Get the free pack' : `Pay ${naira(nowPrice(b))} with ${window.pjzPayWith()}`;
     $('[data-sheet-fine]').hidden = b.price === 0;
     $$('.field', form).forEach((f) => (f.hidden = f.matches('[data-phone-field]') ? b.price === 0 : false));
     errBox.hidden = true; errEmail.hidden = true; emailIn.removeAttribute('aria-invalid');
     try { emailIn.value = emailIn.value || localStorage.getItem('pjz-email') || ''; $('#f-name').value = $('#f-name').value || localStorage.getItem('pjz-name') || ''; } catch {}
     if (!sheet.open) sheet.showModal();
-    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: nowPrice(b), currency: 'NGN', content_ids: [b.id], content_name: b.name, content_type: 'product' });
+    window.pjzTrack && window.pjzTrack('InitiateCheckout', { value: nowPrice(b), currency: window.pjzCur(), content_ids: [b.id], content_name: b.name, content_type: 'product' });
     setTimeout(() => (emailIn.value ? submit : $('#f-name')).focus({ preventScroll: true }), 60);
   }
   function closeSheet() { sheet.close(); }
@@ -600,7 +600,7 @@
     if (!checkEmail()) { emailIn.focus(); return; }
     errBox.hidden = true;
     submit.disabled = true; submit.classList.add('is-loading');
-    const payload = { kind: 'bundle', bundle: tier, email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
+    const payload = { kind: 'bundle', bundle: tier, currency: window.pjzCur(), email: emailIn.value.trim(), name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim() };
     try { localStorage.setItem('pjz-email', payload.email); localStorage.setItem('pjz-name', payload.name); } catch {}
     try {
       const free = bundle(tier).price === 0;
@@ -610,7 +610,7 @@
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
       if (free) {
-        window.pjzTrack && window.pjzTrack('Lead', { content_name: bundle(tier).name, value: 0, currency: 'NGN' });
+        window.pjzTrack && window.pjzTrack('Lead', { content_name: bundle(tier).name, value: 0, currency: window.pjzCur() });
         // same as a paid bundle: the free songs and loops are waiting in the buyer's library
         try { localStorage.setItem('pjz-library', data.library); } catch {}
         location.href = data.library;

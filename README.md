@@ -190,3 +190,14 @@ After a hire request is agreed on WhatsApp, open **admin → Requests → Paymen
 3. When the work is done, upload the files (or paste a Drive link) and press **Mark as delivered**. **Tell them it's ready** or **Remind them of the balance** opens WhatsApp with the message written.
 
 The client sees the job under **Your custom work** in their library. Files unlock once the job is delivered and fully paid; they are never affected by the Downloads switch. Payments are hire orders (`orders.kind = 'hire'`); `requests.paid_amount` is recounted from paid orders each time one is confirmed (`lib/hire.js`). Migration: `supabase/migrations/011_hire_jobs.sql`.
+
+## International prices (Flutterwave)
+
+Nigerian visitors see naira and pay with Paystack. Visitors elsewhere see $, £ or € (UK: £, eurozone: €, everywhere else: $, from Vercel's `x-vercel-ip-country` via `/api/geo`) and pay with Flutterwave. Anyone can switch currency from the footer of the shop pages (and above the hero prices when abroad).
+
+- Prices are set in **admin → Bundles & sale → Prices around the world**: each bundle (and its sale price) plus three defaults per currency (single song, install help, arena item). Songs and arena items can carry their own foreign price in their editors. A currency is shown only once every box it needs is filled; until then those visitors see naira.
+- Hire jobs pick their currency next to the agreed price.
+- The server decides every amount (`lib/store.js` `quote`, rules in `lib/fx.js`); `js/data.js` mirrors them for display.
+- Payments: `lib/flutterwave.js` (start and look up), `lib/payments.js` (confirms either provider, checks currency and amount), webhook `api/flutterwave.js`. Orders record `currency` and `provider`.
+
+Environment variables (Vercel → Settings → Environment Variables): `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_HASH` (the secret hash you type in Flutterwave → Settings → Webhooks). Webhook URL: `https://pjazzstudios.vercel.app/api/flutterwave`. Migration: `supabase/migrations/012_intl_prices.sql`.
