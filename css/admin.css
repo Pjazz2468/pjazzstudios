@@ -159,3 +159,45 @@
 .adm-check { display: block; margin-top: 6px; min-height: 32px; font-size: .8rem; }
 .adm-quote { grid-template-columns: minmax(0, 1fr) auto auto auto; }
 .adm-quote .adm-row__main b { font-weight: 600; white-space: normal; }
+
+/* hire jobs: payment and delivery inside a request */
+.adm-job { border-radius: 14px; background: var(--vat-950); box-shadow: inset 0 0 0 1px var(--line); }
+.adm-job > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: .8rem 1rem; cursor: pointer; list-style: none; }
+.adm-job > summary::-webkit-details-marker { display: none; }
+.adm-job > summary::before { content: '▸'; color: var(--resist-3); transition: transform .2s; }
+.adm-job[open] > summary::before { transform: rotate(90deg); }
+.adm-job__stage { margin-left: auto; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--resist-2); }
+.adm-job__stage--wait { box-shadow: inset 0 0 0 1.5px #f5c451; color: #f5c451; }
+.adm-job__stage--paid { background: var(--resist); color: var(--vat-900); box-shadow: none; }
+.adm-job__stage--done { background: #1fa855; color: #fff; box-shadow: none; }
+.adm-job__steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0 1rem .6rem; list-style: none; font-size: .88rem; color: var(--resist-3); }
+.adm-job__steps li { display: flex; align-items: center; gap: 6px; }
+.adm-job__steps i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .7rem; font-weight: 900; box-shadow: inset 0 0 0 1.5px var(--line); }
+.adm-job__steps li.is-on { color: var(--resist); }
+.adm-job__steps li.is-on i { background: var(--resist); color: var(--vat-900); box-shadow: none; }
+.adm-job__steps small { color: var(--resist-3); }
+.adm-job__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-3); padding: 0 1rem 1rem; }
+.adm-job__box, .adm-job__two > * { min-width: 0; }
+.adm-job__box { display: grid; gap: var(--space-3); align-content: start; padding: 1rem; border-radius: 14px; background: var(--vat-900); box-shadow: inset 0 0 0 1px var(--line); }
+.adm-job__box h3 { margin: 0; font-family: var(--f-display); font-size: 1.05rem; }
+.adm-job__box .adm-muted { margin: 0; }
+.adm-field { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.adm-field input, .adm-field textarea { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--vat-800); color: var(--resist); font: inherit; font-weight: 500; }
+.adm-field textarea { padding: 10px 12px; resize: vertical; }
+.adm-field input:focus, .adm-field textarea:focus { outline: none; border-color: var(--resist-2); }
+.adm-field input:disabled { opacity: .6; }
+.adm-job__two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.adm-job .adm-check { align-items: flex-start; padding: .7rem; border-radius: 10px; background: var(--vat-800); font-weight: 500; }
+.adm-job .adm-check input { flex: none; margin-top: 2px; }
+.adm-job__link { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--vat-950); box-shadow: inset 0 0 0 1px var(--line); }
+.adm-job__link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; color: var(--resist-2); }
+.adm-wa { background: #25d366; color: #fff; }
+.adm-job__files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.adm-job__files li:not(.adm-muted) { display: flex; align-items: center; gap: 10px; padding: .45rem .5rem .45rem .8rem; border-radius: 10px; background: var(--vat-800); font-size: .92rem; }
+.adm-job__files span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-job__files small { color: var(--resist-3); }
+.adm-x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--resist-3); font-size: 1.2rem; cursor: pointer; }
+.adm-x:hover { background: rgba(201,55,43,.2); color: var(--osun-hi); }
+.adm-drop { display: grid; place-items: center; gap: 4px; padding: 1rem; border-radius: 12px; border: 1.5px dashed var(--resist-3); color: var(--resist-2); font-size: .9rem; text-align: center; cursor: pointer; }
+.adm-drop:hover { border-color: var(--resist); }
+@media (max-width: 520px) { .adm-job__two { grid-template-columns: 1fr; } }

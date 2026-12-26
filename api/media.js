@@ -3,6 +3,8 @@
 //   { action: 'sign', songId }                   -> signed parameters for a direct browser upload to Cloudinary
 //   { action: 'finalize', songId, name, public_id, format, bytes, duration } -> records the track with its preview
 //   { action: 'delete', trackId }                -> removes the audio file and the track
+//   { action: 'hire-sign', requestId } / { action: 'hire-finalize', requestId, name, public_id, format, bytes }
+//   { action: 'hire-delete', fileId }            -> delivered files of a hire job (private, no preview)
 //   { action: 'repreview' }                      -> rebuilds Cloudinary previews after the preview length changes
 import { metric } from '@vercel/functions';
 import { db, dbReady, eq } from '../lib/db.js';
@@ -67,6 +69,33 @@ export default async function handler(req, res) {
           method: 'DELETE', headers: { apikey: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY },
         });
         return send(res, 200, { ok: true, storage: t.storage, file_path: t.file_path, preview_path: t.preview_path });
+      }
+      case 'hire-sign': {
+        if (!cldReady()) return send(res, 409, { error: 'Cloudinary is not connected. Paste a Drive link instead.' });
+        if (!UUID.test(b.requestId || '')) return send(res, 400, { error: 'Missing request.' });
+        return send(res, 200, signUpload(`pjazzstudios/hire/${b.requestId}`));
+      }
+      case 'hire-finalize': {
+        if (!UUID.test(b.requestId || '')) return send(res, 400, { error: 'Missing request.' });
+        const publicId = clean(b.public_id, 300), format = clean(b.format, 10).toLowerCase() || 'mp3';
+        if (!publicId.startsWith(`pjazzstudios/hire/${b.requestId}/`)) return send(res, 400, { error: 'That upload does not belong to this request.' });
+        const existing = await db.select('hire_files', `select=sort&request_id=${eq(b.requestId)}&order=sort.desc&limit=1`);
+        const [file] = await db.insert('hire_files', {
+          request_id: b.requestId, name: clean(b.name, 120) || 'File', sort: existing.length ? existing[0].sort + 1 : 0,
+          storage: 'cloudinary', file_path: `${publicId}.${format}`, bytes: Number.isFinite(b.bytes) ? Math.round(b.bytes) : null,
+        });
+        metric('media.upload', 1, { storage: 'cloudinary', kind: 'hire' });
+        return send(res, 200, { ok: true, file });
+      }
+      case 'hire-delete': {
+        if (!UUID.test(b.fileId || '')) return send(res, 400, { error: 'Missing file.' });
+        const f = await db.one('hire_files', `select=*&id=${eq(b.fileId)}`);
+        if (!f) return send(res, 404, { error: 'That file is already gone.' });
+        if (f.storage === 'cloudinary' && cldReady()) await destroy(f.file_path).catch(() => {});
+        await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/hire_files?id=${eq(f.id)}`, {
+          method: 'DELETE', headers: { apikey: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY },
+        });
+        return send(res, 200, { ok: true });
       }
       case 'repreview': {
         if (!cldReady()) return send(res, 200, { ok: true, updated: 0 });

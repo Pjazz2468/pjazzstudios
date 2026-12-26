@@ -33,8 +33,11 @@
     const first = (d.name || '').split(' ')[0];
     $('[data-paid-title]').textContent = first ? `You’re in, ${first}.` : 'You’re in.';
     const install = d.kind === 'install';
+    const hirePart = d.kind === 'hire' && ((d.lines || []).find((l) => l.type === 'hire') || {}).part;
     $('[data-paid-lede]').textContent = install
       ? 'Your installation session is paid for. Message Pjazz on WhatsApp to book a time.'
+      : hirePart === 'deposit' ? 'Your deposit is in, so Pjazz can start. Follow your job in your library; you’ll pay the balance there when it’s ready.'
+      : hirePart ? 'You’re all paid up. Your files appear in your library as soon as Pjazz delivers (straight away if he already has).'
       : 'Here’s what you bought. Everything is waiting in your library.';
     $('[data-lines]').innerHTML = (d.lines || []).map((l) => `<li><span>${esc(l.title)}</span><b>${l.price ? naira(l.price) : 'Free'}</b></li>`).join('');
     if (d.email) $('[data-paid-email]').textContent = d.email;

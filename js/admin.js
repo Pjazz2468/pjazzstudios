@@ -867,8 +867,10 @@ async function ordersSection() {
 /* ---------- requests ---------- */
 async function requestsSection() {
   const reqs = must(await sb.from('requests').select('*').order('created_at', { ascending: false }).limit(200));
+  const jobFiles = must(await sb.from('hire_files').select('*').order('sort'));
+  const owing = reqs.filter((r) => r.price && r.paid_amount > 0 && r.paid_amount < r.price).length;
   view.innerHTML = `
-    <div class="adm-head"><div><h1 class="adm-h1">Hire requests</h1><p class="adm-muted">${reqs.filter((r) => r.status === 'new').length} new. Mark a request as contacted once you’ve reached out.</p></div></div>
+    <div class="adm-head"><div><h1 class="adm-h1">Hire requests</h1><p class="adm-muted">${reqs.filter((r) => r.status === 'new').length} new. Mark a request as contacted once you’ve reached out. Once you agree a price on WhatsApp, open <b>Payment and delivery</b> on the request.${owing ? ` <b>${owing} job${owing > 1 ? 's' : ''} still owe${owing > 1 ? '' : 's'} a balance.</b>` : ''}</p></div></div>
     <ul class="adm-reqs">${reqs.map((r) => {
       const wa = r.whatsapp ? `https://wa.me/${r.whatsapp.replace(/\D/g, '').replace(/^0/, '234')}?text=${encodeURIComponent(`Hi ${r.name.split(' ')[0]}, this is Pjazz from pjazzstudios about your ${r.kind} request${r.song ? ` (${r.song})` : ''}.`)}` : '';
       return `
@@ -879,6 +881,7 @@ async function requestsSection() {
         <p class="adm-req__details">${esc(r.details)}</p>
         ${r.reference_link ? `<p><a class="link" href="${esc(r.reference_link)}" target="_blank" rel="noopener">Reference link</a></p>` : ''}
         <div class="adm-actions">${wa ? `<a class="btn btn--small" href="${esc(wa)}" target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp ${esc(r.whatsapp)}</a>` : ''}${r.email ? `<a class="btn btn--small btn--ghost" href="mailto:${esc(r.email)}">${icon('mail')} ${esc(r.email)}</a>` : ''}</div>
+        ${hirePanel(r, jobFiles.filter((f) => f.request_id === r.id))}
       </li>`;
     }).join('') || '<li class="adm-card adm-empty adm-muted">No requests yet. They appear here when someone fills in the Hire Pjazz form.</li>'}</ul>`;
   view.querySelector('.adm-reqs').addEventListener('change', async (e) => {
@@ -886,6 +889,7 @@ async function requestsSection() {
     const li = e.target.closest('[data-id]');
     try { must(await sb.from('requests').update({ status: e.target.value }).eq('id', li.dataset.id)); li.classList.toggle('is-new', e.target.value === 'new'); toast('Status saved.'); refreshRequestCount(); } catch (ex) { toast(ex.message, true); }
   });
+  wireHire(reqs, jobFiles);
 }
 
 /* ---------- settings ---------- */
@@ -966,3 +970,142 @@ const SECTIONS = { quotes: quotesSection, songs: songsSection, loops: loopsSecti
 
 setMode('signin');
 sb.auth.getSession().then(({ data }) => route(data.session));
+
+
+/* ---------- hire jobs: price, payment link, delivery ---------- */
+const hireToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const hireLink = (r) => `${location.origin}/pay?j=${r.pay_token}`;
+const waNumber = (n) => String(n || '').replace(/\D/g, '').replace(/^0/, '234');
+function hireStage(r) {
+  const price = r.price || 0, paid = r.paid_amount || 0;
+  if (!price) return ['', 'No price yet'];
+  if (r.delivered_at && paid >= price) return ['done', 'Delivered · paid in full'];
+  if (r.delivered_at) return ['wait', `Delivered · balance ${naira(price - paid)} due`];
+  if (paid >= price) return ['paid', 'Paid in full · to deliver'];
+  if (paid > 0) return ['wait', `Deposit paid · balance ${naira(price - paid)} due`];
+  return ['', 'Waiting for payment'];
+}
+function hirePanel(r, files) {
+  const [tone, stage] = hireStage(r), paid = r.paid_amount || 0, price = r.price || 0;
+  const steps = [
+    ['Price set', !!price, price ? naira(price) : ''],
+    [paid && paid < price ? 'Deposit paid' : 'Paid', paid > 0, paid ? naira(paid) : ''],
+    ['Delivered', !!r.delivered_at, r.delivered_at ? when(r.delivered_at) : ''],
+    ['Paid in full', price > 0 && paid >= price, ''],
+  ];
+  return `
+  <details class="adm-job" data-job${price ? ' open' : ''}>
+    <summary><b>Payment and delivery</b><span class="adm-job__stage adm-job__stage--${tone || 'none'}">${esc(stage)}</span></summary>
+    <ol class="adm-job__steps">${steps.map(([l, on, v]) => `<li class="${on ? 'is-on' : ''}"><i>${on ? '✓' : ''}</i>${l}${v ? ` <small>${esc(v)}</small>` : ''}</li>`).join('')}</ol>
+    <div class="adm-job__grid">
+      <section class="adm-job__box"><h3>1 · Price and payment link</h3>
+        <label class="adm-field"><span>What you’re making (the client sees this)</span><input data-j="job_title" maxlength="120" value="${esc(r.job_title || [r.song, r.kind === 'track' ? 'track' : 'stems'].filter(Boolean).join(' · '))}" placeholder="Way Maker · stems"></label>
+        <label class="adm-field"><span>Details</span><textarea data-j="job_desc" rows="2" maxlength="600" placeholder="Key G, 4 tracks: keys, bass, drums, pad">${esc(r.job_desc || '')}</textarea></label>
+        <div class="adm-job__two">
+          <label class="adm-field"><span>Agreed price (₦)</span><input data-j="price" inputmode="numeric" value="${price || ''}" placeholder="20000" ${paid ? 'disabled title="Already paid: the price can’t change"' : ''}></label>
+          <label class="adm-field"><span>Ready by</span><input data-j="due_text" maxlength="60" value="${esc(r.due_text || r.deadline || '')}" placeholder="3 January"></label>
+        </div>
+        <label class="adm-check"><input type="checkbox" data-j="allow_deposit" ${r.allow_deposit !== false ? 'checked' : ''} ${paid ? 'disabled' : ''}> <span><b>Let the client choose</b> between paying in full and a 50% deposit (the rest on delivery)</span></label>
+        <div class="adm-actions"><button class="btn btn--small" type="button" data-job-save>${r.pay_token ? 'Save' : 'Save and create payment link'}</button></div>
+        ${r.pay_token && price && paid < price ? `
+        <div class="adm-job__link"><code>${esc(hireLink(r))}</code><button class="btn btn--small btn--ghost" type="button" data-job-copy>Copy</button></div>
+        <div class="adm-actions">${r.whatsapp ? `<a class="btn btn--small adm-wa" target="_blank" rel="noopener" data-job-wa="pay">${icon('whatsapp')} Send payment link on WhatsApp</a>` : '<span class="adm-muted">No WhatsApp number on this request: copy the link and send it yourself.</span>'}</div>` : ''}
+      </section>
+      <section class="adm-job__box"><h3>2 · Deliver the work</h3>
+        <p class="adm-muted">Upload the finished files or paste a Drive link. The client sees them in their library once the job is fully paid.</p>
+        <ul class="adm-job__files">${files.map((f) => `<li><span>${esc(f.name)}</span><small>${f.bytes ? (f.bytes / 1048576).toFixed(1) + ' MB' : ''}</small><button class="adm-x" type="button" data-file-del="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('') || '<li class="adm-muted">No files yet.</li>'}</ul>
+        <label class="adm-drop"><input type="file" accept="audio/*,.zip,.wav,.mp3,.aif,.aiff,.flac,.m4a" multiple data-job-files hidden><b>Add files</b><span>MP3 or WAV, select several at once</span></label>
+        <ul class="adm-progress" data-job-progress></ul>
+        <label class="adm-field"><span>or a Drive link</span><input data-j="drive_link" type="url" value="${esc(r.drive_link || '')}" placeholder="https://drive.google.com/…"></label>
+        <div class="adm-actions">
+          ${r.delivered_at ? `<button class="btn btn--small btn--ghost" type="button" data-job-undeliver>Undo delivered</button>` : `<button class="btn btn--small" type="button" data-job-deliver ${price ? '' : 'disabled title="Set a price first"'}>Mark as delivered</button>`}
+          ${r.delivered_at && r.whatsapp ? `<a class="btn btn--small adm-wa" target="_blank" rel="noopener" data-job-wa="${paid >= price ? 'ready' : 'balance'}">${icon('whatsapp')} ${paid >= price ? 'Tell them it’s ready' : 'Remind them of the balance'}</a>` : ''}
+        </div>
+      </section>
+    </div>
+  </details>`;
+}
+function wireHire(reqs, jobFiles) {
+  const byId = Object.fromEntries(reqs.map((r) => [r.id, r]));
+  const reload = () => requestsSection();
+  const keepOpen = (id) => { sessionStorage.setItem('pjz-adm-job', id); };
+  const libLink = () => `${location.origin}/library`;
+  view.querySelectorAll('[data-job]').forEach((box) => {
+    const li = box.closest('[data-id]'), r = byId[li.dataset.id];
+    if (sessionStorage.getItem('pjz-adm-job') === r.id) { box.open = true; sessionStorage.removeItem('pjz-adm-job'); requestAnimationFrame(() => box.scrollIntoView({ block: 'start' })); }
+    const val = (k) => box.querySelector(`[data-j="${k}"]`);
+    const first = (r.name || '').trim().split(/\s+/)[0] || '';
+    box.querySelectorAll('[data-job-wa]').forEach((a) => {
+      const msg = {
+        pay: `Hi ${first}, this is Pjazz. Here’s the payment link for your ${r.job_title || 'custom work'}: ${hireLink(r)}\nYou can pay in full${r.allow_deposit !== false ? ' or pay a 50% deposit now and the rest on delivery' : ''}.`,
+        balance: `Hi ${first}, your ${r.job_title || 'custom work'} is ready! Pay the balance of ${naira((r.price || 0) - (r.paid_amount || 0))} here to unlock your files: ${hireLink(r)}`,
+        ready: `Hi ${first}, your ${r.job_title || 'custom work'} is ready in your pjazzstudios library: ${libLink()}\nOpen it with the email you paid with.`,
+      }[a.dataset.jobWa];
+      a.href = `https://wa.me/${waNumber(r.whatsapp)}?text=${encodeURIComponent(msg)}`;
+    });
+    box.querySelector('[data-job-copy]')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(hireLink(r)); toast('Payment link copied.'); } catch { toast('Copy failed: select the link and copy it.', true); } });
+    box.querySelector('[data-job-save]').addEventListener('click', async () => {
+      const patch = { job_title: val('job_title').value.trim(), job_desc: val('job_desc').value.trim(), due_text: val('due_text').value.trim(), drive_link: val('drive_link').value.trim() };
+      if (!r.paid_amount) {
+        const price = Math.round(Number(String(val('price').value).replace(/[^\d.]/g, '')));
+        if (!price || price < 100) return toast('Enter the agreed price in naira (at least ₦100).', true);
+        patch.price = price; patch.allow_deposit = val('allow_deposit').checked;
+      }
+      if (!patch.job_title) return toast('Say what you’re making, e.g. “Way Maker · stems”. The client sees it.', true);
+      if (patch.drive_link && !/^https:\/\//.test(patch.drive_link)) return toast('The Drive link should start with https://', true);
+      if (!r.pay_token) patch.pay_token = hireToken();
+      if (r.status === 'new') patch.status = 'contacted';
+      try { must(await sb.from('requests').update(patch).eq('id', r.id)); toast(r.pay_token ? 'Saved.' : 'Saved. Your payment link is ready to send.'); keepOpen(r.id); reload(); refreshRequestCount(); } catch (ex) { toast(ex.message, true); }
+    });
+    box.querySelector('[data-job-deliver]')?.addEventListener('click', async () => {
+      const drive = val('drive_link').value.trim();
+      const hasFiles = jobFiles.some((f) => f.request_id === r.id);
+      if (drive && !/^https:\/\//.test(drive)) return toast('The Drive link should start with https://', true);
+      if (!hasFiles && !drive) return toast('Upload the files or paste a Drive link first.', true);
+      if (!confirm(`Mark “${r.job_title || 'this job'}” as delivered? ${(r.paid_amount || 0) >= (r.price || 0) ? 'The client can open the files in their library straight away.' : 'The files unlock once they pay the balance.'}`)) return;
+      try { must(await sb.from('requests').update({ delivered_at: new Date().toISOString(), drive_link: drive, status: 'done' }).eq('id', r.id)); toast('Marked as delivered. Send them a WhatsApp message.'); keepOpen(r.id); reload(); } catch (ex) { toast(ex.message, true); }
+    });
+    box.querySelector('[data-job-undeliver]')?.addEventListener('click', async () => {
+      if (!confirm('Undo delivered? The files disappear from the client’s library until you mark it delivered again.')) return;
+      try { must(await sb.from('requests').update({ delivered_at: null }).eq('id', r.id)); toast('Back to in progress.'); keepOpen(r.id); reload(); } catch (ex) { toast(ex.message, true); }
+    });
+    box.querySelectorAll('[data-file-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('Remove this file? It’s deleted for good.')) return;
+      const f = jobFiles.find((x) => x.id === b.dataset.fileDel);
+      try {
+        if (f.storage === 'cloudinary') await api('hire-delete', { fileId: f.id });
+        else { await sb.storage.from('stems').remove([f.file_path]); must(await sb.from('hire_files').delete().eq('id', f.id)); }
+        toast('File removed.'); keepOpen(r.id); reload();
+      } catch (ex) { toast(ex.message, true); }
+    }));
+    box.querySelector('[data-job-files]').addEventListener('change', async (e) => {
+      const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (!files.length) return;
+      const prog = box.querySelector('[data-job-progress]'), store = await getStorage();
+      let sort = jobFiles.filter((f) => f.request_id === r.id).length, failed = 0;
+      for (const file of files) {
+        const row = document.createElement('li'); row.innerHTML = `<b>${esc(file.name)}</b> <span>Preparing…</span>`; prog.append(row);
+        const say = (m) => (row.querySelector('span').textContent = m);
+        const ext = (file.name.split('.').pop() || 'mp3').toLowerCase();
+        try {
+          if (store.cloudinary) {
+            if (file.size > 100 * 1024 * 1024) throw new Error('over 100 MB. Export a smaller MP3, or use a Drive link');
+            const signed = await api('hire-sign', { requestId: r.id });
+            const up = await uploadToCloudinary(file, signed, (f) => say(`Uploading… ${Math.round(f * 100)}%`));
+            say('Saving…');
+            await api('hire-finalize', { requestId: r.id, name: prettyName(file.name), public_id: up.public_id, format: up.format || ext, bytes: up.bytes });
+          } else {
+            if (file.size > 50 * 1024 * 1024) throw new Error('over 50 MB. Export a smaller MP3, or use a Drive link');
+            const path = `hire/${r.id}/${Date.now().toString(36)}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'file'}.${ext}`;
+            say('Uploading…');
+            must(await sb.storage.from('stems').upload(path, file, { contentType: file.type || 'audio/mpeg' }));
+            must(await sb.from('hire_files').insert({ request_id: r.id, name: prettyName(file.name), sort: sort++, file_path: path, storage: 'supabase', bytes: file.size }));
+          }
+          say('Done'); row.classList.add('is-done');
+        } catch (ex) { failed++; say(`Failed: ${ex.message}`); row.classList.add('is-bad'); }
+      }
+      toast(failed ? `${files.length - failed} uploaded, ${failed} failed.` : 'Files uploaded. Press “Mark as delivered” when everything is in.', !!failed);
+      keepOpen(r.id); setTimeout(reload, failed ? 4000 : 800);
+    });
+  });
+}

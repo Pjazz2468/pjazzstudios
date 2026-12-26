@@ -180,3 +180,13 @@ npx vercel dev
 ```
 
 Pricing rule tests: `npm test`.
+
+## Hire jobs: payment and delivery
+
+After a hire request is agreed on WhatsApp, open **admin → Requests → Payment and delivery** on that request:
+
+1. Enter what you're making, the agreed price and the ready-by date. Leave **Let the client choose** ticked to offer a 50% deposit, then **Save and create payment link**.
+2. Send the link with **Send payment link on WhatsApp**. The client pays on `/pay?j=…`: in full, or half now and the rest later.
+3. When the work is done, upload the files (or paste a Drive link) and press **Mark as delivered**. **Tell them it's ready** or **Remind them of the balance** opens WhatsApp with the message written.
+
+The client sees the job under **Your custom work** in their library. Files unlock once the job is delivered and fully paid; they are never affected by the Downloads switch. Payments are hire orders (`orders.kind = 'hire'`); `requests.paid_amount` is recounted from paid orders each time one is confirmed (`lib/hire.js`). Migration: `supabase/migrations/011_hire_jobs.sql`.

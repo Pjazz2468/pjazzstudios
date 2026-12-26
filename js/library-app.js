@@ -62,8 +62,10 @@
     const nextNeed = nextKnown.filter((e) => !saved[e.slug]).length;
     const hasStems = d.songs.some(playable);
     const loops = d.loops || [];
+    const hire = d.hire || [];
     if (filter === 'all' && !d.songs.length && loops.length) filter = 'loops'; // a library of only loops opens on them
-    const empty = !d.songs.length && !loops.length && !dl.length && !d.install;
+    if (filter === 'all' && !d.songs.length && !loops.length && hire.length) filter = 'hire';
+    const empty = !d.songs.length && !loops.length && !dl.length && !d.install && !hire.length;
 
     root.innerHTML = `
       <div class="al">
@@ -79,10 +81,11 @@
         <div class="al-seg" role="tablist" aria-label="Show">
           ${d.songs.length || !loops.length ? `<button type="button" role="tab" data-filter="all" aria-selected="${filter === 'all'}">${loops.length ? 'Songs' : 'All'} <span>${d.songs.length}</span></button>` : ''}
           ${loops.length ? `<button type="button" role="tab" data-filter="loops" aria-selected="${filter === 'loops'}">Loop packs <span>${loops.length}</span></button>` : ''}
+          ${hire.length ? `<button type="button" role="tab" data-filter="hire" aria-selected="${filter === 'hire'}">Custom work <span>${hire.length}</span></button>` : ''}
           ${hasStems ? `<button type="button" role="tab" data-filter="saved" aria-selected="${filter === 'saved'}">Saved for stage <span>${savedCount}</span></button>` : ''}
           ${dl.length || d.install ? `<button type="button" role="tab" data-filter="downloads" aria-selected="${filter === 'downloads'}">Downloads <span>${dl.length + (d.install ? 1 : 0)}</span></button>` : ''}
         </div>
-        ${filter !== 'downloads' && filter !== 'loops' && hasStems ? (next && nextKnown.length
+        ${filter !== 'downloads' && filter !== 'loops' && filter !== 'hire' && hasStems ? (next && nextKnown.length
           ? `<a class="al-set" href="/stage#play/${esc(next.id)}/0">
               <span class="al-set__t"><small>Next set</small><b>${esc(next.name)}</b><span>${nextKnown.length} song${nextKnown.length === 1 ? '' : 's'} · ${nextNeed ? `${nextNeed} need${nextNeed === 1 ? 's' : ''} internet` : 'all saved'}</span></span>
               <span class="al-set__play" aria-label="Play set">${icon('play')}</span></a>`
@@ -112,6 +115,12 @@
           ${x.url ? `<a class="al-ibtn al-ibtn--light" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(x.title)}">${icon('download')}</a>` : `<small class="al-wait">Link coming soon</small>`}</li>`).join('')}</ul>` : ''}
         ${d.install ? `<div class="al-card"><b>Installation help</b><p>You’ve booked a one-on-one session with Pjazz. Message him with your reference <code>${esc(d.install.reference)}</code> to pick a time.</p>
           ${ctx.wa(`Hi Pjazz, I paid for installation help (reference ${d.install.reference}). When can we do it?`) ? `<a class="btn" href="${esc(ctx.wa(`Hi Pjazz, I paid for installation help (reference ${d.install.reference}). When can we do it?`))}" target="_blank" rel="noopener">${icon('whatsapp')} Book on WhatsApp</a>` : ''}</div>` : ''}`;
+      return;
+    }
+    window.pjzHire && window.pjzHire.stop();
+    if (filter === 'hire') {
+      body.innerHTML = `<div class="hl-jobs al-hire">${window.pjzHire ? window.pjzHire.html(d.hire || []) : ''}</div>`;
+      window.pjzHire && window.pjzHire.wire(body.querySelector('.al-hire'));
       return;
     }
     const q = query.trim().toLowerCase();

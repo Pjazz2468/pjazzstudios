@@ -3,9 +3,10 @@
 // Each library link opens on at most two devices (lib/devices.js); a third gets 403 { code: 'device_limit' }.
 // POST /api/library?t=<token> { action: 'remove-device', id } -> frees a slot (only from an admitted device).
 import { db, dbReady, eq, inList, signUrls } from '../lib/db.js';
-import { libraryFor, getSettings, send, fail, readJson } from '../lib/store.js';
+import { libraryFor, getSettings, send, fail, readJson, siteOrigin } from '../lib/store.js';
 import { readDevice, admitDevice, removeDevice, DEVICE_LIMIT } from '../lib/devices.js';
 import { cldReady, playUrl, downloadUrl } from '../lib/cloudinary.js';
+import { hireState } from '../lib/hire.js';
 
 const fileName = (song, track, format) => `${song.title} - ${track.name}.${format}`.replace(/[\\/:*?"<>|]+/g, ' ').trim();
 
@@ -49,6 +50,23 @@ export default async function handler(req, res) {
         return { name: t.name, url, download: `${url}&download=${encodeURIComponent(fileName(s, t, format))}`, bytes: t.bytes, bpm: t.bpm, time_signature: t.time_signature };
       }).filter(Boolean);
     }
+    // Custom work (hire jobs): the files and Drive link only once the job is delivered and fully paid.
+    // Commissioned work is never affected by the Downloads switch.
+    const hireLocal = lib.hire.flatMap((j) => (hireState(j).unlocked ? j.files.filter((f) => f.storage !== 'cloudinary').map((f) => f.file_path) : []));
+    const hireSigned = hireLocal.length ? await signUrls('stems', hireLocal) : {};
+    lib.hire = lib.hire.map((j) => {
+      const s = hireState(j);
+      const files = s.unlocked ? j.files.map((f) => {
+        if (f.storage === 'cloudinary') return cldReady() ? { name: f.name, url: playUrl(f.file_path), download: downloadUrl(f.file_path), bytes: f.bytes } : null;
+        const u = hireSigned[f.file_path]; return u ? { name: f.name, url: u, download: `${u}&download=${encodeURIComponent(f.name)}`, bytes: f.bytes } : null;
+      }).filter(Boolean) : j.files.map((f) => ({ name: f.name, locked: true }));
+      return {
+        id: j.id, title: j.job_title || 'Custom work', description: j.job_desc, due: j.due_text, status: s.status,
+        price: s.price, paid: s.paid, balance: s.balance, files, drive: s.unlocked && /^https:\/\//.test(j.drive_link || '') ? j.drive_link : '',
+        hasDrive: !!j.drive_link, payLink: s.balance > 0 && j.pay_token ? `${siteOrigin(req)}/pay?j=${j.pay_token}` : '',
+      };
+    });
+
     // Downloads switch (admin → Settings): when off, paid content plays here but has no download or Drive links.
     // Free pack songs and loops, and custom-arena items (VSTs, plugins), always keep theirs.
     const settings = await getSettings();

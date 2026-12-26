@@ -2,6 +2,7 @@
 //   { kind: 'bundle', bundle: 'standard'|'premium' }
 //   { kind: 'custom', items: [id], songs: [id] } or { kind: 'custom', all: true }
 //   { kind: 'install' }
+//   { kind: 'hire', token, plan: 'full'|'deposit'|'balance' }   (the private payment link of a hire job)
 // plus { email, name?, phone? }  ->  { url, reference }
 // Prices are worked out here from the database, saved on a pending order, then charged through Paystack.
 import { randomBytes } from 'node:crypto';
@@ -28,6 +29,8 @@ export default async function handler(req, res) {
       items: Array.isArray(body.items) ? body.items.slice(0, 200).map((x) => clean(String(x), 60)) : [],
       songs: Array.isArray(body.songs) ? body.songs.slice(0, 200).map((x) => clean(String(x), 60)) : [],
       all: body.all === true,
+      token: clean(body.token, 80),
+      plan: clean(body.plan, 10),
     });
   } catch (err) { return fail(res, err); }
   if (q.amount < 100) return send(res, 400, { error: 'That selection is free. Nothing to pay.' });

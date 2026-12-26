@@ -101,7 +101,8 @@
       ...d.songs.filter((s) => s.download).map((s) => ({ title: `${s.title} stems`, sub: s.artist, url: s.download })),
     ];
     const loops = d.loops || [];
-    const nothing = !downloads.length && !d.songs.length && !loops.length && !d.install;
+    const hire = d.hire || [];
+    const nothing = !downloads.length && !d.songs.length && !loops.length && !d.install && !hire.length;
     const help = wa(`Hi Pjazz, a question about my library (${d.email}).`);
     root.innerHTML = `
       <section class="sp-hero cloth cloth--oniko-sparse lib-hero">
@@ -116,6 +117,11 @@
       ${navigator.onLine && !d.offline ? '' : `<p class="wrap lib-offline">You’re offline. Songs you saved for stage still play.</p>`}
       <div class="seam" aria-hidden="true"></div>
       ${nothing ? `<section class="wrap songpage__missing"><h2 class="sp-h">Nothing here yet</h2><p>Purchases show up here as soon as the payment clears.</p><a class="btn btn--big" href="/#bundles">See the bundles</a></section>` : ''}
+      ${hire.length && window.pjzHire ? `
+      <section class="lib-sec"><div class="wrap">
+        <h2 class="sp-h">Your custom work</h2>
+        <div class="hl-jobs" data-lib-hire>${window.pjzHire.html(hire)}</div>
+      </div></section>` : ''}
       ${downloads.length ? `
       <section class="lib-sec"><div class="wrap">
         <h2 class="sp-h">Downloads</h2>
@@ -169,6 +175,8 @@
       ${(d.devices || []).length ? `<section class="lib-sec lib-devices"><div class="wrap"><h2 class="sp-h">Devices</h2><div data-devices>${window.pjzDevices.list(d)}</div></div></section>` : ''}
       ${help ? `<p class="wrap lib-help">Something missing? <a class="link" href="${esc(help)}" target="_blank" rel="noopener">Message Pjazz on WhatsApp</a>.</p>` : ''}`;
     songs = d.songs;
+    const hireBox = root.querySelector('[data-lib-hire]');
+    if (hireBox) window.pjzHire.wire(hireBox);
     const loopBox = root.querySelector('[data-lib-loops]');
     if (loopBox) window.pjzLoops.wire(loopBox, (el) => (loops[[...loopBox.children].indexOf(el)] || {}).tracks || []);
     const devBox = root.querySelector('[data-devices]');
