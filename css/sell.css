@@ -49,3 +49,7 @@
 .wl-steps { display: grid; gap: 8px; text-align: left; color: var(--resist-2); font-size: .95rem; }
 .wl-steps div { display: flex; justify-content: space-between; gap: 12px; padding: .7rem .9rem; border-radius: 12px; background: var(--vat-900); }
 .wl-steps b { color: #ffd977; }
+/* keep the headline close to the header: the hero and the headline block both carried section padding */
+.sellpage section.sp-hero { padding-top: clamp(1.25rem, 3.5vw, 2.5rem); }
+.sellpage .wl { padding-top: 0; }
+.sellpage section.wl-hero { padding: 0; }
