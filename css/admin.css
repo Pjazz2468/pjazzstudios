@@ -254,9 +254,23 @@
 .adm-wl__t { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .adm-wl__t th { text-align: left; color: var(--resist-3); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .adm-wl__t td { padding: 9px 8px; border-bottom: 1px solid rgba(174,189,240,.12); vertical-align: top; }
-/* laptops: logo, Admin and Sign out on the first row, the tabs on a tidy second row (one row only fits from ~1440px) */
-@media (max-width: 1439px) and (min-width: 721px) {
-  .adm-bar { display: grid; grid-template-columns: auto auto 1fr auto; row-gap: 10px; padding-bottom: .6rem; }
-  .adm-bar .adm-out { grid-column: 4; grid-row: 1; justify-self: end; }
-  .adm-tabs { grid-column: 1 / -1; grid-row: 2; margin-left: -.5rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* laptops: keep everything on one row, like wide screens; tabs tighten up instead of wrapping */
+@media (min-width: 721px) {
+  .adm-bar { flex-wrap: nowrap; gap: var(--space-3); }
+  .adm-tabs { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .adm-tabs::-webkit-scrollbar { display: none; }
+  .adm-tabs button, .adm-out { flex: none; white-space: nowrap; }
 }
+@media (min-width: 721px) and (max-width: 1439px) {
+  .adm-tabs { gap: 2px; }
+  .adm-tabs button { padding: 0 .7rem; font-size: .95rem; }
+  .adm-out { padding: 0 .8rem; }
+}
+
+@media (min-width: 721px) { .adm-bar .nav__brand, .adm-bar__tag { flex: none; } }
+@media (min-width: 721px) and (max-width: 1199px) {
+  .adm-bar .nav__brand .wordmark { width: 112px; }
+  .adm-tabs button { padding: 0 .5rem; font-size: .88rem; }
+  .adm-out { padding: 0 .7rem; font-size: .88rem; }
+}
+@media (min-width: 721px) and (max-width: 1099px) { .adm-bar__tag { display: none; } }
