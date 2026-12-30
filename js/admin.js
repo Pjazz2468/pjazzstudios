@@ -977,7 +977,7 @@ async function settingsSection() {
   });
 }
 
-const SECTIONS = { quotes: quotesSection, songs: songsSection, loops: loopsSection, items: itemsSection, bundles: bundlesSection, orders: ordersSection, requests: requestsSection, settings: settingsSection };
+const SECTIONS = { quotes: quotesSection, songs: songsSection, loops: loopsSection, items: itemsSection, bundles: bundlesSection, orders: ordersSection, requests: requestsSection, settings: settingsSection, waitlist: waitlistSection };
 
 setMode('signin');
 sb.auth.getSession().then(({ data }) => route(data.session));
@@ -1211,4 +1211,57 @@ function fxRead(f) {
   const out = {};
   for (const [c] of FXC) { const n = fxNum(f.get(`intl.${c}`)); if (n != null) out[c] = n; }
   return out;
+}
+
+
+/* ---------- waitlist for the new pjazzstudios (/sell) ---------- */
+async function waitlistSection() {
+  const rows = must(await sb.from('waitlist').select('*').order('created_at', { ascending: false }).limit(20000));
+  const total = rows.length, since = new Date(Date.now() - 7 * 864e5);
+  const sellers = rows.filter((r) => r.role !== 'buy'), buyersOnly = rows.filter((r) => r.role === 'buy');
+  const count = (list, f) => { const t = {}; list.forEach((r) => [].concat(f(r) || []).forEach((k) => { if (k) t[k] = (t[k] || 0) + 1; })); return t; };
+  const fee = count(sellers, (r) => r.fee_answer), sells = count(sellers, (r) => r.sells), where = count(rows, (r) => r.country || 'Unknown');
+  const yesPct = sellers.length ? Math.round(((fee.yes || 0) / sellers.length) * 100) : 0;
+  const byCode = Object.fromEntries(rows.map((r) => [r.ref_code, r]));
+  const refs = count(rows, (r) => (r.referred_by && r.referred_by !== r.ref_code ? r.referred_by : null));
+  const top = Object.entries(refs).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const bars = (obj, order, cls = {}) => {
+    const list = (order || Object.keys(obj).sort((a, b) => obj[b] - obj[a])).filter((k) => obj[k]).slice(0, 8);
+    const max = Math.max(1, ...list.map((k) => obj[k]));
+    return list.length ? `<div class="adm-wl__bars">${list.map((k) => `<div class="${cls[k] || ''}"><span>${esc(k[0].toUpperCase() + k.slice(1))}</span><i style="width:${Math.max(4, (obj[k] / max) * 100)}%"></i><em>${obj[k]}</em></div>`).join('')}</div>` : '<p class="adm-muted">Nothing yet.</p>';
+  };
+  const pct = Math.min(100, (total / 1000) * 100);
+  const ROLE = { sell: 'Seller', buy: 'Buyer', both: 'Both' };
+  view.innerHTML = `
+    <div class="adm-head"><div><h1 class="adm-h1">Waitlist</h1><p class="adm-muted">People who want the new pjazzstudios, from <a class="link" href="/sell" target="_blank" rel="noopener">/sell</a>. Your goal: 600 to 1,000 before building. The public page shows the total only from 50.</p></div>
+      <button class="btn btn--small" type="button" data-wl-export ${total ? '' : 'disabled'}>Export spreadsheet</button></div>
+    <div class="adm-wl__stats">
+      <div class="adm-card"><small>Total</small><b>${total}</b><span>+${rows.filter((r) => new Date(r.created_at) > since).length} this week</span></div>
+      <div class="adm-card"><small>Want to sell</small><b>${sellers.length}</b><span>incl. ${rows.filter((r) => r.role === 'both').length} who also buy</span></div>
+      <div class="adm-card"><small>Want to buy only</small><b>${buyersOnly.length}</b><span>music directors and players</span></div>
+      <div class="adm-card"><small>Sellers who’d pay ₦3,000</small><b>${yesPct}%</b><span>${fee.yes || 0} yes · ${fee.maybe || 0} maybe · ${fee.no || 0} no</span></div>
+    </div>
+    <div class="adm-card adm-wl__goal"><div><b>${total} of 1,000</b><span class="adm-muted">Goal starts at 600</span></div><div class="adm-wl__track"><i style="width:${pct}%"></i><u style="left:60%"></u></div><div class="adm-wl__marks"><span>0</span><span style="left:60%">600</span><span>1,000</span></div></div>
+    <div class="adm-wl__grid">
+      <section class="adm-card"><h2 class="adm-h2">Would sellers pay ₦3,000?</h2>${bars(fee, ['yes', 'maybe', 'no'], { yes: 'is-yes', maybe: 'is-maybe', no: 'is-no' })}</section>
+      <section class="adm-card"><h2 class="adm-h2">What they’d sell</h2>${bars(sells)}</section>
+      <section class="adm-card"><h2 class="adm-h2">Countries</h2>${bars(where)}</section>
+    </div>
+    <div class="adm-wl__grid adm-wl__grid--2">
+      <section class="adm-card"><h2 class="adm-h2">Top inviters</h2>${top.length ? `<table class="adm-wl__t"><tr><th>Name</th><th>Joined via them</th></tr>${top.map(([c, n]) => `<tr><td>${esc((byCode[c] || {}).name || c)}</td><td>${n}</td></tr>`).join('')}</table>` : '<p class="adm-muted">No invites yet.</p>'}</section>
+      <section class="adm-card"><h2 class="adm-h2">Latest sign-ups</h2>${total ? `<div class="adm-wl__scroll"><table class="adm-wl__t"><tr><th>When</th><th>Name</th><th>Email</th><th>Role</th><th>Sells</th><th>Ready</th><th>Fee?</th><th>Hire</th><th>Country</th><th></th></tr>
+        ${rows.slice(0, 100).map((r) => `<tr data-id="${r.id}"><td>${when(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}${r.whatsapp ? `<br><small class="adm-muted">${esc(r.whatsapp)}</small>` : ''}</td><td><span class="adm-pill${r.role === 'buy' ? ' is-off' : ''}">${ROLE[r.role]}</span></td><td>${esc((r.sells || []).join(', ') || '—')}</td><td>${esc(r.ready || '—')}</td><td>${esc(r.fee_answer || '—')}</td><td>${r.hire ? 'Yes' : '—'}</td><td>${esc(r.country || '—')}</td><td><button class="adm-x" type="button" data-wl-del aria-label="Remove ${esc(r.name)}">×</button></td></tr>`).join('')}</table></div>${total > 100 ? `<p class="adm-muted">Showing the latest 100. The spreadsheet has everyone.</p>` : ''}` : '<p class="adm-muted">No sign-ups yet. Share pjazzstudios.vercel.app/sell to start.</p>'}</section>
+    </div>`;
+  view.querySelector('[data-wl-export]')?.addEventListener('click', () => {
+    const head = ['joined', 'name', 'email', 'whatsapp', 'role', 'sells', 'ready', 'would_pay_fee', 'hire_jobs', 'country', 'invite_code', 'invited_by', 'friends_invited'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = rows.slice().reverse().map((r) => [r.created_at, r.name, r.email, r.whatsapp, r.role, (r.sells || []).join(' '), r.ready, r.fee_answer, r.hire ? 'yes' : 'no', r.country, r.ref_code, r.referred_by ? ((byCode[r.referred_by] || {}).email || r.referred_by) : '', refs[r.ref_code] || 0].map(q).join(','));
+    const blob = new Blob(['\ufeff' + [head.join(','), ...lines].join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pjazzstudios-waitlist-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  view.querySelectorAll('[data-wl-del]').forEach((b) => b.addEventListener('click', async () => {
+    const tr = b.closest('[data-id]');
+    if (!confirm('Remove this person from the waitlist? Use this for spam or test sign-ups.')) return;
+    try { must(await sb.from('waitlist').delete().eq('id', tr.dataset.id)); toast('Removed.'); waitlistSection(); } catch (ex) { toast(ex.message, true); }
+  }));
 }

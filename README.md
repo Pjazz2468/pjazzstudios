@@ -201,3 +201,12 @@ Nigerian visitors see naira and pay with Paystack. Visitors elsewhere see $, £ 
 - Payments: `lib/flutterwave.js` (start and look up), `lib/payments.js` (confirms either provider, checks currency and amount), webhook `api/flutterwave.js`. Orders record `currency` and `provider`.
 
 Environment variables (Vercel → Settings → Environment Variables): `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_HASH` (the secret hash you type in Flutterwave → Settings → Webhooks). Webhook URL: `https://pjazzstudios.vercel.app/api/flutterwave`. Migration: `supabase/migrations/012_intl_prices.sql`.
+
+## Seller waitlist (/sell)
+
+Validation for the planned marketplace (musicians open their own stores; one-time fee, commission per sale). Nothing is built yet beyond the waitlist.
+
+- `/sell` (`sell.html`, `js/sell.js`, `css/sell.css`): pitch, sign-up form (sell / buy / both, what they'd sell, how many are ready, "would you pay ₦3,000 to open your store?", hire jobs, country), then the person's place and personal invite link.
+- `api/waitlist.js`: saves sign-ups (server key only; the table is admin-read-only), returns places. Each friend who joins through a link moves that person up 3 places. The public total is hidden until 50.
+- Admin → **Waitlist**: totals, goal bar (600 to 1,000), fee answers, what they'd sell, countries, top inviters, latest sign-ups, spreadsheet export, remove spam.
+- A line on the home page and a footer link on the shop pages point to `/sell`. Migration: `supabase/migrations/013_waitlist.sql`.

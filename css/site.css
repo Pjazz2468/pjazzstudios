@@ -723,3 +723,11 @@ body:has(.player:not([hidden])) .pjz-wa, body:has(.cartbar:not([hidden])) .pjz-w
 .fx__menu button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--resist); font: inherit; font-weight: 700; cursor: pointer; }
 .fx__menu button[aria-pressed="true"] { background: var(--resist); color: var(--vat-900); box-shadow: none; }
 .fx--foot { flex-basis: 100%; margin-bottom: .5rem; }
+
+/* home page: a line pointing musicians to the waitlist */
+.sellnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 auto; padding: 1.1rem 1.3rem; border-radius: 20px; background: rgba(245,196,81,.10); box-shadow: inset 0 0 0 1.5px rgba(245,196,81,.45); }
+.sellnote p { margin: 0; color: var(--resist-2); line-height: 1.45; }
+.sellnote b { color: #fff; }
+.sellwrap { padding-block: var(--space-5); }
+.foot__sell { color: #ffd977; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.foot__sell:hover { text-decoration: underline; }
