@@ -543,6 +543,38 @@ CSS_NY = r'''
 .nyx__p{display:flex;align-items:baseline;gap:10px;font-size:26px;color:var(--r3)}.nyx__p s{font-size:22px;margin-right:6px}.nyx__p b{font-size:52px;color:#fff;letter-spacing:-.02em}
 .nyx__row--hi{background:linear-gradient(#ffe9a6,#f5c451);box-shadow:none}.nyx__row--hi small,.nyx__row--hi .nyx__p,.nyx__row--hi s{color:#2d4ea6}.nyx__row--hi b,.nyx__row--hi .nyx__p b{color:#0b173f}
 '''
+CSS_WL = r'''
+.ab--wl{background:#0b173f;color:#fff}
+.wl__bg{position:absolute;inset:0;background:radial-gradient(55% 40% at 85% 62%,rgba(245,196,81,.22),transparent 70%),radial-gradient(60% 45% at 10% 10%,rgba(95,123,212,.35),transparent 70%),linear-gradient(170deg,#182e72 0%,#11225a 50%,#0b173f 100%)}
+.ab--wl .wl__logo{top:72px}
+.wl__logo--story{top:120px}
+.wl__col{position:absolute;left:72px;right:72px;top:180px;display:grid;gap:26px;justify-items:start}
+.wl__kick{display:inline-flex;padding:10px 22px;border-radius:999px;background:rgba(245,196,81,.15);box-shadow:inset 0 0 0 2px rgba(245,196,81,.55);color:#ffd977;font-weight:850;font-size:24px;letter-spacing:.1em;text-transform:uppercase}
+.wl__h{margin:0;font-family:Anybody;font-weight:900;font-stretch:112%;font-size:92px;line-height:.95;letter-spacing:-.035em;text-wrap:balance}
+.wl__h em{font-style:normal;color:#ffd977}
+.wl__sub{margin:0;font-size:32px;line-height:1.35;color:#c8d1f2;max-width:860px;text-wrap:balance}
+.wls{position:absolute;display:grid;gap:18px;padding:28px;border-radius:34px;background:#e9eefa;color:#0b173f;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 10px rgba(233,238,250,.08);transform:rotate(-2deg)}
+.wls__top{display:flex;align-items:center;gap:18px}
+.wls__av{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd977,#ff8b78);font-family:Anybody;font-weight:900;font-size:40px;color:#0b173f}
+.wls__who{display:grid;flex:1;min-width:0}.wls__who b{font-family:Anybody;font-weight:900;font-size:36px;letter-spacing:-.02em}.wls__who small{font-size:20px;color:#2d4ea6;white-space:nowrap}.wls__who i{font-style:normal;font-weight:800}
+.wls__hire{flex:none;padding:12px 22px;border-radius:999px;background:#0b173f;color:#fff;font-weight:850;font-size:22px}
+.wls__rows{display:grid;gap:12px}
+.wls__row{display:flex;align-items:center;gap:18px;padding:14px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px rgba(45,78,166,.12)}
+.wls__art{width:72px;height:72px;flex:none;border-radius:16px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),transparent 45%),linear-gradient(135deg,var(--c),#2d4ea6)}
+.wls__t{display:grid;flex:1}.wls__t b{font-size:28px;font-weight:850}.wls__t small{font-size:21px;color:#2d4ea6;font-weight:700}
+.wls__play{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;background:#0b173f;color:#fff}.wls__play svg{width:24px;height:24px}
+.wls--feed{left:150px;right:110px;top:660px;padding:24px;gap:14px}.wls--feed .wls__row{padding:10px}.wls--feed .wls__art{width:60px;height:60px}.wls--feed .wls__play{width:50px;height:50px}.wls--feed .wls__t b{font-size:26px}
+.wl__foot{position:absolute;left:72px;right:72px;bottom:64px;display:grid;gap:22px}
+.wl__perk{justify-self:start;padding:12px 24px;border-radius:999px;background:linear-gradient(#ea5a4e,#c9372b);color:#fff;font-size:26px;font-weight:700;box-shadow:0 12px 28px -12px rgba(0,0,0,.7)}
+.wl__perk b{font-weight:900}
+.wl__end{display:flex;align-items:center;justify-content:space-between;gap:20px}.wl__end .cta{margin:0;background:linear-gradient(#ffe9a6,#f5c451);color:#0b173f}.wl__end .url{margin:0;font-size:25px;font-weight:700}
+.wl__col--story{top:280px;justify-items:center;text-align:center}.wl__col--story .wl__h{font-size:92px}.wl__col--story .wl__sub{font-size:36px}
+.wls--story{left:100px;right:100px;top:960px}
+.wl__foot--story{bottom:110px;justify-items:center}.wl__foot--story .wl__perk{justify-self:center;font-size:28px}.wl__foot--story .wl__end{flex-direction:column;gap:22px}.wl__foot--story .cta{font-size:38px;padding:28px 56px}.wl__foot--story .url{font-size:28px}
+.wl__col--sq{top:160px;gap:20px}.wl__col--sq .wl__h{font-size:78px;max-width:900px}
+.wls--sq{left:250px;right:80px;top:500px;padding:22px;gap:14px}.wls--sq .wls__av{width:66px;height:66px;font-size:32px}.wls--sq .wls__who b{font-size:30px}.wls--sq .wls__who small{font-size:17px}.wls--sq .wls__hire{font-size:19px;padding:10px 18px}.wls--sq .wls__art{width:56px;height:56px}.wls--sq .wls__t b{font-size:24px}.wls--sq .wls__t small{font-size:18px}.wls--sq .wls__play{width:46px;height:46px}.wls--sq .wls__row{padding:10px}
+.wl__foot--sq{bottom:52px;gap:16px}.wl__foot--sq .wl__perk{font-size:22px;padding:10px 20px}.wl__foot--sq .cta{font-size:28px;padding:20px 30px}.wl__foot--sq .url{font-size:22px}
+'''
 CSS_FIX = '.ab.ab--bb .bb__h{font-size:80px}.ab.ab--bb .bb__h--story{font-size:86px}.ab.ab--bb .bb__h--sq{font-size:62px}.ab--bb .std__sub--story{top:500px}.ab--stem .std__sub--story{top:500px}.ab.ab--stem .std__h{font-size:80px}.ab.ab--stem .std__h--story{font-size:86px}.ab.ab--stem .std__h--sq{font-size:66px;white-space:nowrap}.ab--stem .std__sub--square{top:318px}.ab--stem .shelf--sq{top:420px}.ab .bb__h{position:absolute;left:72px;top:240px;font-size:66px;white-space:nowrap}.ab--bb .stamp--std-sq{top:300px;right:50px}.ab .bb__h--story{position:absolute;left:40px;right:40px;top:290px;font-size:72px;white-space:nowrap}.ab .bb__h--sq{position:absolute;left:72px;top:160px;font-size:58px;white-space:nowrap}.ab--bb .bb__shelf{top:520px}.ab--bb .bb__shelf--story{top:640px}.ab--bb .bb__shelf--sq{top:330px}.bb__panel{position:absolute;left:56px;right:56px;bottom:56px;display:grid;gap:22px;padding:26px;border-radius:34px;background:rgba(11,23,63,.92);box-shadow:inset 0 0 0 2px var(--line),0 -20px 70px rgba(0,0,0,.45)}.duo2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dp{display:grid;padding:20px 24px;border-radius:24px;background:rgba(24,46,114,.8);box-shadow:inset 0 0 0 2px var(--line)}.dp small{font-size:22px;font-weight:700;color:var(--r3)}.dp s{font-size:23px;color:var(--r3);margin-top:4px}.dp b{font-family:Anybody;font-weight:900;font-size:76px;line-height:1;letter-spacing:-.03em}.dp span{font-size:20px;color:var(--r2);margin-top:6px}.dp--hi{background:var(--r);color:var(--v900)}.dp--hi small,.dp--hi s,.dp--hi span{color:var(--v600)}.bb__foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.bb__foot .url{margin:0;font-size:23px}.bb__panel--story{left:64px;right:64px;bottom:76px;gap:26px;padding:34px}.bb__panel--story .dp b{font-size:92px}.bb__panel--story .dp small{font-size:25px}.bb__panel--story .dp span{font-size:22px}.bb__panel--story .cta{width:100%;font-size:34px;padding:24px 40px}.bb__panel--story .url{margin:0}.bb__panel--sq{bottom:44px;padding:20px;gap:16px;grid-template-columns:1fr auto;align-items:center}.bb__panel--sq .dp{padding:14px 18px}.bb__panel--sq .dp b{font-size:54px}.bb__panel--sq .dp span{display:none}.bb__panel--sq .dp small{font-size:18px}.bb__panel--sq .dp s{font-size:19px}.bb__panel--sq .cta{font-size:24px;padding:18px 24px}.std__sub{position:absolute;margin:0;font-size:31px;line-height:1.35;color:var(--r2);text-wrap:balance}.std__sub--feed{left:72px;top:415px;max-width:700px}.std__sub--story{left:120px;right:120px;top:465px;text-align:center;font-size:36px}.std__sub--square{left:72px;top:300px;max-width:640px;font-size:25px}.ab--stem .shelf--sq{top:410px}.ab--stem .shelf--feed{top:540px}.ab--stem .shelf--story{top:650px}.ab .std__h{font-size:70px;white-space:nowrap}.ab .std__h--story{font-size:72px;white-space:nowrap;left:40px;right:40px}.ab .std__h--sq{font-size:60px}'
 CSS = r'''
 /* 10 standard bundle: a shelf of song cards */
@@ -862,6 +894,37 @@ board('16-newyear-allfx-feed', 1080, 1350, f"""
   <p class="ny__sub">Abroad? Pay in dollars, pounds or euros.</p>
   <div class="ny__panel"><div class="ny__ends"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4.5l3 2M9 2.5h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Ends 1 January, 11:59pm Nigeria time</span></div><div class="nyx"><div class="nyx__row"><span><b>Standard</b><small>bundle</small></span><span class="nyx__p"><s>was 25</s><b>$10</b> · <b>£10</b> · <b>€10</b></span></div><div class="nyx__row nyx__row--hi"><span><b>Premium</b><small>everything</small></span><span class="nyx__p"><s>was 45</s><b>$25</b> · <b>£25</b> · <b>€25</b></span></div></div><div class="ny__foot"><div class="cta"><span>Get the stems</span>{ARROW}</div>{url()}</div></div>
 """, 'ab--ny')
-html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}{CSS_MS}{CSS_HOW}{CSS_NY}</style></head><body>{''.join(boards)}</body></html>'''
+
+
+# ---------- 17. WAITLIST for the new pjazzstudios (sellers' stores) ----------
+board('17-waitlist-feed', 1080, 1350, f"""
+  <div class="wl__bg"></div>{logo('logo--tl wl__logo')}
+  <div class="wl__col"><span class="wl__kick">★ Coming soon · join the waitlist</span><h1 class="wl__h">Sell your sounds where <em>musicians</em> shop.</h1><p class="wl__sub">Open your own store on pjazzstudios. Sell stems, beats, loops and tracks, and get hired for custom work.</p></div>
+  <div class="wls wls--feed">
+  <div class="wls__top"><span class="wls__av">Y</span><span class="wls__who"><b>Your name</b><small>pjazzstudios.vercel.app/<i>yourstore</i></small></span><span class="wls__hire">Hire me</span></div>
+  <div class="wls__rows"><div class="wls__row"><span class="wls__art" style="--c:#ffd977"></span><span class="wls__t"><b>Praise Medley</b><small>Stems</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><div class="wls__row"><span class="wls__art" style="--c:#7fd1a8"></span><span class="wls__t"><b>Sunday Groove</b><small>Loop pack</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><div class="wls__row"><span class="wls__art" style="--c:#ff8b78"></span><span class="wls__t"><b>Afro Worship</b><small>Beat</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div></div>
+</div>
+  <div class="wl__foot"><div class="wl__perk"><b>First 100 sellers</b> get a lower commission for life</div><div class="wl__end"><div class="cta"><span>Join the waitlist</span>{ARROW}</div><p class="url">pjazzstudios.vercel.app/sell</p></div></div>
+""", 'ab--wl')
+board('17-waitlist-story', 1080, 1920, f"""
+  <div class="wl__bg"></div>{logo('logo--tc wl__logo wl__logo--story')}
+  <div class="wl__col wl__col--story"><span class="wl__kick">★ Coming soon · join the waitlist</span><h1 class="wl__h">Sell your sounds where <em>musicians</em> shop.</h1><p class="wl__sub">Open your own store on pjazzstudios. Sell stems, beats, loops and tracks, and get hired for custom work.</p></div>
+  <div class="wls wls--story">
+  <div class="wls__top"><span class="wls__av">Y</span><span class="wls__who"><b>Your name</b><small>pjazzstudios.vercel.app/<i>yourstore</i></small></span><span class="wls__hire">Hire me</span></div>
+  <div class="wls__rows"><div class="wls__row"><span class="wls__art" style="--c:#ffd977"></span><span class="wls__t"><b>Praise Medley</b><small>Stems</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><div class="wls__row"><span class="wls__art" style="--c:#7fd1a8"></span><span class="wls__t"><b>Sunday Groove</b><small>Loop pack</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><div class="wls__row"><span class="wls__art" style="--c:#ff8b78"></span><span class="wls__t"><b>Afro Worship</b><small>Beat</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div></div>
+</div>
+  <div class="wl__foot wl__foot--story"><div class="wl__perk"><b>First 100 sellers</b> get a lower commission for life</div><div class="wl__end"><div class="cta"><span>Join the waitlist</span>{ARROW}</div><p class="url">pjazzstudios.vercel.app/sell</p></div></div>
+""", 'ab--wl')
+board('17-waitlist-square', 1080, 1080, f"""
+  <div class="wl__bg"></div>{logo('logo--tl wl__logo')}
+  <div class="wl__col wl__col--sq"><span class="wl__kick">★ Coming soon · join the waitlist</span><h1 class="wl__h">Sell your sounds where <em>musicians</em> shop.</h1></div>
+  <div class="wls wls--sq">
+  <div class="wls__top"><span class="wls__av">Y</span><span class="wls__who"><b>Your name</b><small>pjazzstudios.vercel.app/<i>yourstore</i></small></span><span class="wls__hire">Hire me</span></div>
+  <div class="wls__rows"><div class="wls__row"><span class="wls__art" style="--c:#ffd977"></span><span class="wls__t"><b>Praise Medley</b><small>Stems</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><div class="wls__row"><span class="wls__art" style="--c:#7fd1a8"></span><span class="wls__t"><b>Sunday Groove</b><small>Loop pack</small></span><span class="wls__play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div></div>
+</div>
+  <div class="wl__foot wl__foot--sq"><div class="wl__perk"><b>First 100 sellers</b> get a lower commission for life</div><div class="wl__end"><div class="cta"><span>Join the waitlist</span>{ARROW}</div><p class="url">pjazzstudios.vercel.app/sell</p></div></div>
+""", 'ab--wl')
+
+html = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{CSS_FIX}{CSS_VST}{CSS_MS}{CSS_HOW}{CSS_NY}{CSS_WL}</style></head><body>{''.join(boards)}</body></html>'''
 (HERE / 'designs.html').write_text(html)
 print('boards:', len(boards))
