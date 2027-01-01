@@ -39,7 +39,9 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return send(res, 405, { error: 'Use GET or POST.' });
 
     const b = await readJson(req);
-    if (b.website) return send(res, 200, { ok: true }); // honeypot
+    // spam trap: a hidden box people never see. (It used to be called "website", which browsers auto-fill,
+    // so real people were turned away; that old field is now ignored.)
+    if (b.hp) return send(res, 400, { error: 'Something went wrong. Refresh the page and try again.' });
     const email = clean(b.email, 254).toLowerCase();
     if (!isEmail(email)) return send(res, 400, { error: 'Enter an email like name@gmail.com.', field: 'email' });
     const name = clean(b.name, 80);
