@@ -56,7 +56,7 @@
     try {
       const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         name, email, whatsapp: form.whatsapp.value.trim(), role: state.role, sells: [...state.sells], ready: state.ready, fee: state.fee, hire: state.hire,
-        country: sel.value, ref: savedRef, hp: form.pjz_hp_note.value,
+        country: sel.value, ref: savedRef,
       }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.code) throw new Error(d.error || 'Something went wrong. Try again.');
